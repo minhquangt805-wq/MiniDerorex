@@ -1,0 +1,291 @@
+{
+  "summary": {
+    "totalCatalogProducts": 239,
+    "upgradedFromPartnerCDN": 12,
+    "tierCounts": {
+      "hd": 5,
+      "high": 6,
+      "thumbnail": 198,
+      "placeholder": 30
+    },
+    "totalCleanWebpAlbumPhotos": 29,
+    "pendingPartnerHdProducts": 227,
+    "aiUpscalingUsed": false,
+    "aiImageGenerationUsed": false,
+    "shopeeBypassUsed": false
+  },
+  "upgradedProducts": [
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "47602393180",
+      "db_id": "shopee-1469289223-47602393180-0",
+      "db_code": "SP-1469289223-47602393180",
+      "slug": "hoa-mai-len",
+      "name": "Hoa mai len",
+      "imageQuality": "hd",
+      "primaryResolution": "1024x1024",
+      "cleanAlbumCount": 2,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/hoa-mai-len.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/hoa-mai-len-01.webp",
+        "/images/decorex/detail/hoa-mai-len-02.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/hoa-mai-len/orig-01.jpg",
+        "data-import/decorex-hd-archive/hoa-mai-len/orig-02.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "47251707953",
+      "db_id": "shopee-1469289223-47251707953-0",
+      "db_code": "SP-1469289223-47251707953",
+      "slug": "bo-hoa-len-moc-tay",
+      "name": "Bó hoa len móc tay",
+      "imageQuality": "high",
+      "primaryResolution": "800x800",
+      "cleanAlbumCount": 2,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/bo-hoa-len-moc-tay.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/bo-hoa-len-moc-tay-01.webp",
+        "/images/decorex/detail/bo-hoa-len-moc-tay-02.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/bo-hoa-len-moc-tay/orig-01.jpg",
+        "data-import/decorex-hd-archive/bo-hoa-len-moc-tay/orig-02.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "43021371921",
+      "db_id": "lnd-43021371921",
+      "db_code": "DX-LND-014",
+      "slug": "bo-hong-len-phoi-hoa-nam-canh-va-la-tao",
+      "name": "Bó hồng len phối hoa năm cánh và lá táo",
+      "imageQuality": "hd",
+      "primaryResolution": "1000x1000",
+      "cleanAlbumCount": 1,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/bo-hong-len-phoi-hoa-nam-canh-va-la-tao.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/bo-hong-len-phoi-hoa-nam-canh-va-la-tao-01.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/bo-hong-len-phoi-hoa-nam-canh-va-la-tao/orig-01.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-phoi-hoa-nam-canh-va-la-tao/orig-02.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "42821322989",
+      "db_id": "lnd-42821322989",
+      "db_code": "DX-LND-012",
+      "slug": "bo-hoa-len-nam-canh-pastel",
+      "name": "Bó hoa len năm cánh pastel",
+      "imageQuality": "high",
+      "primaryResolution": "800x688",
+      "cleanAlbumCount": 1,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/bo-hoa-len-nam-canh-pastel.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/bo-hoa-len-nam-canh-pastel-01.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/bo-hoa-len-nam-canh-pastel/orig-01.jpg",
+        "data-import/decorex-hd-archive/bo-hoa-len-nam-canh-pastel/orig-02.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "42721371939",
+      "db_id": "shopee-1469289223-42721371939-0",
+      "db_code": "SP-1469289223-42721371939",
+      "slug": "bo-luu-ly-len-goi-bong-kinh",
+      "name": "Bó lưu ly len gói bóng kính",
+      "imageQuality": "high",
+      "primaryResolution": "604x800",
+      "cleanAlbumCount": 1,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/bo-luu-ly-len-goi-bong-kinh.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/bo-luu-ly-len-goi-bong-kinh-01.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/bo-luu-ly-len-goi-bong-kinh/orig-01.jpg",
+        "data-import/decorex-hd-archive/bo-luu-ly-len-goi-bong-kinh/orig-02.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "42522202738",
+      "db_id": "shopee-1469289223-42522202738-0",
+      "db_code": "SP-1469289223-42522202738",
+      "slug": "tulip-len-nhung-dua-kho-lon-19-27-cm",
+      "name": "Tulip len nhung đũa khổ lớn (19 × 27 cm)",
+      "imageQuality": "high",
+      "primaryResolution": "769x769",
+      "cleanAlbumCount": 1,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/tulip-len-nhung-dua-kho-lon-19-27-cm.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/tulip-len-nhung-dua-kho-lon-19-27-cm-01.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/tulip-len-nhung-dua-kho-lon-19-27-cm/orig-01.jpg",
+        "data-import/decorex-hd-archive/tulip-len-nhung-dua-kho-lon-19-27-cm/orig-02.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "41824471292",
+      "db_id": "shopee-1469289223-41824471292-0",
+      "db_code": "SP-1469289223-41824471292",
+      "slug": "chau-tulip-len-mini-va-dau-tay",
+      "name": "Chậu tulip len mini và dâu tây",
+      "imageQuality": "high",
+      "primaryResolution": "800x800",
+      "cleanAlbumCount": 1,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/chau-tulip-len-mini-va-dau-tay.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/chau-tulip-len-mini-va-dau-tay-01.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/chau-tulip-len-mini-va-dau-tay/orig-01.jpg",
+        "data-import/decorex-hd-archive/chau-tulip-len-mini-va-dau-tay/orig-02.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "41571368752",
+      "db_id": "shopee-1469289223-41571368752-0",
+      "db_code": "SP-1469289223-41571368752",
+      "slug": "bo-luu-ly-len-mini",
+      "name": "Bó lưu ly len mini",
+      "imageQuality": "high",
+      "primaryResolution": "770x1024",
+      "cleanAlbumCount": 2,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/bo-luu-ly-len-mini.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/bo-luu-ly-len-mini-01.webp",
+        "/images/decorex/detail/bo-luu-ly-len-mini-02.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/bo-luu-ly-len-mini/orig-01.jpg",
+        "data-import/decorex-hd-archive/bo-luu-ly-len-mini/orig-02.jpg",
+        "data-import/decorex-hd-archive/bo-luu-ly-len-mini/orig-03.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "40721364146",
+      "db_id": "shopee-1469289223-40721364146-0",
+      "db_code": "SP-1469289223-40721364146",
+      "slug": "bo-tulip-len-ba-bong",
+      "name": "Bó tulip len ba bông",
+      "imageQuality": "thumbnail",
+      "primaryResolution": "597x597",
+      "cleanAlbumCount": 1,
+      "croppedCleanFromSidebar": true,
+      "cardWebp": "/images/decorex/card/bo-tulip-len-ba-bong.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/bo-tulip-len-ba-bong-01.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/bo-tulip-len-ba-bong/orig-01.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "40424471170",
+      "db_id": "shopee-1469289223-40424471170-0",
+      "db_code": "SP-1469289223-40424471170",
+      "slug": "hop-qua-len-bon-mon",
+      "name": "Hộp quà len bốn món",
+      "imageQuality": "hd",
+      "primaryResolution": "1024x1024",
+      "cleanAlbumCount": 1,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/hop-qua-len-bon-mon.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/hop-qua-len-bon-mon-01.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/hop-qua-len-bon-mon/orig-01.jpg",
+        "data-import/decorex-hd-archive/hop-qua-len-bon-mon/orig-02.jpg",
+        "data-import/decorex-hd-archive/hop-qua-len-bon-mon/orig-03.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "40221330672",
+      "db_id": "lnd-40221330672",
+      "db_code": "DX-LND-003",
+      "slug": "bo-tulip-len-phoi-hai-canh-hoa-nam-canh",
+      "name": "Bó tulip len phối hai cành hoa năm cánh",
+      "imageQuality": "hd",
+      "primaryResolution": "1024x1024",
+      "cleanAlbumCount": 8,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/bo-tulip-len-phoi-hai-canh-hoa-nam-canh.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/bo-tulip-len-phoi-hai-canh-hoa-nam-canh-01.webp",
+        "/images/decorex/detail/bo-tulip-len-phoi-hai-canh-hoa-nam-canh-02.webp",
+        "/images/decorex/detail/bo-tulip-len-phoi-hai-canh-hoa-nam-canh-03.webp",
+        "/images/decorex/detail/bo-tulip-len-phoi-hai-canh-hoa-nam-canh-04.webp",
+        "/images/decorex/detail/bo-tulip-len-phoi-hai-canh-hoa-nam-canh-05.webp",
+        "/images/decorex/detail/bo-tulip-len-phoi-hai-canh-hoa-nam-canh-06.webp",
+        "/images/decorex/detail/bo-tulip-len-phoi-hai-canh-hoa-nam-canh-07.webp",
+        "/images/decorex/detail/bo-tulip-len-phoi-hai-canh-hoa-nam-canh-08.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-01.jpg",
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-02.jpg",
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-03.jpg",
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-04.jpg",
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-05.jpg",
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-06.jpg",
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-07.jpg",
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-08.jpg",
+        "data-import/decorex-hd-archive/bo-tulip-len-phoi-hai-canh-hoa-nam-canh/orig-09.jpg"
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "item_id": "40171323228",
+      "db_id": "lnd-40171323228",
+      "db_code": "DX-LND-001",
+      "slug": "bo-hong-len-tai-tho-bunny",
+      "name": "Bó hồng len tai thỏ Bunny",
+      "imageQuality": "hd",
+      "primaryResolution": "1024x1024",
+      "cleanAlbumCount": 8,
+      "croppedCleanFromSidebar": false,
+      "cardWebp": "/images/decorex/card/bo-hong-len-tai-tho-bunny.webp",
+      "detailAlbumWebp": [
+        "/images/decorex/detail/bo-hong-len-tai-tho-bunny-01.webp",
+        "/images/decorex/detail/bo-hong-len-tai-tho-bunny-02.webp",
+        "/images/decorex/detail/bo-hong-len-tai-tho-bunny-03.webp",
+        "/images/decorex/detail/bo-hong-len-tai-tho-bunny-04.webp",
+        "/images/decorex/detail/bo-hong-len-tai-tho-bunny-05.webp",
+        "/images/decorex/detail/bo-hong-len-tai-tho-bunny-06.webp",
+        "/images/decorex/detail/bo-hong-len-tai-tho-bunny-07.webp",
+        "/images/decorex/detail/bo-hong-len-tai-tho-bunny-08.webp"
+      ],
+      "originalsArchived": [
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-01.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-02.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-03.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-04.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-05.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-06.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-07.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-08.jpg",
+        "data-import/decorex-hd-archive/bo-hong-len-tai-tho-bunny/orig-09.jpg"
+      ]
+    }
+  ]
+}

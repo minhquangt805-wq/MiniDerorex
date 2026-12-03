@@ -1,0 +1,417 @@
+{
+  "siteConfig": {
+    "brandName": "Tiệm Len Mộc",
+    "tagline": "Đan từng mũi nhỏ, gói trọn thương yêu",
+    "hotline": "0938 682 419",
+    "zalo": "https://zalo.me/0938682419",
+    "email": "xinChao@tiemlenmoc.vn",
+    "address": "42/8 Nguyễn Văn Đậu, Quận Bình Thạnh, TP. Hồ Chí Minh",
+    "workingHours": "08:30 – 21:30 (Tất cả các ngày trong tuần)",
+    "freeShippingThreshold": 299000,
+    "standardShippingFee": 25000,
+    "expressShippingFee": 45000
+  },
+  "categories": [
+    {
+      "id": "bo-hoa-len",
+      "name": "Bó Hoa Len Thành Phẩm",
+      "shortName": "Bó hoa len",
+      "slug": "bo-hoa-len",
+      "description": "Những bó hoa tulip, hoa hồng, hướng dương, linh lan đan móc tỉ mỉ, gói giấy Kraft mộc mạc bền đẹp theo năm tháng."
+    },
+    {
+      "id": "moc-khoa-len",
+      "name": "Móc Khóa Len Handmade",
+      "shortName": "Móc khóa len",
+      "slug": "moc-khoa-len",
+      "description": "Móc khóa thú bông mini, hoa nhí, trái cây bằng len xinh xắn treo chìa khóa xe, cặp sách hoặc làm quà tặng nhóm."
+    },
+    {
+      "id": "hoa-de-ban",
+      "name": "Hoa Lẻ & Chậu Để Bàn",
+      "shortName": "Hoa để bàn",
+      "slug": "hoa-de-ban",
+      "description": "Chậu hoa len mini, giỏ hoa và cành hoa lẻ giúp góc học tập, bàn làm việc hay taplo xe luôn ấm áp."
+    },
+    {
+      "id": "thu-bong-len",
+      "name": "Thú Bông Len (Amigurumi)",
+      "shortName": "Thú bông len",
+      "slug": "thu-bong-len",
+      "description": "Gấu bông, thỏ bông đan móc thủ công từ sợi Milk Cotton êm ái, ôm hoa nhỏ đáng yêu."
+    },
+    {
+      "id": "set-qua-tang",
+      "name": "Set Hộp Quà Tặng Dịp Lễ",
+      "shortName": "Set quà tặng",
+      "slug": "set-qua-tang",
+      "description": "Hộp quà chỉn chu kết hợp hoa len, thú bông/móc khóa, đèn đom đóm và thiệp viết tay cho dịp Sinh nhật, Tốt nghiệp, 8/3, 20/10."
+    }
+  ],
+  "yarnColors": [
+    { "id": "kem-sua", "name": "Trắng kem sữa", "hex": "#F5EFE6" },
+    { "id": "nau-be", "name": "Nâu be mộc", "hex": "#C9B39B" },
+    { "id": "hong-dat", "name": "Hồng phấn đất", "hex": "#E2B4B1" },
+    { "id": "vang-bo", "name": "Vàng bơ ấm", "hex": "#F2D785" },
+    { "id": "xanh-bo", "name": "Xanh lá xô thơm", "hex": "#A7B99E" },
+    { "id": "cam-dat", "name": "Cam đất nung", "hex": "#C98467" },
+    { "id": "do-ruou", "name": "Đỏ rượu vang", "hex": "#9E3B3B" },
+    { "id": "tim-pastel", "name": "Tím khoai môn", "hex": "#C5B4D3" }
+  ],
+  "products": [
+    {
+      "id": "sp-01",
+      "name": "Bó Hoa Tulip Len Phối Kem Hồng (5 Bông)",
+      "slug": "bo-hoa-tulip-len-phoi-kem-hong-5-bong",
+      "categoryId": "bo-hoa-len",
+      "price": 185000,
+      "originalPrice": 220000,
+      "badge": "BÁN CHẠY",
+      "rating": 4.9,
+      "reviewCount": 46,
+      "soldCount": 215,
+      "colors": ["kem-sua", "hong-dat", "nau-be"],
+      "sizeGroup": "bo-vua",
+      "sizeLabel": "Cao 35cm • Ngang 24cm",
+      "occasions": ["Sinh nhật", "Kỷ niệm & Hẹn hò", "Ngày lễ 8/3 - 20/10"],
+      "inStock": true,
+      "shortDescription": "5 bông tulip cánh phồng căng tròn móc từ sợi Milk Cotton loại 1, phối lá xanh trầm và gói giấy Kraft kem thanh lịch.",
+      "material": "Len Milk Cotton 125g mềm mịn, kẽm cành bọc sáp chắc chắn, giấy gói mỹ thuật chống nhăn.",
+      "packagingOptions": [
+        { "label": "Giấy gói Kraft mộc + Thiệp tay", "extraPrice": 0 },
+        { "label": "Kèm túi kính trong + Đèn LED đom đóm", "extraPrice": 25000 },
+        { "label": "Đóng hộp quà cứng cao cấp", "extraPrice": 45000 }
+      ]
+    },
+    {
+      "id": "sp-02",
+      "name": "Móc Khóa Thỏ Bông Ôm Hoa Tulip Mini",
+      "slug": "moc-khoa-tho-bong-om-hoa-tulip-mini",
+      "categoryId": "moc-khoa-len",
+      "price": 55000,
+      "originalPrice": null,
+      "badge": "HOT",
+      "rating": 5.0,
+      "reviewCount": 68,
+      "soldCount": 390,
+      "colors": ["kem-sua", "hong-dat", "nau-be"],
+      "sizeGroup": "mini",
+      "sizeLabel": "Cao 8.5cm (kèm khoen móc)",
+      "occasions": ["Sinh nhật", "Tự thưởng / Decor bàn", "Tốt nghiệp"],
+      "inStock": true,
+      "shortDescription": "Chú thỏ tai cụp móc len trắng kem ôm bông hoa tulip nhỏ xíu trước ngực, treo chìa khóa xe hay balo đều cực xinh.",
+      "material": "Len Milk Cotton se chặt mũi không lộ bông gòn, nhồi bông bi Hàn Quốc đàn hồi, khoen kim loại chống gỉ.",
+      "packagingOptions": [
+        { "label": "Khoen tròn inox tiêu chuẩn", "extraPrice": 0 },
+        { "label": "Móc càng cua mạ vàng đồng", "extraPrice": 5000 },
+        { "label": "Đựng hộp quà mini + Thiệp nhỏ", "extraPrice": 15000 }
+      ]
+    },
+    {
+      "id": "sp-03",
+      "name": "Chậu Hoa Hướng Dương Len Mặt Cười Để Bàn",
+      "slug": "chau-hoa-huong-duong-len-mat-cuoi-de-ban",
+      "categoryId": "hoa-de-ban",
+      "price": 120000,
+      "originalPrice": 145000,
+      "badge": "GIẢM -17%",
+      "rating": 4.8,
+      "reviewCount": 31,
+      "soldCount": 148,
+      "colors": ["vang-bo", "nau-be"],
+      "sizeGroup": "co-nho",
+      "sizeLabel": "Cao 18cm • Đế chậu 7cm",
+      "occasions": ["Tốt nghiệp", "Tự thưởng / Decor bàn", "Sinh nhật"],
+      "inStock": true,
+      "shortDescription": "Chậu hoa hướng dương móc liền khối đứng vững trên bàn làm việc hoặc taplo ô tô, mang năng lượng tích cực mỗi ngày.",
+      "material": "Len sợi cotton mịn, chậu đan bọc lõi cứng giữ form chắc chắn, kèm miếng dán cố định nếu đặt trên xe.",
+      "packagingOptions": [
+        { "label": "Túi quà giấy Kraft + Thiệp chúc", "extraPrice": 0 },
+        { "label": "Hộp mica trong suốt trưng bày", "extraPrice": 25000 }
+      ]
+    },
+    {
+      "id": "sp-04",
+      "name": "Bó Hoa Hồng Cổ Điển Phối Hoa Lưu Ly Len",
+      "slug": "bo-hoa-hong-co-dien-phoi-hoa-luu-ly-len",
+      "categoryId": "bo-hoa-len",
+      "price": 265000,
+      "originalPrice": 310000,
+      "badge": "GIẢM -15%",
+      "rating": 4.9,
+      "reviewCount": 29,
+      "soldCount": 112,
+      "colors": ["hong-dat", "kem-sua", "do-ruou"],
+      "sizeGroup": "bo-vua",
+      "sizeLabel": "Cao 38cm • Ngang 28cm",
+      "occasions": ["Kỷ niệm & Hẹn hò", "Ngày lễ 8/3 - 20/10", "Sinh nhật"],
+      "inStock": true,
+      "shortDescription": "Sự kết hợp dịu dàng giữa 3 đóa hồng xoắn cánh tỉ mỉ và những nhành lưu ly nhỏ li ti trên nền giấy gói tone kem be.",
+      "material": "Len Milk Cotton cao cấp phối nhiều sắc độ, ruy băng lụa tơ mờ.",
+      "packagingOptions": [
+        { "label": "Giấy gói lụa kem + Thiệp viết tay", "extraPrice": 0 },
+        { "label": "Kèm túi xách quà trong + Đèn LED", "extraPrice": 25000 },
+        { "label": "Hộp quà nắp kính sang trọng", "extraPrice": 55000 }
+      ]
+    },
+    {
+      "id": "sp-05",
+      "name": "Móc Khóa Hoa Cúc Họa Mi Len Đôi",
+      "slug": "moc-khoa-hoa-cuc-hoa-mi-len-doi",
+      "categoryId": "moc-khoa-len",
+      "price": 39000,
+      "originalPrice": null,
+      "badge": null,
+      "rating": 4.9,
+      "reviewCount": 54,
+      "soldCount": 420,
+      "colors": ["kem-sua", "vang-bo", "hong-dat", "tim-pastel"],
+      "sizeGroup": "mini",
+      "sizeLabel": "Đường kính hoa 6cm • Dây 10cm",
+      "occasions": ["Tự thưởng / Decor bàn", "Sinh nhật"],
+      "inStock": true,
+      "shortDescription": "Cặp bông cúc họa mi cánh phồng nhụy vàng bơ xinh xắn, vừa làm móc chìa khóa vừa làm dây treo trang trí tinh tế.",
+      "material": "Len sợi cotton mềm không xù, dây tết tay chắc chắn.",
+      "packagingOptions": [
+        { "label": "Khoen tròn inox tiêu chuẩn", "extraPrice": 0 },
+        { "label": "Móc càng cua mạ vàng đồng", "extraPrice": 5000 }
+      ]
+    },
+    {
+      "id": "sp-06",
+      "name": "Bó Hoa Hướng Dương Tốt Nghiệp Phối Cúc Trắng",
+      "slug": "bo-hoa-huong-duong-tot-nghiep-phoi-cuc-trang",
+      "categoryId": "bo-hoa-len",
+      "price": 235000,
+      "originalPrice": null,
+      "badge": "BÁN CHẠY",
+      "rating": 5.0,
+      "reviewCount": 61,
+      "soldCount": 275,
+      "colors": ["vang-bo", "kem-sua", "nau-be"],
+      "sizeGroup": "bo-lon",
+      "sizeLabel": "Cao 45cm • Ngang 32cm",
+      "occasions": ["Tốt nghiệp", "Sinh nhật"],
+      "inStock": true,
+      "shortDescription": "Đóa hướng dương lớn rực rỡ điểm xuyết cúc họa mi và lá khuynh diệp len — món quà chụp ảnh lễ tốt nghiệp cực ăn hình và lưu giữ trọn đời.",
+      "material": "Len Milk Cotton chuẩn màu chụp ảnh ngoài trời, có thể gắn thêm chú cử nhân gấu mini.",
+      "packagingOptions": [
+        { "label": "Bó tiêu chuẩn + Thiệp chúc mừng", "extraPrice": 0 },
+        { "label": "Gắn thêm charm Gấu Cử Nhân mini", "extraPrice": 45000 },
+        { "label": "Túi quà trong + Đèn đom đóm", "extraPrice": 25000 }
+      ]
+    },
+    {
+      "id": "sp-07",
+      "name": "Gấu Bông Móc Len Ôm Trái Tim Nâu Sữa",
+      "slug": "gau-bong-moc-len-om-trai-tim-nau-sua",
+      "categoryId": "thu-bong-len",
+      "price": 165000,
+      "originalPrice": 190000,
+      "badge": "MỚI",
+      "rating": 4.9,
+      "reviewCount": 22,
+      "soldCount": 89,
+      "colors": ["nau-be", "kem-sua", "do-ruou"],
+      "sizeGroup": "co-nho",
+      "sizeLabel": "Cao 16cm",
+      "occasions": ["Kỷ niệm & Hẹn hò", "Sinh nhật", "Ngày lễ 8/3 - 20/10"],
+      "inStock": true,
+      "shortDescription": "Chú gấu Teddy đan móc từ len nâu cacao ấm áp ôm trái tim đỏ trầm, khớp tay chân khâu chắc chắn ngồi được trên kệ sách.",
+      "material": "Len sợi cotton chập mịn, mắt thú khóa chốt an toàn bên trong, bông gòn tinh khiết.",
+      "packagingOptions": [
+        { "label": "Túi rút vải đay mộc + Thiệp", "extraPrice": 0 },
+        { "label": "Hộp quà cửa sổ kính + Rơm giấy", "extraPrice": 30000 }
+      ]
+    },
+    {
+      "id": "sp-08",
+      "name": "Móc Khóa Bạch Tuộc Nhỏ Đậu Đỏ & Kem Bơ",
+      "slug": "moc-khoa-bach-tuoc-nho-dau-do-va-kem-bo",
+      "categoryId": "moc-khoa-len",
+      "price": 45000,
+      "originalPrice": null,
+      "badge": null,
+      "rating": 4.8,
+      "reviewCount": 37,
+      "soldCount": 198,
+      "colors": ["cam-dat", "kem-sua", "xanh-bo", "hong-dat"],
+      "sizeGroup": "mini",
+      "sizeLabel": "Cao 6.5cm",
+      "occasions": ["Sinh nhật", "Tự thưởng / Decor bàn"],
+      "inStock": true,
+      "shortDescription": "Móc khóa bạch tuộc má hồng đội mầm cây nhỏ trên đầu, món quà đôi dễ thương cho bạn thân hoặc người yêu.",
+      "material": "Len Milk Cotton mềm êm, khoen kim loại chắc chắn.",
+      "packagingOptions": [
+        { "label": "Mua lẻ 1 bé", "extraPrice": 0 },
+        { "label": "Combo đôi 2 bé (tiết kiệm 10k)", "extraPrice": 35000 }
+      ]
+    },
+    {
+      "id": "sp-09",
+      "name": "Set Hộp Quà Hoa Linh Lan Len & Thỏ Mini",
+      "slug": "set-hop-qua-hoa-linh-lan-len-va-tho-mini",
+      "categoryId": "set-qua-tang",
+      "price": 295000,
+      "originalPrice": 340000,
+      "badge": "BÁN CHẠY",
+      "rating": 5.0,
+      "reviewCount": 41,
+      "soldCount": 164,
+      "colors": ["kem-sua", "xanh-bo"],
+      "sizeGroup": "bo-vua",
+      "sizeLabel": "Hộp 28 x 20 x 10cm",
+      "occasions": ["Ngày lễ 8/3 - 20/10", "Sinh nhật", "Kỷ niệm & Hẹn hò"],
+      "inStock": true,
+      "shortDescription": "Set quà thanh khiết gồm bó hoa linh lan trắng kem (biểu tượng của hạnh phúc trở về), 1 móc khóa thỏ len, dây đèn vàng ấm và thiệp viết tay.",
+      "material": "Hộp cứng mỹ thuật thắt nơ lụa, hoa và thú móc tay 100%.",
+      "packagingOptions": [
+        { "label": "Trọn bộ hộp quà + Đèn + Thiệp", "extraPrice": 0 }
+      ]
+    },
+    {
+      "id": "sp-10",
+      "name": "Giỏ Hoa Cẩm Tú Cầu Len Phối Tone Nâu Kem",
+      "slug": "gio-hoa-cam-tu-cau-len-phoi-tone-nau-kem",
+      "categoryId": "hoa-de-ban",
+      "price": 320000,
+      "originalPrice": null,
+      "badge": "MỚI",
+      "rating": 4.9,
+      "reviewCount": 18,
+      "soldCount": 63,
+      "colors": ["kem-sua", "nau-be", "xanh-bo"],
+      "sizeGroup": "bo-vua",
+      "sizeLabel": "Cao 24cm • Ngang 22cm",
+      "occasions": ["Sinh nhật", "Ngày lễ 8/3 - 20/10", "Tự thưởng / Decor bàn"],
+      "inStock": true,
+      "shortDescription": "Hàng chục cánh cẩm tú cầu nhỏ li ti được ghép tay công phu trong chiếc giỏ mây đan mộc mạc, đặt bàn trà hay quầy thu ngân cực kỳ sang.",
+      "material": "Len cotton sợi mảnh tinh xảo kết hợp giỏ cói/mây tự nhiên.",
+      "packagingOptions": [
+        { "label": "Giỏ hoa kèm túi xách trong suốt", "extraPrice": 0 }
+      ]
+    },
+    {
+      "id": "sp-11",
+      "name": "Móc Khóa Quả Bơ & Dâu Tây Móc Len",
+      "slug": "moc-khoa-qua-bo-va-dau-tay-moc-len",
+      "categoryId": "moc-khoa-len",
+      "price": 49000,
+      "originalPrice": null,
+      "badge": null,
+      "rating": 4.9,
+      "reviewCount": 33,
+      "soldCount": 210,
+      "colors": ["xanh-bo", "do-ruou", "vang-bo"],
+      "sizeGroup": "mini",
+      "sizeLabel": "Cao 7cm",
+      "occasions": ["Sinh nhật", "Tự thưởng / Decor bàn"],
+      "inStock": true,
+      "shortDescription": "Trái bơ hạt nâu tròn xoe và quả dâu tây đính hạt vàng móc tay căng mọng, nhỏ gọn bỏ túi không lo trầy chìa khóa.",
+      "material": "Len Milk Cotton bền màu, hạt cườm khâu tay chắc chắn.",
+      "packagingOptions": [
+        { "label": "Mẫu Quả Bơ xanh bơ", "extraPrice": 0 },
+        { "label": "Mẫu Quả Dâu đỏ trầm", "extraPrice": 0 }
+      ]
+    },
+    {
+      "id": "sp-12",
+      "name": "Dây Treo Gương Xe Hơi Hoa Linh Lan Bằng Len",
+      "slug": "day-treo-guong-xe-hoi-hoa-linh-lan-bang-len",
+      "categoryId": "hoa-de-ban",
+      "price": 95000,
+      "originalPrice": 115000,
+      "badge": "HOT",
+      "rating": 4.8,
+      "reviewCount": 27,
+      "soldCount": 135,
+      "colors": ["kem-sua", "xanh-bo", "hong-dat"],
+      "sizeGroup": "mini",
+      "sizeLabel": "Dây điều chỉnh 18–25cm",
+      "occasions": ["Tự thưởng / Decor bàn", "Sinh nhật"],
+      "inStock": true,
+      "shortDescription": "Nhành chuông hoa linh lan đung đưa nhẹ nhàng trên gương chiếu hậu ô tô hoặc đầu giường, êm ái không gây tiếng gõ vào kính.",
+      "material": "Len sợi cotton mềm, có thể nhỏ 1–2 giọt tinh dầu thơm tự nhiên vào nhụy len để tỏa hương dịu nhẹ.",
+      "packagingOptions": [
+        { "label": "Dây treo tiêu chuẩn + Túi vải", "extraPrice": 0 },
+        { "label": "Kèm lọ tinh dầu gỗ tuyết tùng 5ml", "extraPrice": 39000 }
+      ]
+    }
+  ],
+  "blogPosts": [
+    {
+      "id": "blog-01",
+      "title": "Cách vệ sinh và bảo quản hoa len, móc khóa len luôn sạch mới như ngày đầu",
+      "slug": "cach-ve-sinh-va-bao-quan-hoa-len-moc-khoa-len",
+      "category": "Chăm sóc đồ len",
+      "publishedAt": "18/11/2026",
+      "author": "Tiệm Len Mộc",
+      "readTime": "4 phút đọc",
+      "tags": ["Bảo Quản Đồ Len", "Hoa Tulip Len", "Móc Khóa Len"],
+      "excerpt": "Đồ đan móc thủ công bằng sợi Milk Cotton rất bền, nhưng nếu chẳng may bám bụi hoặc dính bẩn, bạn chỉ cần áp dụng 3 bước giặt nhẹ bằng bọt sữa tắm dưới đây để sợi len không bị xù lông hay mất form.",
+      "content": "Khác với hoa tươi chỉ chưng được vài ngày, hoa len và móc khóa len có thể giữ kỷ niệm suốt nhiều năm. Với hoa bó có kẽm định hình bên trong cành, bạn nên dùng cọ mềm hoặc máy sấy chế độ gió mát thổi sạch bụi định kỳ mỗi tháng. Với móc khóa len bám bẩn do cầm nắm thường xuyên, hãy tháo khoen kim loại, ngâm nhẹ trong nước mát pha chút dầu gội em bé 5 phút, bóp nhẹ cho ra bọt bẩn (tuyệt đối không vò xoắn mạnh hay dùng bàn chải cứng), sau đó thấm khô bằng khăn bông và phơi nơi thoáng gió tránh nắng gắt."
+    },
+    {
+      "id": "blog-02",
+      "title": "Gợi ý chọn bó hoa len ý nghĩa cho lễ tốt nghiệp và sinh nhật người thương",
+      "slug": "goi-y-chon-bo-hoa-len-y-nghia-cho-le-tot-nghiep",
+      "category": "Gợi ý quà tặng",
+      "publishedAt": "10/11/2026",
+      "author": "Minh Anh",
+      "readTime": "5 phút đọc",
+      "tags": ["Quà Tốt Nghiệp", "Hoa Hướng Dương", "Set Quà Tặng"],
+      "excerpt": "Lễ tốt nghiệp thường diễn ra ngoài trời nắng suốt nhiều giờ — một bó hoa hướng dương len rực rỡ gắn kèm chú gấu cử nhân nhỏ sẽ không bao giờ héo rũ khi lên hình và theo người nhận về góc bàn làm việc mới.",
+      "content": "Mỗi loài hoa len mang một lời nhắn nhủ riêng: Hoa hướng dương tượng trưng cho tương lai rạng rỡ và sự kiên định trong lễ tốt nghiệp; Hoa tulip hồng kem gửi gắm sự trân trọng dịu dàng dịp sinh nhật hay kỷ niệm; còn Hoa linh lan nhỏ nhắn lại mang lời chúc bình an và may mắn."
+    },
+    {
+      "id": "blog-03",
+      "title": "Hậu trường một ngày ở tiệm: Từ cuộn sợi mộc đến bó tulip hoàn chỉnh",
+      "slug": "hau-truong-mot-ngay-o-tiem-tu-cuon-soi-den-bo-tulip",
+      "category": "Câu chuyện thủ công",
+      "publishedAt": "02/11/2026",
+      "author": "Tiệm Len Mộc",
+      "readTime": "3 phút đọc",
+      "tags": ["Thủ Công", "Hoa Tulip Len", "Amigurumi"],
+      "excerpt": "Để hoàn thiện một bó hoa 7 bông cùng những tán lá khuynh diệp mềm mại, người thợ đan móc phải thực hiện hơn 3.500 mũi móc đều tay, nắn từng gân lá kẽm và phối giấy gói sao cho hài hòa nhất.",
+      "content": "Ở Tiệm Len Mộc, tụi mình không làm hàng rập khuôn vội vã. Mỗi buổi sáng bắt đầu bằng việc chọn những cuộn len cùng lô nhuộm để sắc kem, sắc hồng đất đồng điệu nhất, kiểm tra độ căng của từng mũi móc đơn, mũi nửa kép và tỉ mẩn giấu từng đầu sợi thừa vào sâu bên trong cánh hoa."
+    },
+    {
+      "id": "blog-04",
+      "title": "Làm mới góc làm việc tối giản với những chậu hoa len mini tone kem gỗ",
+      "slug": "lam-moi-goc-lam-viec-voi-chau-hoa-len-mini",
+      "category": "Decor bàn học",
+      "publishedAt": "25/10/2026",
+      "author": "Minh Anh",
+      "readTime": "4 phút đọc",
+      "tags": ["Hoa Để Bàn", "Cẩm Tú Cầu", "Decor"],
+      "excerpt": "Không cần tưới nước hay lo thiếu nắng trong phòng máy lạnh, một chậu hướng dương hay giỏ cẩm tú cầu len đặt cạnh màn hình máy tính giúp không gian làm việc dịu mắt và ấm cúng hơn hẳn.",
+      "content": "Nếu bàn làm việc của bạn mang tone gỗ sáng hoặc trắng tối giản, hãy ưu tiên những chậu hoa len phối màu kem sữa, vàng bơ nhạt hoặc xanh lá xô thơm trầm. Bạn còn có thể nhỏ một giọt tinh dầu cam ngọt hay oải hương lên cánh hoa len để góc nhỏ luôn thoảng hương dễ chịu."
+    }
+  ],
+  "testimonials": [
+    {
+      "id": "rv-01",
+      "customerName": "Khánh Linh",
+      "location": "Quận 3, TP.HCM",
+      "productBought": "Bó Hoa Hướng Dương Tốt Nghiệp Phối Cúc Trắng",
+      "rating": 5,
+      "comment": "Mình đặt gấp trước lễ tốt nghiệp của em gái 1 ngày mà tiệm vẫn hỗ trợ giao hỏa tốc kịp giờ. Bó hoa ngoài đời mũi móc đều tăm tắp, giấy gói màu kem nhã nhặn chụp ảnh lên siêu xinh!"
+    },
+    {
+      "id": "rv-02",
+      "customerName": "Hoàng Nam",
+      "location": "Cầu Giấy, Hà Nội",
+      "productBought": "Set Hộp Quà Hoa Linh Lan Len & Thỏ Mini",
+      "rating": 5,
+      "comment": "Đóng gói kỹ cực kỳ, ship ra Hà Nội hộp quà vẫn vuông vức không móp xíu nào. Bạn gái mình thích mê bé móc khóa thỏ ôm hoa, chữ viết tay trên thiệp cũng rất nắn nót."
+    },
+    {
+      "id": "rv-03",
+      "customerName": "Thanh Thảo",
+      "location": "Hải Châu, Đà Nẵng",
+      "productBought": "Móc Khóa Thỏ Bông Ôm Hoa Tulip Mini (x6)",
+      "rating": 5,
+      "comment": "Đặt 6 chiếc móc khóa hoa với thỏ len làm quà chia tay nhóm bạn cùng phòng, bé nào cũng cưng xỉu, len mềm mịn cầm chắc tay lắm ạ."
+    }
+  ]
+}

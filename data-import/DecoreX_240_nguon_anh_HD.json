@@ -1,0 +1,2194 @@
+{
+  "instructions_vi": "Danh sách URL nguồn, không phải bộ ảnh đã tải. Chỉ nhập ảnh được phép dùng; tải bản lớn nhất công khai hoặc do đối tác cung cấp, kiểm tra nội dung/kích thước; không vượt chặn truy cập. Ưu tiên ảnh sạch không quảng cáo Shopee; không gán model_id khi chưa có chứng cứ. Giữ nguyên giá, dữ liệu và ảnh tốt hiện có.",
+  "product_count": 240,
+  "counts_by_shop": {
+    "Len Handmade ND": 140,
+    "Vườn Hoa Len": 68,
+    "Mây Flower & Gift": 32
+  },
+  "candidate_image_links": 39,
+  "products_with_image_links": 12,
+  "products": [
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "58150213174",
+      "name": "Chậu Hoa Len Handmade Hoa Chuông – Hoa Len Móc Tay Trang Trí Bàn Làm Việc, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/58150213174",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "58001682815",
+      "name": "Bó Hoa Len Handmade Sang Trọng Màu Pastel – Quà Tặng Ý Nghĩa Dịp Sinh Nhật, Lễ, Kỷ Niệm Siêu Xinh",
+      "product_url": "https://shopee.vn/product/1469289223/58001682815",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "57150994004",
+      "name": "Cành Hoa Ly Len Handmade Đủ Màu – Trang Trí Nhà Cửa, Decor Tết, Trang Trí Phòng Khách, Bàn Làm Việc",
+      "product_url": "https://shopee.vn/product/1469289223/57150994004",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "56752378437",
+      "name": "Chậu Hoa Đào Len Handmade Trang Trí – Quà Tặng Tết, Decor Bàn Làm Việc, Nhà Cửa Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/56752378437",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "56100223086",
+      "name": "Chậu Hoa Len Handmade Mini Trang Trí Bàn Làm Việc, Hoa Len Móc Tay – Quà Tặng Sinh Nhật Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/56100223086",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "55903418013",
+      "name": "Chậu hoa len mini đa dạng trang trí, decor quà tặng 8/3, 20/10, 14/2, 20/11 Tết",
+      "product_url": "https://shopee.vn/product/1469289223/55903418013",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "55303422596",
+      "name": "Túi đựng quà đựng quà",
+      "product_url": "https://shopee.vn/product/1469289223/55303422596",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "54750228152",
+      "name": "Chậu Hoa Len Handmade Hoa Cúc – Hoa Len Móc Tay Trang Trí Bàn Làm Việc, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/54750228152",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "54102377741",
+      "name": "Chậu Hoa Len Handmade Mini - Decor Bàn Làm Việc, Quà Tặng Ý Nghĩa Dành Tặng Người Thương, Bạn Bè",
+      "product_url": "https://shopee.vn/product/1469289223/54102377741",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "53950141262",
+      "name": "Combo 2 Chậu Cây Len Handmade – Trang Trí Bàn Làm Việc, Quà Tặng Xinh Xắn & Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/53950141262",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "53052364528",
+      "name": "Móc Khóa Thỏ Bông Siêu Xinh - Móc Khóa Len Handmade Đáng Yêu, Quà Tặng Sinh  nhật",
+      "product_url": "https://shopee.vn/product/1469289223/53052364528",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "52952368289",
+      "name": "Bó Hoa Len Móc Handmade Ý Nghĩa – Quà Tặng Người Yêu, Bạn Bè, Sinh Nhật, Tốt Nghiệp, Valentine",
+      "product_url": "https://shopee.vn/product/1469289223/52952368289",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "52770006476",
+      "name": "Set Hoa Len Handmade 1 Bông Xinh Xắn – Quà Tặng 20/10, 8/3, 20/11, Sinh Nhật, Tặng Người Yêu, Cô Giáo",
+      "product_url": "https://shopee.vn/product/1469289223/52770006476",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "52500213275",
+      "name": "Chậu Hoa Len Cúc Xanh Pastel Handmade – Hoa Len Móc Tay Trang Trí Bàn Làm Việc, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/52500213275",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "52450218319",
+      "name": "Chậu Hoa Len Handmade Hoa Ly – Hoa Len Móc Tay Trang Trí Bàn Làm Việc, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/52450218319",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "52402373018",
+      "name": "Lan Hồ Điệp Len Móc Handmade Chậu 2/8 Bông Siêu Xinh – Trang Trí Nhà Cửa, Quà Tặng Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/52402373018",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "52159494139",
+      "name": "combo 6 cành linh lan bằng len",
+      "product_url": "https://shopee.vn/product/1469289223/52159494139",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "52152377549",
+      "name": "Hoa Cẩm Tú Cầu Len Handmade Siêu Xinh - Quà Tặng Người Yêu, Bạn Bè Sinh Nhật, Tốt Nghiệp Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/52152377549",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "51556974229",
+      "name": "(Tặng Túi+Thiệp+Đèn)Bó Hoa Hướng Dương Mix Hoa Hồng Quà Tặng Tốt Ngiệp, 20/10, 20/11, 8/3, valentin, Sinh Nhật",
+      "product_url": "https://shopee.vn/product/1469289223/51556974229",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "51400998824",
+      "name": "Cành Hoa Len Handmade 1 Hoa 1 Lá 1 Nụ – Trang Trí Nhà Cửa, Decor Tết, Trang Trí Phòng Khách",
+      "product_url": "https://shopee.vn/product/1469289223/51400998824",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "51400223132",
+      "name": "Chậu Hoa Len Handmade Hoa Đại – Hoa Len Móc Tay Trang Trí Bàn Làm Việc, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/51400223132",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "51319999434",
+      "name": "Bó Hoa Hướng Dương Tốt Nghiệp Tặng Thầy Cô 20/11 – Tặng Kèm Túi Hoa Và Thiệp Chúc Mừng",
+      "product_url": "https://shopee.vn/product/1469289223/51319999434",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "51302906046",
+      "name": "Móc Khóa Cáo Và Thỏ Len Handmade – Phụ Kiện Dễ Thương Trang Trí Balo, Túi Xách, Chìa Khóa",
+      "product_url": "https://shopee.vn/product/1469289223/51302906046",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "51200456638",
+      "name": "Bó Hoa Hướng Dương Len Handmade – Hoa Tặng Thầy Cô, Bạn Bè Ngày Lễ Tri Ân, Tốt Nghiệp",
+      "product_url": "https://shopee.vn/product/1469289223/51200456638",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "51070020014",
+      "name": "Bó Hoa Len Tốt Nghiệp Handmade Kèm Gấu Tốt Nghiệp, Túi Hoa Và Thiệp – Quà Tặng Lễ Tốt Nghiệp Cho Bạn Bè, Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/51070020014",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "50620001347",
+      "name": "Set Hoa Lụa Sáp 1 Bông Hoa Giả Đẹp, Quà Tặng 20/10, 8/3, 20/11, Sinh Nhật, Tặng Người Yêu, Cô Giáo",
+      "product_url": "https://shopee.vn/product/1469289223/50620001347",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "50500461321",
+      "name": "Chậu Hoa Lan Hồ Điệp Len Handmade – Hoa Len Móc Tay Trang Trí Bàn Làm Việc, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/50500461321",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "50451003833",
+      "name": "Cành Hoa Chuông Handmade – Quà Tặng 20/10, 8/3, 20/11, Sinh Nhật, Tốt Nghiệp, Trang Trí Bàn Làm Việc",
+      "product_url": "https://shopee.vn/product/1469289223/50451003833",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "50402378564",
+      "name": "Chậu Hoa Thỏ Handmade Nhiều Mẫu Siêu Xinh - Decor Bàn Làm Việc, Quà Tặng Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/50402378564",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "50402369338",
+      "name": "Bông Hoa Hướng Dương Handmade - Hoa Móc Len Ý Nghĩa, Quà Tặng Sinh Nhật, Valentine, 20/10",
+      "product_url": "https://shopee.vn/product/1469289223/50402369338",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "49562103403",
+      "name": "Bó Hoa Len Handmade Mix Búp Bê Bộ Đội Và Hoa Hồng Len Quà Tặng Người Thương Sinh Nhật Tốt Nghiệp",
+      "product_url": "https://shopee.vn/product/1469289223/49562103403",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "49556994872",
+      "name": "Chậu Hoa Len Mini Handmade Để Bàn – Hoa Len Trang Trí, Quà Tặng Sinh Nhật, 20/10, 8/3, Valentine, 20/11",
+      "product_url": "https://shopee.vn/product/1469289223/49556994872",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "49352383721",
+      "name": "Chậu Hoa Hướng Dương Len Handmade Mini - Quà Tặng Người Yêu, Bạn Bè Siêu Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/49352383721",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "49350239658",
+      "name": "Chậu Hoa Len Handmade Hồng Trà – Hoa Len Móc Tay Trang Trí, Quà Tặng Ý Nghĩa, Thanh Lịc",
+      "product_url": "https://shopee.vn/product/1469289223/49350239658",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "49007303818",
+      "name": "Móc khóa len handmade amigurumi mini dễ thương – quà tặng treo balo",
+      "product_url": "https://shopee.vn/product/1469289223/49007303818",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "49003425607",
+      "name": "Chậu Hoa Hướng Dương Handmade Trang Trí – Hoa Móc Len Đáng Yêu, Quà Tặng Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/49003425607",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "48800095065",
+      "name": "Bó Hoa Len Đẹp Handmade – Quà Tặng Ý Nghĩa Cho Tốt Nghiệp, 20/10, 20/11, Sinh Nhật & Lễ Kỷ Niệm",
+      "product_url": "https://shopee.vn/product/1469289223/48800095065",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "48370154510",
+      "name": "Cúp Hoa Tốt Nghiệp Tặng Thầy Cô 20/11 – Quà Tri Ân Ngày Nhà Giáo Việt Nam",
+      "product_url": "https://shopee.vn/product/1469289223/48370154510",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "48154629485",
+      "name": "Bó Hướng Dương - Hồng - Tặng Túi Thiệp- Quà Tặng Tốt Ngiệp, 20/11, 8/3, 20/10, Valentin nhiều size",
+      "product_url": "https://shopee.vn/product/1469289223/48154629485",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "48151018629",
+      "name": "Cành Hoa Lưu Ly Đủ Màu – Quà Tặng Tốt Nghiệp, 20/11, 20/10, 8/3, Sinh Nhật, Trang Trí Bàn Làm Việc",
+      "product_url": "https://shopee.vn/product/1469289223/48151018629",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "48120008182",
+      "name": "Bó Hoa Lụa Hồng Trà Hoa Sáp Cao Cấp Tặng Túi Quà + Thiệp | Quà Tặng Bạn Gái, Sinh Nhật, Valentine 14/2, 8/3, 20/10, 20/1",
+      "product_url": "https://shopee.vn/product/1469289223/48120008182",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "47750243156",
+      "name": "Chậu Hoa Len Handmade Mẫu Đơn – Hoa Len Móc Tay Trang Trí Bàn Làm Việc, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/47750243156",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "47711483085",
+      "name": "Combo 10 bông hoa phụ kiện gim áo",
+      "product_url": "https://shopee.vn/product/1469289223/47711483085",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "47602393180",
+      "name": "Hoa Mai Len Handmade Siêu Xinh - Quà Tặng Bạn Bè, Người Thân Dịp Lễ Tết, Decor Trang Trí Nhà Cửa",
+      "product_url": "https://shopee.vn/product/1469289223/47602393180",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhpldnf5c2die0",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhpldndlxfyd66",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "47251707953",
+      "name": "Bó Hoa Len Handmade Cao Cấp – Hoa Len Sợi Mềm Siêu Đẹp, Quà Tặng Bạn Gái Sinh Nhật, Kỷ Niệm, Valentine",
+      "product_url": "https://shopee.vn/product/1469289223/47251707953",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mh8kq36tle6hb7",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mh8kq36zah3c6e",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "47171075113",
+      "name": "Bouquet hoa crochet mini gói giấy kèm nơ trang trí quà tặng dễ thương",
+      "product_url": "https://shopee.vn/product/1469289223/47171075113",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "47120020716",
+      "name": "Bó Hoa Len Handmade Kiểu Mới Siêu Cute – Tặng Kèm Túi Hoa, Thiệp Và Đèn LED, Quà Tặng 20/10, 8/3, 20/11, Noel",
+      "product_url": "https://shopee.vn/product/1469289223/47120020716",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "46701014544",
+      "name": "Hoa Len Handmade Cắm Bình – Trang Trí Nhà Cửa, Decor Bàn Làm Việc Xinh Xắn, Tạo Không Gian Ấm Áp",
+      "product_url": "https://shopee.vn/product/1469289223/46701014544",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "46656994720",
+      "name": "Chậu Hoa Hồng Len Handmade Trang Trí Bàn – Quà Tặng 20/11, Valentine, 20/10, 8/3, Sinh Nhật, Tốt Nghiệp",
+      "product_url": "https://shopee.vn/product/1469289223/46656994720",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "46453090172",
+      "name": "Kẽm len chậu quất, chậu hoa đào, chậu hoa xương rồng mini kẽm , len đủ màu",
+      "product_url": "https://shopee.vn/product/1469289223/46453090172",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "46400166015",
+      "name": "Móc Khóa Len Noel Mini – Trang Trí Balo, Chìa Khóa, Quà Giáng Sinh Handmade",
+      "product_url": "https://shopee.vn/product/1469289223/46400166015",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "45452398728",
+      "name": "Búp Bê Len Handmade Kèm Hộp Trang Trí – Quà Tặng Bạn Bè, Người Thương Sinh Nhật Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/45452398728",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "45400105011",
+      "name": "Chậu Len Sen Đá Handmade – Đồ Trang Trí Bàn Làm Việc, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/45400105011",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "45301712233",
+      "name": "Khung Ảnh Để Bàn Hoa Len Handmade Size 25x20cm - Khung Anh Hoa Len Trang Trí, Để Bàn",
+      "product_url": "https://shopee.vn/product/1469289223/45301712233",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "45102925993",
+      "name": "Móc Khóa Giáng Sinh Len Handmade – Phụ Kiện Trang Trí Dễ Thương, Quà Tặng Noel Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/45102925993",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "44970013597",
+      "name": "(Tặng túi thiệp)Bó Hoa Hồng Sáp Thơm  Hoa Hồng Vĩnh Cửu Gói Quà Đẹp Tặng Người Yêu, Bạn Gái, Vợ, Sinh Nhật, Lễ Tình Nhân",
+      "product_url": "https://shopee.vn/product/1469289223/44970013597",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "44552398800",
+      "name": "Chậu Hoa Len Handmade Nhiều Mẫu - Phù Hợp Làm Quà Tặng, Decor Bàn Học, Trang Trí Nhà Cửa",
+      "product_url": "https://shopee.vn/product/1469289223/44552398800",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "44274457940",
+      "name": "Chậu Búp Bê Len Handmade Siêu Dễ Thương – Quà Tặng Sinh Nhật, Tốt Nghiệp, Giáng Sinh, Ngày Kỷ Niệm",
+      "product_url": "https://shopee.vn/product/1469289223/44274457940",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "44272194840",
+      "name": "[Tặng túi + thiệp]Bó Hoa Len Hướng Dương –  Quà Tặng Tốt Nghiệp, Sinh Nhật, Valentin, 8/3Ý Nghĩa, Trang Trí(25x28cm)",
+      "product_url": "https://shopee.vn/product/1469289223/44272194840",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "44221330547",
+      "name": "[Ảnh Thật Có Sẵn] Bó Hoa Tốt Nghiệp Handmade – Bó Hoa Heo Thỏ Đáng Yêu Tặng Bạn Bè Người Thân",
+      "product_url": "https://shopee.vn/product/1469289223/44221330547",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "44126901598",
+      "name": "Bó Hoa Mini Nhiều Mẫu Siêu Xinh - Quà Tặng Bạn Bè, Người Thương Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/44126901598",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "44121323153",
+      "name": "Combo 2 Lót Ly Len Handmade Thấm Nước – Phụ Kiện Bàn Uống Nước Đáng Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/44121323153",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43971364173",
+      "name": "[Sẵn + Tặng Túi, Thiệp, Đèn] Bó Hoa Hồng Mini Handmade – Quà Tặng Ý Nghĩa, Cao Cấp",
+      "product_url": "https://shopee.vn/product/1469289223/43971364173",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43924458240",
+      "name": "Búp Bê Tốt Nghiệp Len Handmade – Nhận Làm Theo Mẫu Đồng Phục Trường, Có Cầm Bằng & Hoa",
+      "product_url": "https://shopee.vn/product/1469289223/43924458240",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43821371801",
+      "name": "Bó Hoa Len Handmade Mix Hướng Dương, Tulip, Linh Lan – Quà Tặng Tốt Nghiệp Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/43821371801",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43723849997",
+      "name": "Bó Hoa Len Móc Tay Handmade – Hoa Len Pastel Dễ Thương, Quà Tặng 8/3, 20/10, Valentine, Sinh Nhật",
+      "product_url": "https://shopee.vn/product/1469289223/43723849997",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43722197935",
+      "name": "Gấu Bông Cute Bằng Len Nhung Đũa Handmade – Thú Nhồi Siêu Dễ Thương, Quà Tặng Valentine Cho Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/43722197935",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43721359543",
+      "name": "Bó Hoa Len Hướng Dương Mix Hoa Nhí 5 Cánh Handmade – Quà Tặng Tốt Nghiệp, Sinh Nhật",
+      "product_url": "https://shopee.vn/product/1469289223/43721359543",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43672194674",
+      "name": "Cây Thông Noel Bằng Len Handmade Trang Trí Giáng Sinh Để Bàn Kèm Đèn Led – Decor Noel Mini Đáng Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/43672194674",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43573861159",
+      "name": "Chậu Hoa Hướng Dương Len Móc Tay Handmade – Hoa Len Trang Trí Dễ Thương, Quà Tặng 8/3, Sinh Nhật",
+      "product_url": "https://shopee.vn/product/1469289223/43573861159",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43522197861",
+      "name": "Gấu Teddy Len Nhung Đũa Handmade – Thú Bông Trang Trí Noel, Quà Tặng Giáng Sinh Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/43522197861",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43476221461",
+      "name": "Combo 10 Cành Lá Táo Trang Trí Handmade – Phụ Kiện Cắm Hoa, Trang Trí Lọ Hoa, Decor Nhà Cửa",
+      "product_url": "https://shopee.vn/product/1469289223/43476221461",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43474457680",
+      "name": "Chậu Hoa Len Mini Để Bàn – Quà Tặng Handmade Cho Bạn Bè, Người Yêu Dịp Sinh Nhật, 8/3, 20/10",
+      "product_url": "https://shopee.vn/product/1469289223/43474457680",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43275752382",
+      "name": "Bó Hoa Len Handmade – Quà Tặng Ý Nghĩa Cho Tốt Nghiệp, 20/10, 20/11, 8/3 & Sinh Nhật",
+      "product_url": "https://shopee.vn/product/1469289223/43275752382",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43221368747",
+      "name": "[Sẵn 20/11] Bó Hoa Len Hồng Tone Vàng Handmade – Quà Tặng Sinh Nhật, 14/2, 8/3, 20/10, 20/11",
+      "product_url": "https://shopee.vn/product/1469289223/43221368747",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43221359529",
+      "name": "[Ảnh Thật, Có Sẵn] Bó Hoa Tốt Nghiệp Handmade – Bó Hoa Heo, Thỏ Tốt Nghiệp Làm Quà Tặng Bạn Bè, Người Thân",
+      "product_url": "https://shopee.vn/product/1469289223/43221359529",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43171375100",
+      "name": "Bó Hoa Len Handmade Mix Thú Bông – Quà Tặng Tốt Nghiệp, Valentine 14/2, 8/3, 20/10",
+      "product_url": "https://shopee.vn/product/1469289223/43171375100",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43124462316",
+      "name": "Gấu Len Nhung Đũa Handmade Nhiều Mẫu Đáng Yêu – Quà Tặng Trang Trí, Tốt Nghiệp, Sinh Nhật Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/43124462316",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43072194827",
+      "name": "Chậu Hoa Len Giáng Sinh Handmade Để Bàn Kèm Hộp Túi Thiệp – Quà Tặng Noel Trang Trí Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/43072194827",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43071323219",
+      "name": "Móc Khoá Len Handmade Thú Ú Nu – Quà Tặng Dễ Thương Cho Bạn Bè Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/43071323219",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43024458018",
+      "name": "Chậu Hoa Len Handmade Nhiều Mẫu Đáng Yêu – Quà Tặng Tốt Nghiệp, Sinh Nhật, Nhận Làm Theo Yêu Cầu",
+      "product_url": "https://shopee.vn/product/1469289223/43024458018",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "43021371921",
+      "name": "[Sẵn] Bó Hoa Hồng Len 1 Bông Mix Hoa 5 Cánh & Lá Táo Trang Trí – Quà Tặng Handmade Độc Đáo, Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/43021371921",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824ja-mf2htfk11yx74e",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mfmeis7opix96b",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42921327711",
+      "name": "Móc Khóa Vịt Đội Mũ Ếch Bằng Len Handmade – Phụ Kiện Trang Trí Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/42921327711",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42871359952",
+      "name": "[Sẵn + Tặng Thiệp] Bó Hoa Hồng Len Handmade Cao Cấp – Hoa Giả Trang Trí, Quà Tặng Sinh Nhật, Ngày Lễ, Lưu Niệm Độc Đáo",
+      "product_url": "https://shopee.vn/product/1469289223/42871359952",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42821330403",
+      "name": "Bó Hoa Hồng Handmade Móc Len Đa Màu – Quà Tặng Ý Nghĩa Cho Người Yêu Dịp Sinh Nhật",
+      "product_url": "https://shopee.vn/product/1469289223/42821330403",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42821322989",
+      "name": "Bó Hoa Len Handmade 5 Cánh Mix Màu Pastel – Quà Tặng Dễ Thương Cho Người Thân",
+      "product_url": "https://shopee.vn/product/1469289223/42821322989",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824j9-mf2belm3sfew96",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mfmez87dh0y485",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42721371939",
+      "name": "[VALENTINE] Bó Hoa Lưu Ly Móc Len – Hoa Len Handmade Bọc Bóng Kính, Tặng Thiệp",
+      "product_url": "https://shopee.vn/product/1469289223/42721371939",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824hc-mf2ht8c8akukb6",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mfme4ome3nkd03",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42721330927",
+      "name": "Combo 2 Móc Khóa Ếch Bằng Len Dễ Thương – Kèm Thêu Chữ Theo Yêu Cầu, Quà Tặng Handmade Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/42721330927",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42576548840",
+      "name": "Bó Hoa Cưới Len Handmade Cao Cấp – Hoa Len Sợi Mềm Sang Trọng, Phù Hợp Chụp Ảnh Cưới, Ngày Cưới, Lễ Đính Hôn",
+      "product_url": "https://shopee.vn/product/1469289223/42576548840",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42524466410",
+      "name": "Chậu Hoa Len Mini – Tulip & Dâu Tây – Trang Trí Bàn, Quà Tặng Xinh Xắn",
+      "product_url": "https://shopee.vn/product/1469289223/42524466410",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42522202738",
+      "name": "[VALENTINE] Hoa Tulip Len Khổng Lồ Handmade Bằng Len Nhung Đũa 19x27cm, Hoa Len Handmade Tulip Siêu Xinh",
+      "product_url": "https://shopee.vn/product/1469289223/42522202738",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824i0-mf7snx4xp5am10",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mfmfr1j2ulu65c",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42521364468",
+      "name": "Bó Hoa Len Hướng Dương Mix Hoa 5 Cánh Và Lá Táo – Quà Tặng Valentine Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/42521364468",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42521359557",
+      "name": "Bó Hoa Hồng Handmade Móc Len Đủ Màu – Hoa Len Đan Tay, Quà Tặng Sinh Nhật, Ngày Lễ",
+      "product_url": "https://shopee.vn/product/1469289223/42521359557",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42371318876",
+      "name": "Chậu Cây Hoa Len Handmade – Trang Trí Bàn Học Dễ Thương, Quà Tặng Độc Đáo",
+      "product_url": "https://shopee.vn/product/1469289223/42371318876",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42271323475",
+      "name": "Set Nguyên Liệu Móc Len Hoa Hướng Dương – Kèm Video Hướng Dẫn & Chart Móc Chi Tiết",
+      "product_url": "https://shopee.vn/product/1469289223/42271323475",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42121327378",
+      "name": "Bó Hoa Handmade Tốt Nghiệp Bằng Len – Mix Thú Đa Dạng, Quà Tặng Cho Bạn Bè Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/42121327378",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42022202726",
+      "name": "Cây Thông Noel Handmade Bằng Len Nhung Đũa – Trang Trí Giáng Sinh, Quà Tặng Noel Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/42022202726",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "42022197803",
+      "name": "Móc Khoá Len Capybara Hình Ngôi Sao – Phụ Kiện Treo Balo, Chìa Khoá Xe, Quà Tặng Dễ Thương Cho Bạn Bè",
+      "product_url": "https://shopee.vn/product/1469289223/42022197803",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41922206744",
+      "name": "Móc Khoá Len Ông Già Noel Handmade – Quà Tặng Giáng Sinh Dễ Thương Cho Bạn Bè, Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/41922206744",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41824471292",
+      "name": "Chậu Hoa Len Mini – Tulip & Dâu Tây – Trang Trí Bàn, Quà Tặng Xinh Xắn",
+      "product_url": "https://shopee.vn/product/1469289223/41824471292",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-825b7-mfw9agc7kaa335",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgboxw5fzbiiba",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41824457790",
+      "name": "Chậu Hoa Hồng Mini 1 Bông + Nụ – Trang Trí Bàn Học, Bàn Làm Việc, Quà Tặng Sinh Nhật, 8/3, 20/10",
+      "product_url": "https://shopee.vn/product/1469289223/41824457790",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41821364246",
+      "name": "[Sẵn Tặng Túi, Thiệp, Đèn] Bó Hoa Hồng Len 5 Bông – Mix Hoa 5 Cánh Và Lá Táo, Quà Tặng 14/2",
+      "product_url": "https://shopee.vn/product/1469289223/41821364246",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41821318849",
+      "name": "Móc Khóa Gấu Teddy Bằng Len Handmade – Phụ Kiện Trang Trí Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/41821318849",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41774457905",
+      "name": "Chậu Hoa Len Handmade Siêu Xinh – Trang Trí Bàn, Quà Tặng Ý Nghĩa, Ảnh Thật, Hàng Có Sẵn",
+      "product_url": "https://shopee.vn/product/1469289223/41774457905",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41671327729",
+      "name": "Móc Khoá Len Handmade Hình Bóng Thể Thao Noel – Quà Tặng Dễ Thương Cho Bạn Bè Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/41671327729",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41622202664",
+      "name": "[Ảnh Thật + Có Sẵn] Cây Thông Noel Len Handmade Trang Trí Giáng Sinh, Decor Noel Để Bàn Đáng Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/41622202664",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41571368752",
+      "name": "[VALENTINE] Bó Hoa Lưu Ly Bằng Len Handmade, Hoa Lưu Ly Mini Đủ Màu Quà Tặng Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/41571368752",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824gq-mf2hs89n1s7jdf",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mfmelge6baj26c",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824i4-mf2hs8heuo7i61",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 3"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41526889774",
+      "name": "Bó Hoa Len Móc Handmade Mini Tặng Kèm Túi Quà – Quà Tặng Người Yêu, Bạn Bè, Sinh Nhật Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/41526889774",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41435523673",
+      "name": "Set Quà Tặng Noel Giáng Sinh Cute, Hộp Quà Christmas Xinh Xắn – Quà Tặng Bạn Gái, Người Yêu, Bạn Bè, Đồng Nghiệp",
+      "product_url": "https://shopee.vn/product/1469289223/41435523673",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "41121364089",
+      "name": "[Sẵn] Bó Hoa Hướng Dương Mặt Cười Handmade Len Cao Cấp 125g – Quà Tặng Ý Nghĩa, Hoa Trang Trí Độc Đáo",
+      "product_url": "https://shopee.vn/product/1469289223/41121364089",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40922197761",
+      "name": "Gấu Bông Len Heo Cầm Hoa Handmade – Thú Bông Bằng Len Nhung Đũa, Quà Tặng Tốt Nghiệp, Sinh Nhật Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/40922197761",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40921330716",
+      "name": "(Ảnh Thật) Bó Hoa Len Handmade Hướng Dương Và Hoa Sáu Cánh – Quà Tặng Đáng Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/40921330716",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40826889473",
+      "name": "Giỏ Hoa Len Móc Handmade Siêu Xinh – Quà Tặng Người Yêu, Sinh Nhật, Valentine Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/40826889473",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40771323231",
+      "name": "[Tặng Túi] Bó Hoa Hướng Dương Tốt Nghiệp Bằng Len – Quà Tặng Handmade Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/40771323231",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40721364146",
+      "name": "[Sẵn] Bó Hoa Tulip Len 3 Bông Handmade – Quà Tặng Tốt Nghiệp, Valentine 14/2, 8/3, 20/10, 20/11",
+      "product_url": "https://shopee.vn/product/1469289223/40721364146",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mfmemha8thxrb1",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40675772336",
+      "name": "Bó Hoa Tulip Len Handmade – Quà Tặng Ý Nghĩa Cho Tốt Nghiệp, 20/10, 20/11, 8/3 & Sinh Nhật",
+      "product_url": "https://shopee.vn/product/1469289223/40675772336",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40671371989",
+      "name": "[Sẵn + Tặng Túi, Thiệp, Đèn] Bó Hoa Hồng Len 6 Bông – Mix Hoa 5 Cánh Và Lá Táo, Quà Tặng 14/2, 8/3",
+      "product_url": "https://shopee.vn/product/1469289223/40671371989",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40671364141",
+      "name": "[Sẵn] Bó Hoa Handmade Tốt Nghiệp Bằng Len – Mix Thú Đáng Yêu, Đa Dạng Mẫu Làm Quà Tặng Bạn Bè, Người Yêu, Dịp Tốt Nghiệp",
+      "product_url": "https://shopee.vn/product/1469289223/40671364141",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40424471170",
+      "name": "Gift Box Set Quà Tặng Len 4 Món – Chậu Hoa 1–6 Bông Tulip, Cúc, Hướng Dương, Quà Tặng Sinh Nhật, 8/3",
+      "product_url": "https://shopee.vn/product/1469289223/40424471170",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhpke6zvcz5tdc",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh đại diện tham khảo"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhpke6yxlxxi7a",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 2"
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhpke6ydjy1234",
+          "status": "historical_url_not_reverified",
+          "note": "Ảnh album 3"
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40221330672",
+      "name": "Bó Hoa Len Tulip Handmade Mix 2 Cành 5 Cánh Tặng Kèm Túi – Quà Tặng Crush Người Yêu Dịp 20/10, 20/11",
+      "product_url": "https://shopee.vn/product/1469289223/40221330672",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mh00swgj85cfc1",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "cover_with_shopee_promotion",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgt4aqzlzgng7c",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "pink_clean",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgpfjui27uh71b",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "dark_pink",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgpfyznk70um43",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "purple",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgpg2as8jj7s65",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "light_purple",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgt1gte05yx7b8",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "blue",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgt4aqzt8qa6be",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "peach",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgt4aqzp58ne95",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "orange",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mgt4aqzsuolp60",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "yellow",
+          "model_id": null
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40173861517",
+      "name": "Bó Hoa Len Handmade Mini – Hoa Len Móc Tay Trang Trí, Quà Tặng 8/3, Valentine, Sinh Nhật Dễ Thương",
+      "product_url": "https://shopee.vn/product/1469289223/40173861517",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40171375091",
+      "name": "Bó Hoa Hồng Mini Len Milk Cotton – Quà Tặng Dễ Thương Cho Bạn Bè Người Thân",
+      "product_url": "https://shopee.vn/product/1469289223/40171375091",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40171323228",
+      "name": "[Tặng Túi + Thiệp + Đèn Led] Bó Hoa Hồng Len Tai Thỏ Bunny – Quà Tặng Cho Người Yêu Bạn Bè",
+      "product_url": "https://shopee.vn/product/1469289223/40171323228",
+      "image_candidates": [
+        {
+          "url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mfmen9n9d1xpf5",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "cover_with_shopee_promotion",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824hq-mf2bio0agg7e48",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "group",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824gg-mf2biob3qtqi1e",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "pink",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824ik-mf2biorsmlu4f1",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "blue",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824ih-mf2bip2oopoq59",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "pink",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824ja-mf2bipmtrjey6c",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "red_and_orange",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824gf-mf2bipwh5b0u10",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "gift_packaging",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824in-mf2biq682uq515",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "red",
+          "model_id": null
+        },
+        {
+          "url": "https://down-vn.img.susercontent.com/file/sg-11134201-824j9-mf2biqd943k9cb",
+          "status": "visually_checked_on_shopee_2026-11-25",
+          "observed_width": 1000,
+          "observed_height": 1000,
+          "note": "orange",
+          "model_id": null
+        }
+      ]
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40121364119",
+      "name": "Bó Hoa Len Thú Mix (Thỏ Tai Dài, Cừu, Vịt, Heo) – Tone Vàng Xinh Xắn, Quà Tặng Cho Bạn Bè Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/40121364119",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40074493142",
+      "name": "Tổng Hợp Mẫu Chậu Hoa Len Mini – Hoa Len Trang Trí, Quà Tặng Handmade Dễ Thương, Decor Để Bàn",
+      "product_url": "https://shopee.vn/product/1469289223/40074493142",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40024487996",
+      "name": "Thỏ Bông Móc Len Chậu Hoa Tulip Handmade – Đồ Trang Trí Để Bàn, Quà Tặng Dễ Thương, Kèm 5 Hoa Tulip",
+      "product_url": "https://shopee.vn/product/1469289223/40024487996",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "40021394214",
+      "name": "Bó Hoa Len Thú Mix Hướng Dương Và Cúc Họa Mi – Quà Tặng Sinh Nhật Ý Nghĩa Cho Bạn Bè Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/40021394214",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "29592149361",
+      "name": "Chậu Cây Hình Các Con Vật Bằng Len Handmade – Quà Tặng Ý Nghĩa Cho Bạn Bè Người Thân",
+      "product_url": "https://shopee.vn/product/1469289223/29592149361",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "28492176445",
+      "name": "Bó Hoa Len Hồng Khổng Lồ Tone Hồng – Handmade, Quà Tặng Sinh Nhật, 14/2, 8/3, 20/11",
+      "product_url": "https://shopee.vn/product/1469289223/28492176445",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "28342373019",
+      "name": "Móc Khoá Len Hình Con Gián Vô Tri – Handmade Từ Len Milk Cotton 125g, Phụ Kiện Treo Balo, Chìa Khoá",
+      "product_url": "https://shopee.vn/product/1469289223/28342373019",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "28042144556",
+      "name": "Combo 2 Móc Khoá Len Handmade Hình Nấm Mini – Quà Tặng Dễ Thương Cho Bạn Bè Người Yêu",
+      "product_url": "https://shopee.vn/product/1469289223/28042144556",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "27992158396",
+      "name": "[Ảnh Thật Có Sẵn] Bó Hoa Len Hướng Dương Mix Hoa Nhí Handmade – Quà Tặng Tốt Nghiệp Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/27992158396",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "27842162505",
+      "name": "[Sẵn + Tặng Thiệp] Bó Hoa Len 5 Cánh Handmade – Quà Tặng Sinh Nhật, 20/10, 14/2, 08/03, 20/11, Quà Lưu Niệm Độc Đáo",
+      "product_url": "https://shopee.vn/product/1469289223/27842162505",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "27793011642",
+      "name": "Móc Khóa Len Handmade Con Vịt & Gấu Dâu Siêu Dễ Thương – Phụ Kiện Treo Túi, Treo Chìa Khóa Thủ Công",
+      "product_url": "https://shopee.vn/product/1469289223/27793011642",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "27442373026",
+      "name": "Móc Khoá Len Hình Bạch Tuộc Nhiều Màu – Handmade Dễ Thương, Quà Tặng Ý Nghĩa Cho Bạn Bè",
+      "product_url": "https://shopee.vn/product/1469289223/27442373026",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "27243015826",
+      "name": "Chậu Hoa Len Mini Handmade – Trang Trí Bàn Học, Bàn Làm Việc, Quà Tặng Sinh Nhật, 8/3, 20/10",
+      "product_url": "https://shopee.vn/product/1469289223/27243015826",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "27192144512",
+      "name": "[VALENTINE] Bó Hoa Len Handmade 4 Bông – Quà Tặng Valentine, Tặng Sinh Nhật, Tốt Nghiệp Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/27192144512",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "26394971594",
+      "name": "[Tặng kèm túi, thiệp] Bó Hoa Len Mix Kèm Gấu Tốt Nghiệp, Quà Tặng Tốt Nghiệp Ý Nghĩa, Bền, Đẹp",
+      "product_url": "https://shopee.vn/product/1469289223/26394971594",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "26343704600",
+      "name": "Bó Hoa Hồng Len HandMade - Quà Tặng Người Yêu, Bạn Bè Sinh Nhật, Tốt Nghiệp Siêu Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/26343704600",
+      "image_candidates": []
+    },
+    {
+      "shop": "Len Handmade ND",
+      "shop_id": "1469289223",
+      "item_id": "26042179491",
+      "name": "Bó Hoa Len, Hoa Lưu Ly Quà Tặng Tốt Nghiệp  Quà Tặng 8/3, Valentin, 20/10, 20/11, Sinh Nhật Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1469289223/26042179491",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "58121046935",
+      "name": "Bó Hoa Len Handmade Nhiều Màu Đẹp – Quà Tặng 20/10, 20/11, 14/2 Valentine, 8/3, Sinh Nhật, Hoa Tặng Người Yêu, Bạn Gái",
+      "product_url": "https://shopee.vn/product/741248846/58121046935",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "57121522263",
+      "name": "Bó Hoa Hướng Dương Sáp Cao Cấp, Bó Hoa Sáp Đẹp Sang Trọng Tặng Sinh Nhật, Người Yêu, 20/10, 20/11, 8/3, Valentine",
+      "product_url": "https://shopee.vn/product/741248846/57121522263",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "56808217889",
+      "name": "Bó hoa hướng dương len mini mix hoa 5 cánh cực xinh, đan thủ công, sợi len cao cấp TẶNG TÚI VÀ THIỆP",
+      "product_url": "https://shopee.vn/product/741248846/56808217889",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "56513659441",
+      "name": "Búp Bê Len Áo Dài Đội Nón Lá Handmade - Quà Tặng Việt Nam Lưu Niệm Ý Nghĩa, Đồ Chơi Decor Trang Trí Cute",
+      "product_url": "https://shopee.vn/product/741248846/56513659441",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "56321522226",
+      "name": "Bó Hoa Hồng Sáp Đủ Màu Cao Cấp, Bó Hoa Sáp Đẹp Sang Trọng Tặng Sinh Nhật, Người Yêu, Valentine, 20/10, 20/11, 8/3",
+      "product_url": "https://shopee.vn/product/741248846/56321522226",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "56109115885",
+      "name": "Móc Khoá Thú Ngộ Nghĩnh Trang Trí Balo Túi Xách Quà Tặng Xinh Xắn",
+      "product_url": "https://shopee.vn/product/741248846/56109115885",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "56108218056",
+      "name": "Chậu hoa len hướng dương để bàn decor bàn học làm việc dễ thương - Hoa len handmade móc sẵn trang trí phòng ngủ",
+      "product_url": "https://shopee.vn/product/741248846/56108218056",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "55558167464",
+      "name": "Bó hoa len handmade - quà tặng ý nghĩa cho người thương TẶNG KÈM TÚI VÀ THIỆP",
+      "product_url": "https://shopee.vn/product/741248846/55558167464",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "55515263087",
+      "name": "Móc Khóa Thú Len Amigurumi Handmade Mini Đeo Túi Xách Ba Lô Gấu Thỏ Vịt Khỉ Heo Cừu Chuột Khủng Long Quà Tặng",
+      "product_url": "https://shopee.vn/product/741248846/55515263087",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "55008182757",
+      "name": "Chậu Hoa Len Mini Để Bàn Trang Trí Decor - Hoa Hồng Đan Len Thủ Công Làm Quà Tặng Sinh Nhật, Kỷ Niệm, Valentine Đẹp",
+      "product_url": "https://shopee.vn/product/741248846/55008182757",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "54512420330",
+      "name": "Cành Hoa Hồng Len Lẻ Đan Tay Handmade Cao Cấp Hoa Giả Trang Trí Decor Cắm Bình Phòng Khách Phòng Ngủ Đẹp Giá Rẻ",
+      "product_url": "https://shopee.vn/product/741248846/54512420330",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "54311530450",
+      "name": "Bó Hoa Len Handmade Nhiều Mẫu Hướng Dương Hoa Hồng Cẩm Chướng Làm Quà Tặng Sinh Nhật, Tặng Người Yêu, Bạn Thân, Vợ",
+      "product_url": "https://shopee.vn/product/741248846/54311530450",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "54308300641",
+      "name": "Chậu Hoa Len Mini Để Bàn Trang Trí Decor - Hoa Len Handmade Móc Sẵn Nhiều Mẫu Làm Quà Tặng Sinh Nhật Dễ Thương",
+      "product_url": "https://shopee.vn/product/741248846/54308300641",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "54071108195",
+      "name": "Bó Hoa Hồng Len Handmade Cao Cấp Khổ Lớn 30x40cm – Quà Tặng 20/10, 20/11, 14/2, 8/3, Sinh Nhật, Người Yêu",
+      "product_url": "https://shopee.vn/product/741248846/54071108195",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "54062244708",
+      "name": "Set Quà Tặng Cho Nữ , Nam Đồ Len Handmade - Set Quà Sinh Nhật, Kỷ Niệm, Tặng Bạn Gái, Người Yêu Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/741248846/54062244708",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "54008902695",
+      "name": "Ghim Hoa Len Mini Cài Áo Trang Trí Balo Túi Xách Phụ Kiện",
+      "product_url": "https://shopee.vn/product/741248846/54008902695",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "53962286086",
+      "name": "Chậu Hoa Len Để Bàn Hình Thú Handmade - Chậu Cây Hoa Bằng Len Decor Bàn Học Làm Quà Tặng Người Yêu, Bạn Đáng Yêu",
+      "product_url": "https://shopee.vn/product/741248846/53962286086",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "53908176506",
+      "name": "Bó hoa len Tốt nghiệp, móc len thủ công hình búp bê len xinh xắn TẶNG TÚI VÀ THIỆP món quà ý nghĩa",
+      "product_url": "https://shopee.vn/product/741248846/53908176506",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "53519923383",
+      "name": "Cúp Hoa Len Tốt Nghiệp Kèm Búp Bê Cử Nhân, Quà Tặng Lễ Tốt Nghiệp Độc Đáo, Hoa Len Handmade Tặng Bạn Bè",
+      "product_url": "https://shopee.vn/product/741248846/53519923383",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "53061529315",
+      "name": "Bó Hoa Len Pastel Handmade Cao Cấp, Hoa Len Mini Móc Tay Dễ Thương Làm Quà Tặng Bạn Bè, Người Yêu, Người Thân Dịp Lễ 20/",
+      "product_url": "https://shopee.vn/product/741248846/53061529315",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "52864304871",
+      "name": "Bó Hoa Len Tốt Nghiệp Kèm Búp Bê Cử Nhân Móc Len Handmade – Quà Tặng Tốt Nghiệp Ý Nghĩa, Decor Cao Cấp",
+      "product_url": "https://shopee.vn/product/741248846/52864304871",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "52758186690",
+      "name": "Hoa hướng dương len mix hoa hồng, móc len thủ công, sợi len cao cấp - quà tặng ý nghĩa cho người thương TẶNG TÚI, THIỆP",
+      "product_url": "https://shopee.vn/product/741248846/52758186690",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "52461569801",
+      "name": "Combo Cành Hoa Len Handmade Cắm Lọ Decor (Không Kèm Lọ) - Set Hoa Hồng, Tulip Trang Trí Bàn Học, Làm Quà Tặng Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/741248846/52461569801",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "52162493290",
+      "name": "[In Tên]Chậu Hoa Và Thú Bằng Len Để Bàn - Đồ Chơi Thú Bông Handmade Làm Quà Tặng Sinh Nhật Kỉ Niệm Ý Nghĩa Trang Trí",
+      "product_url": "https://shopee.vn/product/741248846/52162493290",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "52008159948",
+      "name": "Bó hoa hồng len mix  quà tặng 8/3, 20/10, 20/11, valentin cho người yêu, người thương, vợ TẶNG KÈM TÚI VÀ THIỆP",
+      "product_url": "https://shopee.vn/product/741248846/52008159948",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "51363044093",
+      "name": "[Kèm Túi Thiệp] Bó Hoa Len Handmade Nhiều Màu Đáng Yêu Bó Hoa Làm Sẵn Quà Tặng Bạn Gái Người Yêu Kỷ Niệm, Sinh Nhật",
+      "product_url": "https://shopee.vn/product/741248846/51363044093",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "50958400832",
+      "name": "Móc Khóa Len Thú Cưng Hoạt Hình Mickey Dễ Thương - Móc Khoá Len Handmade Treo Balo Cặp Sách Làm Quà Tặng Đôi Bạn Thân",
+      "product_url": "https://shopee.vn/product/741248846/50958400832",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "50713038393",
+      "name": "[Kèm Túi Giấy+Thiệp] Bó Hoa Len Handmade Tai Thỏ - Bó Hoa Làm Sẵn Quà Tặng Sinh Nhật Kỷ Niệm Người Yêu Bạn Bè",
+      "product_url": "https://shopee.vn/product/741248846/50713038393",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "50708214489",
+      "name": "Móc khoá len mini dễ thương làm quà tặng - Đồ len handmade móc sẵn treo balo túi xách chìa khóa xe máy balo học sinh",
+      "product_url": "https://shopee.vn/product/741248846/50708214489",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "50561538328",
+      "name": "Bó Hoa Len Handmade Hoa Hồng Và Hoa Ly Móc Tay Thủ Công, Hoa Len Không Héo Quà Tặng Sinh Nhật, Kỷ Niệm, 8/3 , Valentine",
+      "product_url": "https://shopee.vn/product/741248846/50561538328",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "50508335228",
+      "name": "Móc Khóa Len Con Vịt Đội Mũ Ếch Thỏ Dễ Thương - Móc Khoá Len Handmade Mini Treo Balo Túi Xách Làm Quà Tặng Đôi",
+      "product_url": "https://shopee.vn/product/741248846/50508335228",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "50508186841",
+      "name": "Chậu hoa len handmade để bàn trang trí phòng decor bàn học - Chậu hoa len móc để máy tính quà tặng dịp lễ, sinh nhật",
+      "product_url": "https://shopee.vn/product/741248846/50508186841",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "50012415708",
+      "name": "Bó Hoa Làm Sẵn Hoa Len Handmade Tặng Thầy Cô 20/11 - Bó Hoa Hướng Dương Mix Bảng Đen Quà Tri Ân Giáo Viên",
+      "product_url": "https://shopee.vn/product/741248846/50012415708",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "49662438458",
+      "name": "Bó Hoa Len Tặng Thầy Cô 20/11 Quà Tặng Tri Ân Ngày Nhà Giáo Việt Nam Đẹp Kèm Túi Cao Cấp Ý Nghĩa Handmade Giá Rẻ Cho Lớp",
+      "product_url": "https://shopee.vn/product/741248846/49662438458",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "49408247517",
+      "name": "Ống Đựng Bút Bằng Len Handmade Để Bàn Dễ Thương Kawaii Decor Góc Học Tập Bàn Làm Việc Quà Tặng",
+      "product_url": "https://shopee.vn/product/741248846/49408247517",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "49361601651",
+      "name": "Bó Hoa Móc Len Thủ Công Nhiều Màu Sắc Lựa Chọn - Hoa Len Handmade Cao Cấp Dáng Bó Sẵn Sang Trọng Tặng 8/3, 20/10, 20/11",
+      "product_url": "https://shopee.vn/product/741248846/49361601651",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "49158189623",
+      "name": "[Tặng Thiệp + Túi + Đèn Nháy] Bó Hoa Làm Sẵn Hoa Hồng Len Handmade - Bó Hoa Len Quà Tặng 8/3, 20/10, 20/11, Valentine",
+      "product_url": "https://shopee.vn/product/741248846/49158189623",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "48954442129",
+      "name": "Giỏ tre đựng quà Tết đẹp giá xưởng – Giỏ quà Tết 2026 sang trọng - Giỏ quà Tết 2026 dành cho doanh nghiệp",
+      "product_url": "https://shopee.vn/product/741248846/48954442129",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "48508367441",
+      "name": "Giỏ hoa len treo ô tô phụ kiện trang trí gương chiếu hậu dễ thương",
+      "product_url": "https://shopee.vn/product/741248846/48508367441",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "48411592868",
+      "name": "Bó Hoa Len Handmade Đa Sắc Mix Nhiều Loại Hoa - Quà Tặng Sinh Nhật, Kỉ Niệm Người Yêu, Bạn Thân Thiết Kế Nice Day Rực Rỡ",
+      "product_url": "https://shopee.vn/product/741248846/48411592868",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "47909095744",
+      "name": "Móc Khóa Len Vịt Đội Nón Việt Nam Cờ Đỏ Sao Vàng - Móc Khoá Handmade Checkin Du Lịch Treo Balo Cặp Sách Quà Tặng Độc Lạ",
+      "product_url": "https://shopee.vn/product/741248846/47909095744",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "47714319171",
+      "name": "Đèn Lồng Trung Thu Len Handmade Treo Trang Trí | Lồng Đèn Len Móc Thủ Công Quà Tặng Bé",
+      "product_url": "https://shopee.vn/product/741248846/47714319171",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "47608243879",
+      "name": "Set quà tặng kèm thiệp đồ len handmade dễ thương - Gift box hộp quà tặng gấu bông búp bê bằng len dịp sinh nhật, kỉ niệm",
+      "product_url": "https://shopee.vn/product/741248846/47608243879",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "47461557868",
+      "name": "Bó Hoa Làm Sẵn Hoa Len Handmade Móc Tay - Bó Hoa Len Cao Cấp Quà Tặng Người Thân, Bạn Gái, 8/3, 20/11",
+      "product_url": "https://shopee.vn/product/741248846/47461557868",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "47215291400",
+      "name": "Thú Bông Len  Amigurumi Handmade Thêu Tên Theo Yêu Cầu Quà Tặng Sinh Nhật, Trung Thu",
+      "product_url": "https://shopee.vn/product/741248846/47215291400",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "47158195824",
+      "name": "Bó hoa len kèm gấu Tốt nghiệp cực xinh TẶNG kèm thiệp và túi",
+      "product_url": "https://shopee.vn/product/741248846/47158195824",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "47109091683",
+      "name": "Chậu Xương Rồng Len Mini Handmade Cute – Cây Len Để Bàn Trang Trí, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/741248846/47109091683",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "47008293502",
+      "name": "Búp bê len Tốt Nghiệp, giỏ hoa búp bê len Tốt nghiệp đan len thủ lông, sợi len cao cấp phù hợp dịp tốt nghiệp quà tặng",
+      "product_url": "https://shopee.vn/product/741248846/47008293502",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "46755116647",
+      "name": "Giỏ Đựng Quà Tết Mây tre 2026 - Giỏ Quà Tết, Trung Thu, decor, đựng hoa quả, trứng",
+      "product_url": "https://shopee.vn/product/741248846/46755116647",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "46708247845",
+      "name": "Chậu hoa lan hồ điệp len để bàn cực xinh đan thủ công sợi len cao cấp phù hợp trang trí bàn học bàn uống nước",
+      "product_url": "https://shopee.vn/product/741248846/46708247845",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "46108192717",
+      "name": "Bó hoa lưu ly len đa dạng màu sắc, làm quà tặng ý nghĩa cho người thương TẶNG KÈM TÚI VÀ THIỆP",
+      "product_url": "https://shopee.vn/product/741248846/46108192717",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "45461556308",
+      "name": "Bó Hoa Bằng Len Handmade Mix Sẵn Hoa Cẩm Chướng Cúc Hướng Dương Làm Quà Tặng Mẹ, Vợ, Người Yêu Ngày Cưới, Sinh Nhật, Lễ",
+      "product_url": "https://shopee.vn/product/741248846/45461556308",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "45314080771",
+      "name": "Bó Hoa Làm Sẵn Milion Hoa Len Handmade - Quà Tặng Người Yêu, Bạn Bè, Giáo Viên Trang Trí",
+      "product_url": "https://shopee.vn/product/741248846/45314080771",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "45061555927",
+      "name": "[Nhiều Mẫu To Đẹp] Bó Hoa Len Handmade Mix Hoa Hồng Tulip Đan Móc Decor Phòng Cao Cấp Quà Tặng Sinh Nhật Bạn, 8/3 , 20/1",
+      "product_url": "https://shopee.vn/product/741248846/45061555927",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "45021588439",
+      "name": "Cúp Hoa Tốt Nghiệp Trang Trí Đẹp – Quà Tặng 20/11, Tri Ân Thầy Cô, Quà Sinh Nhật, Lưu Niệm Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/741248846/45021588439",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "44911858902",
+      "name": "Bó Hoa Len Bộ Đội Tặng Lễ 27/7 - Hoa Len Handmade Thủ Công Mix Lá Cờ Tổ Quốc Quà Tri Ân Ý Nghĩa Độc Đáo",
+      "product_url": "https://shopee.vn/product/741248846/44911858902",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "44621592231",
+      "name": "Bó Hoa Trang Trí Hộp Trái Tim Màu Hồng Xanh – Quà Tặng 20/11, 20/10, 8/3, Sinh Nhật, Valentine",
+      "product_url": "https://shopee.vn/product/741248846/44621592231",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "44511593543",
+      "name": "Bó Hoa Len Handmade 9 Bông Phối Lưới Tuyết Viền Ngọc Trai - Quà Tặng Sinh Nhật, Kỷ Niệm Sang Trọng Tặng 8/3, 20/10, 20/1",
+      "product_url": "https://shopee.vn/product/741248846/44511593543",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "44080174103",
+      "name": "Combo 10 Hoa Len 5 Cánh Xinh Xắn – Phụ Kiện Trang Trí Ghim Áo, Túi Xách, Balo, Decor Handmade, Quà Tặng Nhỏ Xinh",
+      "product_url": "https://shopee.vn/product/741248846/44080174103",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "42581373380",
+      "name": "Bó Hoa Len Móc Tay Handmade Cao Cấp Nhiều Mẫu – Hoa Len Decor Trang Trí, Quà Tặng Sinh Nhật, Kỷ Niệm, 8/3, 20/10, Valent",
+      "product_url": "https://shopee.vn/product/741248846/42581373380",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "42129766212",
+      "name": "Móc khoá len mini dễ thương handmade làm quà lưu niệm quà tặng ý nghĩa",
+      "product_url": "https://shopee.vn/product/741248846/42129766212",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "41231397433",
+      "name": "Búp Bê Len Handmade Doll Cao Cấp - Quà Tặng Đám Cưới Sinh Nhật Tốt Nghiệp Cho Bạn Bè Người Yêu Đồng Nghiệp Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/741248846/41231397433",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "41230169175",
+      "name": "Móc khoá len búp bê áo dài nón lá mini dễ thương - Đồ len handmade móc sẵn trang trí lưu niệm balo túi xách chìa khóa",
+      "product_url": "https://shopee.vn/product/741248846/41230169175",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "40729766016",
+      "name": "Móc khoá len thú cưng dễ thương mini làm quà tặng - Đồ len handmade móc sẵn hình thú treo balo túi xách chìa khóa xe",
+      "product_url": "https://shopee.vn/product/741248846/40729766016",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "40633219249",
+      "name": "Bó Hoa Len Thú Bông Handmade Gấu Thỏ Gà – Quà Tặng Trung Thu, Sinh Nhật, Tốt Nghiệp, Quà Tặng Dễ Thương",
+      "product_url": "https://shopee.vn/product/741248846/40633219249",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "26645468086",
+      "name": "Cúp Hoa Len Handmade Kèm Thú Bông Tốt Nghiệp – Quà Tặng Tốt Nghiệp, Sinh Nhật, Hoa Hướng Dương Len Móc Thủ Công",
+      "product_url": "https://shopee.vn/product/741248846/26645468086",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "24598388179",
+      "name": "Cúp Hoa Len Tốt Nghiệp Kèm Búp Bê Handmade In Ảnh Theo Yêu Cầu – Quà Tặng Tốt Nghiệp, Sinh Nhật, Cử Nhân, Kỷ Niệm",
+      "product_url": "https://shopee.vn/product/741248846/24598388179",
+      "image_candidates": []
+    },
+    {
+      "shop": "Vườn Hoa Len",
+      "shop_id": "741248846",
+      "item_id": "21482818344",
+      "name": "Chậu tre 💥 HÀNG LOẠI 1 💥 Chậu ngâm chân nails, spa dưỡng sinh bằng tre đủ size D35H14,D30H10,D25H9,D20H8,D16H6,5",
+      "product_url": "https://shopee.vn/product/741248846/21482818344",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "57921813875",
+      "name": "Bó Hoa Hướng Dương Tốt Nghiệp Phối Gấu Cử Nhân, Hoa Sáp Hoa Len, Quà Tặng Thầy Cô 20/11 Lễ Tốt Nghiệp",
+      "product_url": "https://shopee.vn/product/1938334436/57921813875",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "57721748080",
+      "name": "Chậu Hoa Len Thú Mây Flower & Gift, Chậu Hoa Len Mini Kết Hợp Hình Thú - Quà Tặng Ý Nghĩa",
+      "product_url": "https://shopee.vn/product/1938334436/57721748080",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "57121773323",
+      "name": "Giỏ hoa len handmade mini nhiều mẫu, hoa hồng hướng dương móc len, quà tặng sinh nhật, tốt nghiệp, 8/3",
+      "product_url": "https://shopee.vn/product/1938334436/57121773323",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "56721756574",
+      "name": "Hộp Quà Noel Bằng Len Mây Flower & Gift, Móc Khóa Len Handmade Nhiều Mẫu Cây Thông, Ông Già Noel Và Vòng Nguyệt Quế",
+      "product_url": "https://shopee.vn/product/1938334436/56721756574",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "55971829722",
+      "name": "Bó hoa hồng móc len handmade nhiều màu, quà tặng sinh nhật, Valentine, 8/3, 20/10, 20/11 tốt nghiệp",
+      "product_url": "https://shopee.vn/product/1938334436/55971829722",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "55321808488",
+      "name": "Bó hoa hồng mẫu đơn cánh kép nhiều màu, quà tặng sinh nhật, Valentine, 8/3, 20/10, 20/11 quà tặng handmade",
+      "product_url": "https://shopee.vn/product/1938334436/55321808488",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "55121820213",
+      "name": "Bó hoa len tốt nghiệp dạng cúp hoa phối hướng dương, quà tặng cử nhân ra trường 20/11 quà tặng handmade",
+      "product_url": "https://shopee.vn/product/1938334436/55121820213",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "54021762896",
+      "name": "Bó Hoa Tốt Nghiệp Mini Mây Flower & Gift, Hoa Hướng Dương Phối Búp Bê Cử Nhân, Quà Tặng Handmade",
+      "product_url": "https://shopee.vn/product/1938334436/54021762896",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "53671845480",
+      "name": "Bó hoa len handmade nhiều mẫu, hoa móc len mini dễ thương, quà tặng sinh nhật, tốt nghiệp, 8/3, 20/10",
+      "product_url": "https://shopee.vn/product/1938334436/53671845480",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "53671821439",
+      "name": "Bó Hoa Len Tốt Nghiệp Phối Nhiều Loại Hoa Và Búp Bê Cử Nhân Mây Flower & Gift Kèm Túi Đựng Và Thiệp, Đa Dạng Mẫu Mã",
+      "product_url": "https://shopee.vn/product/1938334436/53671821439",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "53621773294",
+      "name": "Bó hoa lưu ly nhiều màu, quà tặng sinh nhật, tốt nghiệp, 8/3, 20/10, tặng bạn bè, thầy cô quà tặng handmade",
+      "product_url": "https://shopee.vn/product/1938334436/53621773294",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "53271827257",
+      "name": "Bó Hoa Tulip Móc Len Mây Flower & Gift, Nhiều Màu, Mẫu Phối Hướng Dương, Quà Tặng Sinh Nhật Và Tốt Nghiệp",
+      "product_url": "https://shopee.vn/product/1938334436/53271827257",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "52321772632",
+      "name": "Bó Hoa Hồng Len Tai Thỏ Mây Flower & Gift, Hoa Len Handmade - Món Quà Dễ Thương, Ngọt Ngào",
+      "product_url": "https://shopee.vn/product/1938334436/52321772632",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "52321761244",
+      "name": "Bó Hoa Len Tốt Nghiệp Hoa Hướng Dương Phối Búp Bê Cử Nhân Mây Flower & Gift Kèm Túi Đựng Và Thiệp, Đa Dạng Mẫu Mã",
+      "product_url": "https://shopee.vn/product/1938334436/52321761244",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "51721825390",
+      "name": "Búp bê công giáo móc len quà tặng handmade Đức Mẹ Maria, Chúa Giêsu Chiên Lành, quà tặng giáng sinh",
+      "product_url": "https://shopee.vn/product/1938334436/51721825390",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "51721802796",
+      "name": "Bó hoa hồng len handmade phối hoa cúc nhiều màu, quà tặng sinh nhật, tốt nghiệp, 8/3, 20/10, 14/2, 20/11",
+      "product_url": "https://shopee.vn/product/1938334436/51721802796",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "51321842073",
+      "name": "Búp bê tốt nghiệp móc len 15-20cm quà tặng tốt nghiệp tân cử nhân, ra trường quà tặng handmade",
+      "product_url": "https://shopee.vn/product/1938334436/51321842073",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "51321787495",
+      "name": "Cặp búp bê cô dâu chú rể móc len 20cm quà tặng đám cưới, tân hôn, trang trí bàn cưới quà tặng handmade",
+      "product_url": "https://shopee.vn/product/1938334436/51321787495",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "50521774876",
+      "name": "Set Quà Noel Bằng Len Mây Flower & Gift, Chậu Hoa, Cây Thông Và Móc Khóa Giáng Sinh Nhiều Mẫu",
+      "product_url": "https://shopee.vn/product/1938334436/50521774876",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "50321800116",
+      "name": "Bó Hoa Tốt Nghiệp Bằng Len Mây Flower & Gift, Hoa Hướng Dương Phối Búp Bê Cử Nhân, Kèm Túi Hộp Quà Tặng",
+      "product_url": "https://shopee.vn/product/1938334436/50321800116",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "50271834023",
+      "name": "Bó Hoa Ly Len Handmade Mix Hoa Hồng Nhiều Màu, Hoa Len Móc Thủ Công - Quà Tặng Handmade",
+      "product_url": "https://shopee.vn/product/1938334436/50271834023",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "50171894964",
+      "name": "Bó hoa hồng sáp nhiều màu phối hướng dương, nơ voan đẹp, quà tặng sinh nhật valentine 8/3 20/10 20/11",
+      "product_url": "https://shopee.vn/product/1938334436/50171894964",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "48671930612",
+      "name": "Bó hoa hồng len 10 bông quà tặng handmade nhiều màu, quà tặng sinh nhật, Valentine, 8/3, 20/10, 20/11",
+      "product_url": "https://shopee.vn/product/1938334436/48671930612",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "47771945697",
+      "name": "Bó Hoa Nghệ Thuật Phối Hồng, Cẩm Chướng, Cẩm Tú Cầu Nhiều Màu, Quà Sinh Nhật Valentine 8/3 20/10 20/11",
+      "product_url": "https://shopee.vn/product/1938334436/47771945697",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "46971887555",
+      "name": "Combo bó hoa thú móc len handmade mini 2-3 bó, quà tặng sinh nhật, tốt nghiệp, Valentine, 8/3 quà tặng handmade",
+      "product_url": "https://shopee.vn/product/1938334436/46971887555",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "46771891284",
+      "name": "Bó hoa hồng đẹp tặng sinh nhật, Valentine, 20/10, 8/3 quà tặng handmade",
+      "product_url": "https://shopee.vn/product/1938334436/46771891284",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "45921843746",
+      "name": "Bó Hoa Len Hướng Dương Phối Tulip Mây Flower & Gift, Nhiều Màu, Quà Tặng Sinh Nhật Và Tốt Nghiệp",
+      "product_url": "https://shopee.vn/product/1938334436/45921843746",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "43736820551",
+      "name": "Bó hoa nhiều màu hồng đỏ, hồng, hồng loang tặng sinh nhật, valentine, 20/10, 8/3, Quà Tặng Bạn Gái",
+      "product_url": "https://shopee.vn/product/1938334436/43736820551",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "43136820101",
+      "name": "Bó Hoa Len Mini Handmade 1 Bông Nhiều Màu, Hoa Móc Len Nhỏ Xinh, Quà Tặng Handmade",
+      "product_url": "https://shopee.vn/product/1938334436/43136820101",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "41186888145",
+      "name": "Bó hoa len quà tặng handmade hướng dương mix hoa hồng, cúc họa mi, quà tặng sinh nhật tốt nghiệp 20/11 20/10 8/3",
+      "product_url": "https://shopee.vn/product/1938334436/41186888145",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "40736819642",
+      "name": "Móc Khóa Len Handmade Hình Thú Dễ Thương, Móc Khóa Mây Flower & Gift - Quà Tặng Handmade",
+      "product_url": "https://shopee.vn/product/1938334436/40736819642",
+      "image_candidates": []
+    },
+    {
+      "shop": "Mây Flower & Gift",
+      "shop_id": "1938334436",
+      "item_id": "26597104469",
+      "name": "Bó hoa len tốt nghiệp dạng cúp phối hoa hướng dương, hoa ly, quà tặng cử nhân ra trường quà tặng handmade",
+      "product_url": "https://shopee.vn/product/1938334436/26597104469",
+      "image_candidates": []
+    }
+  ]
+}

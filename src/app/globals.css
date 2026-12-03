@@ -1,0 +1,654 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+
+  /* Editorial Mulberry Plum × Warm Sunlit Ivory Palette */
+  --color-canvas: #FBF6F0;
+  --color-surface: #F4ECE4;
+  --color-oatmeal: #EFE5DC;
+  --color-lavender: #F2EBF5;
+  --color-elevated: #FFFDFB;
+  --color-border-subtle: #EAE0D6;
+  --color-border-strong: #D6C4B8;
+  --color-espresso: #4A193C;
+  --color-espresso-hover: #36102B;
+  --color-ink-secondary: #6A495F;
+  --color-ink-muted: #8F7484;
+  --color-terracotta: #B65A42;
+  --color-gold: #DDA53E;
+  --color-sage: #6F8267;
+  --color-cocoa: #7A3B63;
+}
+
+:root {
+  --in-oklab: ;
+  --in-oklch: ;
+
+  --bg-canvas: #FBF6F0;
+  --bg-surface: #F4ECE4;
+  --bg-oatmeal: #EFE5DC;
+  --bg-lavender: #F2EBF5;
+  --bg-elevated: #FFFDFB;
+  --border-subtle: #EAE0D6;
+  --border-strong: #D6C4B8;
+
+  --text-primary: #4B0E36;
+  --text-secondary: #6A495F;
+  --text-muted: #8F7484;
+
+  --btn-primary-bg: #560D3D;
+  --btn-primary-hover: #3B0729;
+  --accent-terracotta: #B65A42;
+  --accent-gold: #E3AA38;
+  --accent-plum: #7A3B63;
+  --accent-sage: #6F8267;
+  --badge-hot: #560D3D;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Editorial serif heading helper */
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Modern Web Guidance: prevent-page-scroll-under-modal-dialog */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(54, 16, 43, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+/* Smooth modal/drawer entrance */
+dialog[open] {
+  animation: dialog-fade-in 0.22s ease-out;
+}
+
+@keyframes dialog-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Modern Web Guidance: navbar active page underline (high-contrast non-color-only indicator) */
+.site-nav-link {
+  position: relative;
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+
+.site-nav-link:hover {
+  color: var(--text-primary);
+}
+
+.site-nav-link[aria-current="page"] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.site-nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -4px;
+  border-block-end: 2px solid currentColor;
+}
+
+/* Modern Web Guidance: anchor-positioning-tab-underline + static fallback */
+.editorial-tablist {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: inline proximity;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.editorial-tablist > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.editorial-tablist > li.is-active {
+  anchor-name: --active-cat-tab;
+}
+
+.editorial-tablist::before {
+  content: "";
+  position: absolute;
+  position-anchor: --active-cat-tab;
+  inset-block-start: calc(anchor(self-end) - 2.5px);
+  inset-inline-start: anchor(self-start);
+  inset-inline-end: anchor(self-end);
+  border-block-end: 2.5px solid var(--text-primary);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-tablist::before {
+    transition: inset 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@supports not (position-anchor: --active-cat-tab) {
+  .editorial-tablist::before {
+    content: none;
+  }
+
+  .editorial-tablist > li.is-active {
+    border-block-end: 2.5px solid var(--text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-lift {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease;
+  }
+
+  .card-lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Modern Web Guidance: card (container query + stretched primary link + independent actions) */
+.product-card {
+  container-type: inline-size;
+  position: relative;
+}
+
+.product-card a.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.product-card a.card-link:focus-visible {
+  outline: none;
+}
+
+.product-card:has(a.card-link:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.product-card:has(a.card-link) a:not(.card-link),
+.product-card:has(a.card-link) button {
+  position: relative;
+  z-index: 2;
+}
+
+/* Modern Web Guidance: validate-input-after-interaction */
+.field-hint {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.35rem;
+}
+
+.error-msg {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  color: #b43c2e;
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+}
+
+.form-control {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 3px rgba(74, 25, 60, 0.12);
+}
+
+.form-control:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #b43c2e;
+  background-color: #fdf2f0;
+}
+
+.form-control:is(:user-invalid, .user-invalid-fallback) + .error-msg {
+  display: flex;
+}
+
+.form-control:is(:user-valid, .user-valid-fallback) {
+  border-color: var(--accent-sage);
+}
+
+/* Visually hidden utility for screen reader live regions */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Subtle sunlit linen & soft lavender ambient backdrop */
+.sunlit-linen {
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(234, 218, 238, 0.52) 0%, transparent 48%),
+    radial-gradient(circle at 12% 88%, rgba(244, 232, 220, 0.55) 0%, transparent 45%);
+}
+
+/* Hide horizontal scrollbar on clean tab scrollers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Modern Web Guidance: drag (Safari -webkit-user-select fallback + touch-action) */
+.stem-drag-handle {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.stem-drag-handle.dragging {
+  cursor: grabbing;
+}
+
+/* Modern Web Guidance: interactions-in-complex-layouts (isolate reflows during drag) */
+.builder-panel-isolated {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px auto 720px;
+}
+
+@supports not (content-visibility: auto) {
+  .builder-panel-isolated {
+    contain: layout style paint;
+  }
+}
+
+/* Modern Web Guidance: responsive-table (sticky headers + @container stacked cards) */
+.admin-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 75dvh);
+  container-type: inline-size;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.admin-table-wrapper:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.84rem;
+}
+
+.admin-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #F5EDE5;
+}
+
+.admin-table thead th {
+  padding: 0.85rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  border-block-end: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.admin-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--bg-elevated);
+  padding: 0.9rem 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-block-end: 1px solid var(--border-subtle);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.admin-table tbody td {
+  padding: 0.9rem 1rem;
+  color: var(--text-secondary);
+  border-block-end: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.admin-table tbody tr:hover th,
+.admin-table tbody tr:hover td {
+  background: #FBF6F0;
+}
+
+@container (width < 740px) {
+  .admin-table,
+  .admin-table thead,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table th,
+  .admin-table td {
+    display: block;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+
+  .admin-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #F5EDE5;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .admin-table tbody td {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.65rem 1rem;
+  }
+
+  .admin-table tbody td:nth-child(2)::before {
+    content: var(--col-2, "Thông tin") ": ";
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .admin-table tbody td:nth-child(3)::before {
+    content: var(--col-3, "Chi tiết") ": ";
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .admin-table tbody td:nth-child(4)::before {
+    content: var(--col-4, "Giá trị") ": ";
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .admin-table tbody td:nth-child(5)::before {
+    content: var(--col-5, "Trạng thái") ": ";
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .admin-table tbody td:nth-child(6)::before {
+    content: var(--col-6, "Thao tác") ": ";
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+}
+
+/* =====================================================================
+   LIQUID-GLASS EDITORIAL SYSTEM (Modern Web Guidance: visual-effects + natural-interactions + carousel)
+   ===================================================================== */
+
+/* Tactile button & link interaction feedback (natural-interactions) */
+:where(button, .btn-tactile) {
+  transition:
+    box-shadow 160ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    scale 140ms ease-out;
+}
+
+:where(button:not(:disabled), .btn-tactile):active {
+  scale: 0.98;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #4B0E36;
+  outline-offset: 3px;
+}
+
+/* Primary Translucent Frosted Liquid-Glass Card */
+.liquid-glass-card {
+  position: relative;
+  border-radius: 24px;
+  border: 1.25px solid rgba(255, 255, 255, 0.84);
+  background: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(255, 250, 253, 0.56) 0%,
+    rgba(247, 233, 243, 0.34) 55%,
+    rgba(255, 248, 252, 0.46) 100%
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(138%);
+  backdrop-filter: blur(20px) saturate(138%);
+  box-shadow:
+    0 24px 56px rgba(62, 10, 44, 0.15),
+    0 4px 16px rgba(62, 10, 44, 0.06),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.45);
+}
+
+/* Top specular glint along the upper glass rim */
+.liquid-glass-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 18px;
+  top: 0;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg var(--in-oklab),
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.98) 32%,
+    rgba(255, 255, 255, 0.98) 68%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Centered Floating Frosted-Glass Pill Navbar */
+.liquid-glass-nav-pill {
+  border-radius: 9999px;
+  border: 1.25px solid rgba(255, 255, 255, 0.88);
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(255, 252, 254, 0.58) 0%,
+    rgba(248, 236, 245, 0.38) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 10px 30px rgba(64, 12, 46, 0.09),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.42);
+}
+
+/* Frosted Inner Tile / Option Row inside Liquid-Glass Cards */
+.liquid-glass-subcard {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(255, 252, 254, 0.42) 0%,
+    rgba(248, 235, 244, 0.22) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.82),
+    0 4px 12px rgba(64, 12, 46, 0.05);
+}
+
+/* Translucent Liquid-Glass Form Field (WCAG >= 4.5:1 text & placeholder contrast) */
+.liquid-glass-input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(75, 14, 54, 0.36);
+  background: rgba(255, 250, 253, 0.34);
+  padding: 0.72rem 0.95rem;
+  font-size: 0.92rem;
+  color: #4B0E36;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.65);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.liquid-glass-input::placeholder {
+  color: rgba(75, 14, 54, 0.66);
+}
+
+.liquid-glass-input:hover {
+  border-color: rgba(75, 14, 54, 0.56);
+  background: rgba(255, 252, 254, 0.44);
+}
+
+.liquid-glass-input:focus {
+  outline: none;
+  border-color: #4B0E36;
+  background: rgba(255, 252, 254, 0.58);
+  box-shadow:
+    0 0 0 3px rgba(86, 13, 61, 0.16),
+    inset 0 1px 2px rgba(255, 255, 255, 0.85);
+}
+
+/* Deep Mulberry Primary CTA Button */
+.btn-plum-solid {
+  border-radius: 11px;
+  background-color: #560D3D;
+  color: #FFFDFB;
+  box-shadow:
+    0 10px 24px rgba(86, 13, 61, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.btn-plum-solid:hover:not(:disabled) {
+  background-color: #3E082B;
+  box-shadow:
+    0 12px 28px rgba(62, 8, 43, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Secondary Translucent Glass CTA Button (with >= 4.5:1 contrast for ivory label) */
+.btn-plum-glass-secondary {
+  border-radius: 11px;
+  border: 1px solid rgba(75, 14, 54, 0.44);
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(116, 48, 92, 0.54) 0%,
+    rgba(88, 28, 67, 0.62) 100%
+  );
+  color: #FFFDFB;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.52);
+}
+
+.btn-plum-glass-secondary:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(96, 30, 74, 0.72) 0%,
+    rgba(75, 14, 54, 0.80) 100%
+  );
+  border-color: rgba(75, 14, 54, 0.68);
+}
+
+/* Horizontal Swipeable Flower Stem Carousel (modern-web-guidance: carousel + natural-interactions) */
+.stem-carousel-track {
+  display: flex;
+  gap: 0.65rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  padding-block: 2px 4px;
+}
+
+.stem-carousel-track > [role="group"] {
+  flex: 0 0 calc((100% - 1.3rem) / 3);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stem-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
