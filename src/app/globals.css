@@ -491,73 +491,46 @@ dialog[open] {
   outline-offset: 3px;
 }
 
-/* Primary Translucent Frosted Liquid-Glass Card */
-.liquid-glass-card {
+/* Clear atelier glass. The rim carries the highlight, the center keeps the scene visible. */
+.liquid-glass-card,
+.liquid-glass-nav-pill {
   position: relative;
+  border: 1px solid rgb(255 250 254 / 65%);
+  background: linear-gradient(145deg, rgb(255 250 253 / 18%), rgb(251 238 247 / 9%) 47%, rgb(255 250 254 / 15%));
+  -webkit-backdrop-filter: blur(3px) saturate(116%);
+  backdrop-filter: blur(3px) saturate(116%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 88%), inset 1px 0 3px rgb(255 255 255 / 36%),
+    inset 0 -2px 4px rgb(255 255 255 / 49%), 0 7px 22px rgb(58 22 47 / 13%);
+}
+
+.liquid-glass-card {
   border-radius: 24px;
-  border: 1.25px solid rgba(255, 255, 255, 0.84);
-  background: linear-gradient(
-    135deg var(--in-oklab),
-    rgba(255, 250, 253, 0.56) 0%,
-    rgba(247, 233, 243, 0.34) 55%,
-    rgba(255, 248, 252, 0.46) 100%
-  );
-  -webkit-backdrop-filter: blur(20px) saturate(138%);
-  backdrop-filter: blur(20px) saturate(138%);
-  box-shadow:
-    0 24px 56px rgba(62, 10, 44, 0.15),
-    0 4px 16px rgba(62, 10, 44, 0.06),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.45);
 }
 
-/* Top specular glint along the upper glass rim */
-.liquid-glass-card::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset-inline: 18px;
-  top: 0;
-  height: 1.5px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg var(--in-oklab),
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.98) 32%,
-    rgba(255, 255, 255, 0.98) 68%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
-/* Centered Floating Frosted-Glass Pill Navbar */
 .liquid-glass-nav-pill {
   border-radius: 9999px;
-  border: 1.25px solid rgba(255, 255, 255, 0.88);
-  background: linear-gradient(
-    180deg var(--in-oklab),
-    rgba(255, 252, 254, 0.58) 0%,
-    rgba(248, 236, 245, 0.38) 100%
-  );
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-  box-shadow:
-    0 10px 30px rgba(64, 12, 46, 0.09),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.42);
 }
 
-/* Frosted Inner Tile / Option Row inside Liquid-Glass Cards */
+.liquid-glass-card::after,
+.decorex-page-tabs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid transparent;
+  background: linear-gradient(121deg, #fff 0%, transparent 20%, transparent 64%, #fff9 89%, #fff 100%) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
 .liquid-glass-subcard {
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  background: linear-gradient(
-    135deg var(--in-oklab),
-    rgba(255, 252, 254, 0.42) 0%,
-    rgba(248, 235, 244, 0.22) 100%
-  );
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.82),
-    0 4px 12px rgba(64, 12, 46, 0.05);
+  border: 1px solid rgb(255 251 253 / 58%);
+  background: rgb(255 250 253 / 10%);
+  box-shadow: inset 0 1px 2px rgb(255 253 254 / 37%);
 }
 
 /* Translucent Liquid-Glass Form Field (WCAG >= 4.5:1 text & placeholder contrast) */
@@ -565,7 +538,7 @@ dialog[open] {
   width: 100%;
   border-radius: 10px;
   border: 1px solid rgba(75, 14, 54, 0.36);
-  background: rgba(255, 250, 253, 0.34);
+  background: rgb(255 250 253 / 16%);
   padding: 0.72rem 0.95rem;
   font-size: 0.92rem;
   color: #4B0E36;
@@ -574,7 +547,7 @@ dialog[open] {
 }
 
 .liquid-glass-input::placeholder {
-  color: rgba(75, 14, 54, 0.66);
+  color: rgba(75, 14, 54, 0.81);
 }
 
 .liquid-glass-input:hover {
@@ -650,5 +623,736 @@ dialog[open] {
 @media (prefers-reduced-motion: no-preference) {
   .stem-carousel-track {
     scroll-behavior: smooth;
+  }
+}
+
+/* DecoreX's photographic layouts share glass, with separate scenes by route. */
+.decorex-scene {
+  color: #4b0e36;
+  background-color: #e8c9df;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.decorex-masthead {
+  position: relative;
+  z-index: 40;
+}
+
+.decorex-masthead[data-overlay="true"] {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.decorex-glass-defs {
+  position: absolute;
+  pointer-events: none;
+}
+
+.decorex-masthead-inner {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  min-height: clamp(76px, 6.8vw, 110px);
+  gap: clamp(12px, 2vw, 34px);
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 5.1vw, 88px);
+}
+
+.decorex-menu-toggle {
+  display: none;
+}
+
+.decorex-masthead-actions {
+  justify-self: end;
+  grid-row: 1;
+  grid-column: -2 / -1;
+}
+
+.decorex-masthead-actions svg {
+  width: clamp(20px, 1.85vw, 32px);
+  height: clamp(20px, 1.85vw, 32px);
+}
+
+.decorex-page-tabs {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  background: linear-gradient(165deg, rgb(255 255 255 / 23%), rgb(255 255 255 / 4%) 52%, rgb(255 249 253 / 12%));
+  -webkit-backdrop-filter: blur(2px) saturate(120%);
+  backdrop-filter: blur(2px) saturate(120%);
+  backdrop-filter: blur(2px) saturate(120%) url("#decorex-tab-refraction");
+  box-shadow: inset 0 2px 3px rgb(255 255 255 / 81%), inset 0 -2px 3px rgb(255 251 254 / 63%),
+    inset 0 0 13px rgb(255 255 255 / 25%), 0 6px 15px rgb(61 25 46 / 11%);
+}
+
+.decorex-page-tabs ul {
+  display: flex;
+  min-width: max-content;
+  align-items: center;
+  justify-content: space-around;
+  padding: 4px clamp(8px, 1.15vw, 18px);
+  gap: clamp(1px, 0.35vw, 7px);
+  margin: 0;
+  list-style: none;
+}
+
+.decorex-page-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(38px, 3.3vw, 54px);
+  padding-inline: clamp(5px, .6vw, 12px);
+  border-radius: 999px;
+  color: #4b0e36;
+  font-size: clamp(16px, 1.43vw, 24px);
+  font-weight: 650;
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.decorex-page-tab:hover,
+.decorex-page-tab:focus-visible {
+  background-color: rgb(255 252 254 / 23%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 62%);
+}
+
+.decorex-page-tab[aria-current="page"] {
+  font-weight: 700;
+}
+
+.decorex-page-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: clamp(5px, .6vw, 12px);
+  bottom: 4px;
+  height: 3px;
+  border-radius: 999px;
+  background: #560d3d;
+}
+
+@media (max-width: 1199px) {
+  .decorex-masthead-inner {
+    gap: clamp(6px, 1.5vw, 20px);
+    padding-inline: clamp(10px, 2.65vw, 40px);
+  }
+
+  .decorex-page-tabs ul {
+    padding-block: 2px;
+  }
+}
+
+@media (max-width: 639px) {
+  .decorex-masthead-brand {
+    gap: 2px;
+  }
+
+  .decorex-menu-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 27px;
+  }
+
+  .decorex-masthead-actions {
+    gap: 0;
+  }
+
+  .decorex-masthead-actions > :is(button, a) {
+    width: 34px;
+  }
+}
+
+.decorex-home-scene {
+  background-image: linear-gradient(to bottom, transparent 92%, #efcfdd), url("/images/design/home-atelier.webp");
+  padding-bottom: clamp(2rem, 4.7vw, 5rem);
+}
+
+.decorex-home-hero {
+  min-height: clamp(356px, 29.5vw, 540px);
+}
+
+.decorex-home-copy {
+  width: min(86%, 1420px);
+  margin-inline: auto;
+  padding-top: clamp(105px, 9.35vw, 170px);
+}
+
+.decorex-home-copy h1 {
+  font-size: clamp(48px, 5.8vw, 106px);
+  line-height: .9;
+  letter-spacing: -.025em;
+}
+
+.decorex-home-thread {
+  width: min(44vw, 780px);
+  height: clamp(48px, 5.75vw, 96px);
+}
+
+.decorex-home-shelf {
+  width: min(89.3%, 1500px);
+  border-radius: clamp(20px, 2vw, 32px);
+  background: linear-gradient(135deg, rgb(239 210 229 / 38%), rgb(252 225 232 / 26%));
+  -webkit-backdrop-filter: blur(9px) saturate(112%);
+  backdrop-filter: blur(9px) saturate(112%);
+}
+
+.decorex-home-shelf [role="tabpanel"] {
+  margin-top: 0.8rem;
+}
+
+.decorex-home-shelf .product-card > div:first-child {
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgb(255 248 253 / 76%);
+}
+
+.decorex-home-shelf .product-card img {
+  object-position: center 35%;
+}
+
+.decorex-home-scroll,
+.decorex-home-footer {
+  color: #4b0e36;
+  background: linear-gradient(140deg, #efcfdd, #f3dbe5 55%, #e6c4dd);
+}
+
+.decorex-home-footer {
+  margin-top: 0;
+  border-color: rgb(75 14 54 / 14%);
+}
+
+.decorex-home-chapter,
+.decorex-home-feature-inner {
+  width: min(89.3%, 1490px);
+  margin-inline: auto;
+}
+
+.decorex-home-chapter {
+  padding-block: clamp(2.6rem, 5vw, 5.5rem);
+}
+
+.decorex-home-chapter-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .6rem 1.5rem;
+  margin-bottom: 1.4rem;
+}
+
+.decorex-home-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(2.55rem, 4.65vw, 5.25rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: .97;
+  letter-spacing: -.022em;
+}
+
+.decorex-home-feature {
+  background-position: center;
+  background-size: cover;
+}
+
+.decorex-home-feature-mix {
+  background-image: linear-gradient(#efcfdd 0%, transparent 20%, transparent 80%, #f0d4e3), url("/images/design/mix-atelier.webp");
+}
+
+.decorex-home-feature-story {
+  background-image: linear-gradient(#f1d7e4, transparent 22%, transparent 78%, #efd4e4), url("/images/design/story.webp");
+}
+
+.decorex-home-feature-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(1rem, 4vw, 5rem);
+  align-items: center;
+  min-height: clamp(380px, 43vw, 690px);
+  padding-block: clamp(2.5rem, 5.5vw, 6rem);
+}
+
+.decorex-home-feature-copy {
+  padding: clamp(1.4rem, 3vw, 3.5rem);
+  background: rgb(250 227 241 / 32%);
+}
+
+.decorex-home-feature-copy p {
+  max-width: 35ch;
+  margin-block: 1em 1.3em;
+  line-height: 1.6;
+}
+
+.decorex-home-cta,
+.decorex-home-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 600;
+}
+
+.decorex-home-cta {
+  padding: .7rem 1.1rem;
+}
+
+.decorex-home-text-link {
+  text-decoration: underline;
+  text-underline-offset: .26em;
+}
+
+.decorex-home-feature-photo,
+.decorex-home-card-photo {
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgb(255 249 253 / 80%);
+  border-radius: clamp(12px, 1.6vw, 24px);
+}
+
+.decorex-home-feature-photo {
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 17px 55px rgb(67 21 51 / 20%);
+}
+
+.decorex-home-card-photo {
+  aspect-ratio: 16 / 10;
+}
+
+.decorex-home-feature-photo img,
+.decorex-home-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.decorex-home-photo-link h3 {
+  margin-top: .45rem;
+  font: 700 clamp(1.18rem, 1.7vw, 1.9rem) / 1.12 var(--font-serif);
+}
+
+.decorex-home-photo-link p {
+  margin-top: .35rem;
+  font-size: .82rem;
+}
+
+.decorex-home-collections {
+  padding: clamp(1rem, 2.4vw, 2.55rem);
+}
+
+.decorex-home-occasions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .8rem 1.5rem;
+  border-top: 1px solid rgb(75 14 54 / 17%);
+  margin-top: 1.6rem;
+  padding-top: 1.15rem;
+}
+
+.decorex-home-occasion {
+  border: 1px solid rgb(75 14 54 / 22%);
+  border-radius: 999px;
+  padding: .4rem .8rem;
+  background: rgb(255 248 252 / 24%);
+  font-size: .85rem;
+}
+
+.decorex-home-occasion:hover {
+  background: rgb(255 248 252 / 62%);
+}
+
+.decorex-yarn-flourish {
+  width: clamp(100px, 24vw, 412px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .decorex-home-thread path,
+  .decorex-yarn-flourish path {
+    stroke-dasharray: 1;
+    animation: decorex-unspool 1.2s cubic-bezier(.29,.65,.22,1) both;
+  }
+
+  .decorex-home-feature-photo img,
+  .decorex-home-card-photo img {
+    transition: transform .55s cubic-bezier(.2,.7,.2,1);
+  }
+
+  .decorex-home-feature-photo:is(:hover, :focus-visible) img,
+  .decorex-home-photo-link:is(:hover, :focus-visible) img {
+    transform: scale(1.055);
+  }
+
+  .decorex-cart-quantity-value {
+    display: inline-block;
+    animation: decorex-quantity-settle .24s ease-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    .decorex-home-reveal {
+      animation: decorex-home-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 4% entry 75%;
+    }
+  }
+}
+
+@keyframes decorex-unspool {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes decorex-home-reveal {
+  from { opacity: .78; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes decorex-quantity-settle {
+  from { opacity: .68; transform: scale(.87); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.decorex-auth {
+  background-position: center;
+}
+
+.decorex-cart,
+.decorex-checkout {
+  background-position: center;
+}
+
+.decorex-mix {
+  background-color: #d9b5c4;
+  background-image: url("/images/design/mix-atelier.webp");
+  background-position: center;
+}
+
+.decorex-catalog {
+  background-image: linear-gradient(to bottom, transparent 430px, #e8c9df 950px), url("/images/design/shop.webp");
+  background-size: 100% 100%, max(100%, 900px) auto;
+}
+
+.decorex-cart-drawer.liquid-glass-card {
+  background: rgb(245 222 238 / 72%);
+}
+
+.decorex-cart-drawer.liquid-glass-card {
+  border-radius: 24px 0 0 24px;
+  border: 1px solid rgb(255 255 255 / 75%);
+  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(13px);
+}
+
+.decorex-product {
+  background-image: linear-gradient(to bottom, transparent 690px, #e8c9df 1210px), url("/images/design/product.webp");
+  background-size: 100% 100%, max(100%, 900px) auto;
+}
+
+.decorex-story-hero {
+  background-image: url("/images/design/story.webp");
+  background-position: center;
+  min-height: clamp(500px, 64vw, 800px);
+  display: grid;
+  align-items: center;
+}
+
+.decorex-story-copy {
+  width: 100%;
+  padding-top: 5.5rem;
+  padding-bottom: 2rem;
+}
+
+.decorex-story-copy h1 {
+  font-size: clamp(3.8rem, 7.1vw, 7rem);
+}
+
+.decorex-story-process {
+  background-image: radial-gradient(ellipse at 85% 5%, #fae2cf 0, transparent 63%), linear-gradient(135deg, #ebc9e4, #e8cfdf);
+}
+
+@media (min-width: 1024px) {
+  .decorex-checkout {
+    background-position: center top;
+    background-size: 100% auto;
+  }
+
+  .decorex-checkout > .relative {
+    width: min(79%, 1290px);
+  }
+
+  .decorex-product-gallery:has(.decorex-product-thumbs) {
+    display: grid;
+    grid-template-columns: clamp(58px, 7vw, 96px) minmax(0, 1fr);
+    align-items: start;
+    gap: .8rem;
+  }
+
+  .decorex-product-gallery:has(.decorex-product-thumbs) .decorex-product-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .decorex-product-gallery .decorex-product-thumbs {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: min(70vh, 620px);
+    overflow-y: auto;
+    margin-top: 0;
+    padding: 3px;
+  }
+}
+
+@media (max-width: 767px) {
+  .decorex-home-scene {
+    background-image: linear-gradient(to bottom, transparent 360px, #e8c9df 493px), url("/images/design/home-atelier.webp");
+    background-size: 100% 100%, auto 493px;
+    background-position: center top, 62% top;
+  }
+
+  .decorex-home-hero {
+    background: linear-gradient(90deg, rgb(247 225 240 / 78%), rgb(247 225 240 / 28%) 65%, transparent);
+  }
+
+  .decorex-home-copy h1 {
+    font-size: clamp(42px, 8.6vw, 62px);
+  }
+
+  .decorex-home-thread {
+    width: 64vw;
+  }
+
+  .decorex-home-feature-inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .decorex-home-feature-story {
+    background-position: 61% center;
+  }
+
+  .decorex-home-feature-story .decorex-home-feature-inner {
+    padding-top: 11rem;
+  }
+
+  .decorex-mix {
+    background-image: linear-gradient(transparent 310px, #d9b5c4 760px), url("/images/design/mix-atelier.webp");
+    background-size: 100% 100%, auto 760px;
+    background-position: center top;
+  }
+
+  .decorex-story-hero {
+    background-image: linear-gradient(90deg, rgb(247 225 240 / 80%), transparent 87%), url("/images/design/story.webp");
+    background-position: 59% center;
+  }
+
+  .decorex-catalog {
+    background-image: linear-gradient(rgb(245 224 239 / 62%), #e8c9df 720px), url("/images/design/shop.webp");
+  }
+
+  .decorex-mobile-veil {
+    background: rgb(246 225 240 / 32%);
+  }
+
+  .decorex-auth .liquid-glass-card {
+    background-color: rgb(249 233 245 / 48%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass-card,
+  .liquid-glass-nav-pill,
+  .liquid-glass-subcard,
+  .decorex-page-tabs {
+    background: #f5e4f1;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Each shopping scene has its own composition and control density. */
+.decorex-catalog .decorex-catalog-intro {
+  min-height: clamp(280px, 24vw, 400px);
+  display: grid;
+  align-items: center;
+}
+
+.decorex-catalog .decorex-catalog-intro h1 {
+  font-size: clamp(2.55rem, 4.5vw, 5rem);
+  line-height: .98;
+}
+
+.decorex-catalog .decorex-filter-panel {
+  padding: .55rem;
+}
+
+.decorex-catalog .decorex-filter-panel input[type="search"] {
+  background-color: rgb(255 251 254 / 36%);
+  border-color: rgb(75 14 54 / 25%);
+}
+
+.decorex-catalog .decorex-filter-panel > div {
+  border: 0;
+  border-bottom: 1px solid rgb(75 14 54 / 17%);
+  border-radius: 0;
+  background: transparent;
+}
+
+.decorex-catalog .decorex-filter-panel > div:last-child {
+  border-bottom: 0;
+}
+
+.decorex-product .decorex-purchase-panel {
+  align-self: start;
+}
+
+.decorex-purchase-panel .decorex-variant-group {
+  background: rgb(255 252 253 / 18%);
+  border-color: rgb(255 250 253 / 51%);
+}
+
+.decorex-cart-title {
+  font-size: clamp(49px, 6.1vw, 100px);
+}
+
+.decorex-cart-shell {
+  width: min(89.3%, 1490px);
+}
+
+.decorex-cart .decorex-cart-summary {
+  min-height: 100%;
+}
+
+@media (min-width: 640px) {
+  .decorex-cart-grid {
+    grid-template-columns: minmax(0, 1fr) clamp(102px, 10vw, 150px) minmax(100px, .27fr);
+    column-gap: clamp(.75rem, 1.5vw, 1.5rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .decorex-cart .decorex-cart-layout {
+    grid-template-columns: minmax(0, 2.06fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .decorex-cart .decorex-cart-photo {
+    width: clamp(150px, 14.7vw, 246px);
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.decorex-cart .decorex-cart-layout {
+  margin-top: clamp(28px, 4.25vw, 70px);
+}
+
+.decorex-cart .decorex-cart-table,
+.decorex-cart .decorex-cart-summary,
+.decorex-checkout .decorex-checkout-layout,
+.decorex-auth .liquid-glass-card {
+  font-family: var(--font-serif);
+}
+
+.decorex-cart-grid,
+.decorex-cart-summary,
+.decorex-checkout-layout {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.decorex-checkout .liquid-glass-input,
+.decorex-auth .liquid-glass-input {
+  font-family: inherit;
+  font-size: 1.08rem;
+  background-color: rgb(255 251 254 / 9%);
+}
+
+.decorex-checkout .liquid-glass-input {
+  padding-block: .55rem;
+}
+
+.decorex-checkout .liquid-glass-input:focus,
+.decorex-auth .liquid-glass-input:focus {
+  background-color: rgb(255 251 254 / 48%);
+}
+
+.decorex-support {
+  background-image: linear-gradient(90deg, rgb(230 200 224 / 88%), rgb(247 220 214 / 89%)), url("/images/design/step-yarn.webp");
+  background-position: center;
+}
+
+.decorex-terms {
+  background-image: radial-gradient(ellipse at 75% 12%, #f7dbcb, transparent 55%),
+    linear-gradient(135deg, #d8bad5, #f2deea);
+}
+
+.decorex-contact {
+  background-image: linear-gradient(120deg, rgb(237 208 229 / 92%), rgb(250 220 195 / 75%)), url("/images/design/step-wrap.webp");
+  background-position: center;
+}
+
+.decorex-support-questions details {
+  padding-block: 1rem;
+  border-bottom: 1px solid rgb(75 14 54 / 21%);
+}
+
+.decorex-support-questions details:last-child {
+  border-bottom: 0;
+}
+
+.decorex-support-questions summary {
+  cursor: pointer;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.decorex-support-questions p,
+.decorex-support-questions a {
+  margin-top: .6rem;
+}
+
+.decorex-support-questions a {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (min-width: 1024px) {
+  .decorex-mix .decorex-mix-columns {
+    grid-template-columns: minmax(0, 24fr) minmax(0, 44fr) minmax(0, 31fr);
+    align-items: start;
+    gap: clamp(16px, 2vw, 36px);
+  }
+
+  .decorex-mix .decorex-mix-left,
+  .decorex-mix .decorex-mix-center,
+  .decorex-mix .decorex-mix-right {
+    grid-column: auto;
+  }
+
+  .decorex-mix .decorex-mix-left h1 {
+    font-size: clamp(51px, 5.4vw, 90px);
+  }
+
+  .decorex-mix .decorex-mix-right {
+    margin-top: clamp(78px, 11.35vw, 190px);
+  }
+
+  .decorex-mix .decorex-mix-center {
+    min-width: 0;
+    margin-top: clamp(18px, 2.2vw, 36px);
+  }
+
+  .decorex-mix .decorex-mix-stage {
+    max-width: min(100%, 690px);
+  }
+
+  .decorex-mix .decorex-mix-choices {
+    max-height: clamp(232px, 25vw, 414px);
   }
 }

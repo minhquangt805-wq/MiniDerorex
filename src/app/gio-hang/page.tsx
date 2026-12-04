@@ -12,12 +12,13 @@ function SymmetricalYarnFlourish({ flip = false }: { flip?: boolean }) {
       viewBox="0 0 210 42"
       fill="none"
       aria-hidden="true"
-      className={`hidden h-9 w-[150px] sm:block md:w-[195px] ${
+      className={`decorex-yarn-flourish hidden h-12 sm:block ${
         flip ? "-scale-x-100" : ""
       }`}
     >
       <path
         d="M6 31C38 14 78 16 124 27C154 34 192 31 188 18C184 7 166 10 165 20C164 31 186 35 205 29"
+        pathLength="1"
         stroke="#E3AA38"
         strokeWidth="1.65"
         strokeLinecap="round"
@@ -53,19 +54,19 @@ export default function CartPage() {
 
   return (
     <div
-      style={{ backgroundImage: "url('/images/scenic/bg-gio-hang.jpg')" }}
-      className="relative min-h-dvh bg-cover bg-center bg-no-repeat pt-[92px] pb-16"
+      style={{ backgroundImage: "url('/images/design/cart.webp')" }}
+      className="decorex-scene decorex-cart relative min-h-dvh bg-cover bg-center bg-no-repeat pt-28 pb-16 lg:pt-36"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-white/10"
+        className="decorex-mobile-veil pointer-events-none absolute inset-0"
       />
 
-      <div className="relative mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
+      <div className="decorex-cart-shell relative mx-auto">
         {/* Centered Italic Serif "Giỏ hàng" Flanked by Symmetrical Golden Curling Yarn Threads */}
         <div className="flex items-center justify-center gap-3 sm:gap-5">
           <SymmetricalYarnFlourish />
-          <h1 className="font-display text-[48px] font-bold italic leading-none tracking-[-0.02em] text-[#4B0E36] sm:text-[58px]">
+          <h1 className="decorex-cart-title font-display font-bold italic leading-none tracking-[-0.02em] text-[#4B0E36]">
             Giỏ hàng
           </h1>
           <SymmetricalYarnFlourish flip />
@@ -100,41 +101,37 @@ export default function CartPage() {
             </div>
           </div>
         ) : (
-          <div className="mt-7 grid items-start gap-7 lg:grid-cols-12">
+          <div className="decorex-cart-layout grid items-stretch gap-5">
             {/* ============================================================
                 LEFT LIQUID-GLASS CART TABLE (Matches Reference Screen 3 100%)
                 ============================================================ */}
-            <section className="liquid-glass-card p-5 sm:p-7 lg:col-span-8">
+            <section className="decorex-cart-table liquid-glass-card p-5 sm:p-8">
               {/* Column Headers */}
-              <div className="hidden border-b border-white/65 pb-3.5 text-[14px] font-semibold text-[#4B0E36] sm:grid sm:grid-cols-12">
-                <span className="sm:col-span-7">Sản phẩm</span>
-                <span className="text-center sm:col-span-3">Số lượng</span>
-                <span className="text-right sm:col-span-2">Thành tiền</span>
+              <div className="decorex-cart-grid hidden border-b border-white/65 pb-3.5 text-[17px] font-semibold text-[#4B0E36] sm:grid lg:text-[22px]">
+                <span>Sản phẩm</span>
+                <span className="text-center">Số lượng</span>
+                <span className="text-right">Thành tiền</span>
               </div>
 
               {/* Item Rows */}
               <div className="divide-y divide-white/60">
                 {cart.map((item) => {
                   const unitTotal = item.basePrice + item.extraPrice;
-                  const variantNote =
-                    item.colorName && item.colorName !== "Mẫu tiêu chuẩn"
-                      ? ` · ${item.colorName}`
-                      : "";
+                  const variantNote = item.colorName !== "Mẫu tiêu chuẩn" && item.colorName;
+                  const productHref = item.productId === "custom-bouquet"
+                    ? "/dat-theo-yeu-cau"
+                    : `/san-pham/${item.slug}`;
 
                   return (
                     <div
                       key={item.key}
-                      className="grid items-center gap-4 py-5 first:pt-4 last:pb-1 sm:grid-cols-12"
+                      className="decorex-cart-grid grid items-center gap-y-3 py-4 last:pb-0"
                     >
                       {/* Product Photo + Title + Unit Price + Underlined "Xóa" */}
-                      <div className="flex items-center gap-4 sm:col-span-7">
+                      <div className="flex min-w-0 items-center gap-4 xl:gap-6">
                         <Link
-                          href={
-                            item.productId === "custom-bouquet"
-                              ? "/dat-theo-yeu-cau"
-                              : `/san-pham/${item.slug}`
-                          }
-                          className="h-[94px] w-[128px] shrink-0 overflow-hidden rounded-[12px] border border-white/85 bg-white/65 shadow-xs sm:h-[104px] sm:w-[148px]"
+                          href={productHref}
+                          className="decorex-cart-photo h-[94px] w-[128px] shrink-0 overflow-hidden rounded-[12px] border border-white/85 bg-white/65 shadow-xs sm:h-[104px] sm:w-[148px]"
                         >
                           {item.image ? (
                             <img
@@ -151,25 +148,21 @@ export default function CartPage() {
 
                         <div className="min-w-0 flex-1">
                           <Link
-                            href={
-                              item.productId === "custom-bouquet"
-                                ? "/dat-theo-yeu-cau"
-                                : `/san-pham/${item.slug}`
-                            }
-                            className="font-display line-clamp-2 text-[20px] font-bold leading-snug text-[#4B0E36] hover:underline sm:text-[21px]"
+                            href={productHref}
+                            className="font-display line-clamp-2 text-[20px] font-bold leading-snug text-[#4B0E36] hover:underline sm:text-[21px] xl:text-[26px]"
                           >
                             {item.name}
-                            {variantNote}
                           </Link>
+                          {variantNote && <p className="mt-0.5 text-sm leading-tight xl:text-lg">{variantNote}</p>}
 
-                          <p className="mt-1 text-[16px] font-bold text-[#4B0E36]">
+                          <p className="mt-1 text-[16px] xl:text-[25px] font-bold text-[#4B0E36]">
                             {formatVND(unitTotal)}
                           </p>
 
                           <button
                             type="button"
                             onClick={() => removeFromCart(item.key)}
-                            className="mt-1.5 inline-block text-[13.5px] font-medium text-[#4B0E36] underline decoration-[#4B0E36]/75 underline-offset-3 hover:text-[#991B1B]"
+                            className="mt-1.5 inline-block text-[15px] xl:text-[21px] font-medium text-[#4B0E36] underline decoration-[#4B0E36]/75 underline-offset-3 hover:text-[#991B1B]"
                           >
                             Xóa
                           </button>
@@ -177,7 +170,7 @@ export default function CartPage() {
                       </div>
 
                       {/* Quantity Pill Stepper */}
-                      <div className="flex items-center justify-between sm:col-span-3 sm:justify-center">
+                      <div className="flex items-center justify-between sm:justify-center">
                         <span className="text-xs font-semibold text-[#4B0E36]/75 sm:hidden">
                           Số lượng:
                         </span>
@@ -192,8 +185,8 @@ export default function CartPage() {
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="min-w-5 text-center text-[14.5px] font-bold text-[#4B0E36]">
-                            {item.quantity}
+                          <span aria-live="polite" className="min-w-5 text-center text-[18px] font-bold text-[#4B0E36]">
+                            <span key={item.quantity} className="decorex-cart-quantity-value">{item.quantity}</span>
                           </span>
                           <button
                             type="button"
@@ -209,11 +202,11 @@ export default function CartPage() {
                       </div>
 
                       {/* Line Total */}
-                      <div className="flex items-center justify-between sm:col-span-2 sm:justify-end">
+                      <div className="flex items-center justify-between sm:justify-end">
                         <span className="text-xs font-semibold text-[#4B0E36]/75 sm:hidden">
                           Thành tiền:
                         </span>
-                        <span className="text-[16.5px] font-bold text-[#4B0E36]">
+                        <span className="text-[16.5px] font-bold text-[#4B0E36] xl:text-[25px]">
                           {formatVND(unitTotal * item.quantity)}
                         </span>
                       </div>
@@ -226,17 +219,17 @@ export default function CartPage() {
             {/* ============================================================
                 RIGHT LIQUID-GLASS ORDER SUMMARY CARD
                 ============================================================ */}
-            <aside className="liquid-glass-card p-6 sm:p-7 lg:col-span-4">
-              <h2 className="font-display border-b border-white/65 pb-4 text-[26px] font-bold leading-tight text-[#4B0E36]">
+            <aside className="decorex-cart-summary liquid-glass-card p-6 sm:p-8">
+              <h2 className="font-display border-b border-white/65 pb-4 text-[26px] font-bold leading-tight text-[#4B0E36] xl:pb-6 xl:text-[36px]">
                 Tóm tắt đơn hàng
               </h2>
 
-              <div className="border-b border-white/65 py-5">
+              <div className="border-b border-white/65 py-5 xl:py-8">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[16px] font-medium text-[#4B0E36]">
+                  <span className="text-[16px] font-medium text-[#4B0E36] xl:text-[24px]">
                     Tạm tính
                   </span>
-                  <span className="text-[22px] font-bold tracking-tight text-[#4B0E36]">
+                  <span className="text-[22px] font-bold tracking-tight text-[#4B0E36] xl:text-[31px]">
                     {formatVND(displayedSubtotal)}
                   </span>
                 </div>
@@ -247,6 +240,14 @@ export default function CartPage() {
                   </p>
                 )}
               </div>
+
+              <Link
+                href={`/thanh-toan${appliedCode ? `?ma=${appliedCode}` : ""}`}
+                className="btn-plum-solid mt-6 xl:mt-12 flex w-full items-center justify-center gap-2.5 py-3.5 text-xl font-semibold xl:py-4 xl:text-[29px]"
+              >
+                <span>Tiến hành đặt hàng</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
 
               {/* Optional discreet coupon disclosure */}
               <div className="mt-3.5">
@@ -278,13 +279,6 @@ export default function CartPage() {
                 )}
               </div>
 
-              <Link
-                href={`/thanh-toan${appliedCode ? `?ma=${appliedCode}` : ""}`}
-                className="btn-plum-solid mt-5 flex w-full items-center justify-center gap-2.5 py-3.5 text-[16px] font-semibold"
-              >
-                <span>Tiến hành đặt hàng</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
             </aside>
           </div>
         )}

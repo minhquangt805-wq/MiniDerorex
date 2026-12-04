@@ -206,7 +206,7 @@ export function ShopCatalogClient() {
     wishlistOnly;
 
   const FilterPanel = (
-    <div className="space-y-4">
+    <div className="decorex-filter-panel space-y-4">
       {/* Search inside sidebar */}
       <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-4">
         <label
@@ -445,15 +445,16 @@ export function ShopCatalogClient() {
   );
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:py-10">
+    <div className="decorex-scene decorex-catalog">
+    <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-24 sm:px-6">
       {/* Top Collection & Bouquet Studio Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#EAE0D6] bg-[#F2EBF5]">
-        <div className="grid items-center gap-6 md:grid-cols-12">
+      <div className="decorex-catalog-intro relative overflow-hidden">
+        <div className="grid items-center md:grid-cols-12">
           <div className="p-7 sm:p-10 md:col-span-7">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A3B63]">
               Kho mẫu chính hãng DecoreX
             </span>
-            <h1 className="font-display mt-2 text-3xl font-bold text-[#4A193C] sm:text-5xl">
+            <h1 className="font-display mt-2 text-4xl font-bold italic text-[#4A193C] sm:text-6xl">
               {PRODUCTS.length} Mẫu Hoa Len &amp; Quà Tặng
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[#6A495F]">
@@ -492,13 +493,7 @@ export function ShopCatalogClient() {
             </div>
           </div>
 
-          <div className="h-56 md:col-span-5 md:h-full">
-            <img
-              src="/images/hero/slide-1-tulip-bouquet.jpg"
-              alt="Kho mẫu hoa len thủ công DecoreX"
-              className="h-full w-full object-cover"
-            />
-          </div>
+
         </div>
       </div>
 
@@ -544,7 +539,7 @@ export function ShopCatalogClient() {
       </div>
 
       {/* Toolbar */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] px-4 py-3">
+      <div className="decorex-catalog-tools liquid-glass-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -791,7 +786,7 @@ export function ShopCatalogClient() {
 
         {/* Desktop Right Filter Sidebar */}
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="sticky top-24">{FilterPanel}</div>
+          <div className="liquid-glass-card sticky top-6">{FilterPanel}</div>
         </aside>
       </div>
 
@@ -829,6 +824,7 @@ export function ShopCatalogClient() {
           </div>
         </div>
       </ModalDialog>
+    </div>
     </div>
   );
 }

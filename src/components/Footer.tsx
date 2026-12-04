@@ -30,7 +30,7 @@ export function Footer() {
 
   return (
     <footer
-      className={`${
+      className={`${pathname === "/" ? "decorex-home-footer" : ""} ${
         isScenicRoute ? "mt-0" : "mt-20"
       } border-t border-[#EAE0D6] bg-[#F3EAE1] text-[#6A495F]`}
     >

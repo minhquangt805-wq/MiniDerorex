@@ -42,6 +42,7 @@ export function CartDrawer() {
       onClose={closeCart}
       ariaLabel="Giỏ hàng của bạn"
       variant="drawer-right"
+      className="decorex-cart-drawer liquid-glass-card"
     >
       <div className="flex h-full flex-col">
         {/* Header */}
@@ -64,7 +65,7 @@ export function CartDrawer() {
         </div>
 
         {/* Freeship Progress */}
-        <div className="border-b border-[#EAE0D6] bg-[#F4ECE4] px-5 py-3.5">
+        <div className="border-b border-white/65 bg-white/15 px-5 py-3.5">
           <div className="flex items-center gap-2 text-xs text-[#6A495F]">
             <Truck className="h-4 w-4 shrink-0 text-[#7A3B63]" />
             {remainingForFreeShip > 0 ? (

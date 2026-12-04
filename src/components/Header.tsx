@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,13 +8,12 @@ import {
   LogOut,
   Menu,
   Search,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
   User,
   X,
 } from "lucide-react";
-import { CATEGORIES, PRODUCTS, SITE_CONFIG } from "@/data/catalog";
+import { PRODUCTS, SITE_CONFIG } from "@/data/catalog";
 import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
 import { ModalDialog } from "./ModalDialog";
@@ -41,7 +40,7 @@ export function DecoreXYarnMark({
         r="12.5"
         stroke="#4B0E36"
         strokeWidth="1.8"
-        fill="rgba(255,250,253,0.55)"
+        fill="none"
       />
       <path
         d="M6.8 12.2C11.8 12.8 18.8 17.5 24 25.4"
@@ -84,54 +83,19 @@ export function DecoreXYarnMark({
   );
 }
 
-interface NavItem {
-  href: string;
-  label: string;
-  matchPath: string;
-  matchCategory?: string;
-  isStoreRoot?: boolean;
-}
+const PRIMARY_NAV = [
+  { href: "/san-pham", label: "Cửa hàng" },
+  { href: "/dat-theo-yeu-cau", label: "Tự mix hoa" },
+  { href: "/cau-chuyen", label: "Về DecoreX" },
+  { href: "/dieu-khoan-su-dung", label: "Điều khoản sử dụng" },
+  { href: "/ho-tro", label: "Hỗ trợ" },
+  { href: "/lien-he", label: "Liên hệ" },
+] as const;
 
-const PRIMARY_NAV: NavItem[] = [
-  {
-    href: "/san-pham",
-    label: "Cửa hàng",
-    matchPath: "/san-pham",
-    isStoreRoot: true,
-  },
-  {
-    href: "/san-pham?danh-muc=key",
-    label: "Móc khóa",
-    matchPath: "/san-pham",
-    matchCategory: "key",
-  },
-  {
-    href: "/san-pham?danh-muc=bouquet",
-    label: "Hoa len",
-    matchPath: "/san-pham",
-    matchCategory: "bouquet",
-  },
-  {
-    href: "/san-pham?danh-muc=mini",
-    label: "Đồ trang trí",
-    matchPath: "/san-pham",
-    matchCategory: "mini",
-  },
-  {
-    href: "/dat-theo-yeu-cau",
-    label: "Tự mix hoa",
-    matchPath: "/dat-theo-yeu-cau",
-  },
-  {
-    href: "/cau-chuyen",
-    label: "Về DecoreX",
-    matchPath: "/cau-chuyen",
-  },
-];
+type NavItem = (typeof PRIMARY_NAV)[number];
 
 export function Header() {
   const pathname = usePathname();
-  const [activeCat, setActiveCat] = useState<string | null>(null);
   const { cartCount, wishlist, openCart, openSearch, showToast } = useStore();
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -139,9 +103,15 @@ export function Header() {
   const isLoginRoute = pathname === "/dang-nhap";
   const isScenicRoute =
     isLoginRoute ||
+    pathname === "/" ||
+    pathname === "/cau-chuyen" ||
+    pathname.startsWith("/san-pham") ||
     pathname === "/dat-theo-yeu-cau" ||
     pathname === "/gio-hang" ||
-    pathname === "/thanh-toan";
+    pathname === "/thanh-toan" ||
+    pathname === "/lien-he" ||
+    pathname === "/ho-tro" ||
+    pathname === "/dieu-khoan-su-dung";
 
   const handleHeaderLogout = async () => {
     await logout();
@@ -149,29 +119,10 @@ export function Header() {
     showToast("Đã đăng xuất tài khoản DecoreX");
   };
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    setActiveCat(params.get("danh-muc"));
-  }, [pathname]);
+  const isLinkCurrent = ({ href }: NavItem) =>
+    pathname === href || pathname.startsWith(href + "/");
 
-  const isLinkCurrent = (item: NavItem) => {
-    if (item.matchCategory) {
-      return pathname === "/san-pham" && activeCat === item.matchCategory;
-    }
-    if (item.isStoreRoot) {
-      return (
-        pathname === "/" ||
-        pathname === "/gio-hang" ||
-        pathname === "/thanh-toan" ||
-        (pathname.startsWith("/san-pham") &&
-          !["key", "bouquet", "mini"].includes(activeCat || ""))
-      );
-    }
-    return pathname.startsWith(item.matchPath);
-  };
-
-  // Minimalist logo-only top-left overlay on /dang-nhap (matches Reference Screen 2 100%)
+  // The sign-in layout places the wordmark directly on the photograph.
   if (isLoginRoute) {
     return (
       <header className="pointer-events-none absolute inset-x-0 top-0 z-40">
@@ -180,8 +131,8 @@ export function Header() {
             href="/"
             className="pointer-events-auto group inline-flex items-center gap-1.5 rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-[#4B0E36]"
           >
-            <DecoreXYarnMark className="h-8 w-10 shrink-0 transition-transform duration-300 group-hover:rotate-[-6deg]" />
-            <span className="font-display text-[28px] font-bold leading-none tracking-tight text-[#4B0E36] sm:text-[31px]">
+            <DecoreXYarnMark className="h-8 w-10 shrink-0 lg:h-11 lg:w-14 transition-transform duration-300 group-hover:rotate-[-6deg]" />
+            <span className="font-display text-[28px] font-bold leading-none tracking-tight text-[#4B0E36] sm:text-[31px] lg:text-[42px]">
               DecoreX
             </span>
           </Link>
@@ -192,32 +143,36 @@ export function Header() {
 
   return (
     <>
-      <header
-        className={
-          isScenicRoute
-            ? "absolute inset-x-0 top-0 z-40 bg-transparent"
-            : "sticky top-0 z-40 border-b border-[#EAE0D6]/85 bg-[#FBF6F0]/90 backdrop-blur-md"
-        }
-      >
-        <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+      <header className="decorex-masthead" data-overlay={isScenicRoute}>
+        <svg className="decorex-glass-defs" aria-hidden="true" width="0" height="0">
+          <defs>
+            <filter id="decorex-tab-refraction" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+              <feImage href="/images/design/glass-rim-map.png" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="rim" />
+              <feDisplacementMap in="SourceGraphic" in2="rim" scale="0.085" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
+        <div className="decorex-masthead-inner">
           {/* Left: Mobile Menu Button + Yarn Ball Logo + DecoreX Serif Wordmark */}
-          <div className="flex items-center gap-2.5">
+          <div className="decorex-masthead-brand flex items-center">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Mở menu điều hướng"
               aria-expanded={mobileOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/75 bg-white/55 text-[#4B0E36] backdrop-blur-md lg:hidden"
+              className="decorex-menu-toggle inline-flex size-9 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/30"
             >
               <Menu className="h-5 w-5" />
             </button>
 
             <Link
               href="/"
+              aria-label="DecoreX · Trang chủ"
+              aria-current={pathname === "/" ? "page" : undefined}
               className="group inline-flex items-center gap-1.5 rounded-lg py-1"
             >
-              <DecoreXYarnMark className="h-8 w-10 shrink-0 transition-transform duration-300 group-hover:rotate-[-6deg]" />
-              <span className="font-display text-[27px] font-bold leading-none tracking-tight text-[#4B0E36] sm:text-[30px]">
+              <DecoreXYarnMark className="h-7 w-8 shrink-0 transition-transform duration-300 group-hover:rotate-[-6deg] sm:h-8 sm:w-10 lg:h-11 lg:w-14" />
+              <span className="font-display text-[22px] font-bold leading-none tracking-tight text-[#4B0E36] sm:text-[30px] xl:text-[42px]">
                 DecoreX
               </span>
             </Link>
@@ -226,9 +181,9 @@ export function Header() {
           {/* Center: Signature Frosted Liquid-Glass Pill Navigation */}
           <nav
             aria-label="Điều hướng chính"
-            className="liquid-glass-nav-pill hidden px-7 py-2.5 lg:block xl:px-9"
+            className="decorex-page-tabs liquid-glass-nav-pill"
           >
-            <ul className="flex items-center gap-6 xl:gap-8">
+            <ul>
               {PRIMARY_NAV.map((item) => {
                 const current = isLinkCurrent(item);
                 return (
@@ -236,11 +191,7 @@ export function Header() {
                     <Link
                       href={item.href}
                       aria-current={current ? "page" : undefined}
-                      className={`relative inline-block py-0.5 text-[14.5px] tracking-[-0.01em] transition-colors ${
-                        current
-                          ? "font-semibold text-[#4B0E36] after:absolute after:inset-x-0 after:-bottom-[5px] after:h-[2px] after:rounded-full after:bg-[#4B0E36]"
-                          : "font-medium text-[#4B0E36]/85 hover:text-[#4B0E36]"
-                      }`}
+                      className="decorex-page-tab"
                     >
                       {item.label}
                     </Link>
@@ -251,7 +202,7 @@ export function Header() {
           </nav>
 
           {/* Right: Clean Thin-Stroke Mulberry Utility Icons */}
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="decorex-masthead-actions flex items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={openSearch}
@@ -261,7 +212,7 @@ export function Header() {
               <Search strokeWidth={1.75} className="h-[21px] w-[21px]" />
             </button>
 
-            {!isScenicRoute && wishlist.length > 0 && (
+            {wishlist.length > 0 && (
               <Link
                 href="/san-pham?yeu-thich=1"
                 aria-label={`Sản phẩm yêu thích (${wishlist.length})`}
@@ -281,26 +232,10 @@ export function Header() {
                   href="/admin"
                   aria-label="Mở trang Quản trị Admin"
                   title={`Quản trị Admin (${user.email})`}
-                  className={
-                    isScenicRoute
-                      ? "relative inline-flex h-10 w-10 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/45"
-                      : "inline-flex h-9 items-center gap-1.5 rounded-full bg-[#560D3D] px-3 text-[11.5px] font-semibold text-[#F6D58E] hover:bg-[#3E082B]"
-                  }
+                  className="relative inline-flex size-10 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/30"
                 >
-                  {isScenicRoute ? (
-                    <>
-                      <User strokeWidth={1.75} className="h-[21px] w-[21px]" />
-                      <span
-                        aria-hidden="true"
-                        className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border border-white bg-[#E3AA38]"
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Admin</span>
-                    </>
-                  )}
+                  <User strokeWidth={1.75} className="size-[21px]" />
+                  <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2.5 rounded-full border border-white bg-[#E3AA38]" />
                 </Link>
               ) : (
                 <Link
@@ -470,32 +405,8 @@ export function Header() {
               >
                 Góc đan móc
               </Link>
-              <Link
-                href="/lien-he"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3.5 py-2.5 text-sm font-medium text-[#6A495F] hover:bg-[#F4ECE4] hover:text-[#4B0E36]"
-              >
-                Liên hệ
-              </Link>
             </nav>
 
-            <div className="mt-6 border-t border-[#EAE0D6] pt-5">
-              <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-widest text-[#8F7484]">
-                Danh mục DecoreX ({PRODUCTS.length} mẫu)
-              </p>
-              <div className="flex flex-col gap-1">
-                {CATEGORIES.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    href={`/san-pham?danh-muc=${cat.slug}`}
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-lg px-3 py-2 text-sm text-[#6A495F] hover:bg-[#F4ECE4] hover:text-[#4B0E36]"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
           </div>
 
           <div className="border-t border-[#EAE0D6] bg-[#F4ECE4] p-5 text-xs text-[#6A495F]">

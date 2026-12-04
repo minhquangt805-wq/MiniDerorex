@@ -17,12 +17,13 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1140px] px-4 py-12 sm:px-6">
+    <div className="decorex-scene decorex-contact">
+    <div className="mx-auto max-w-[1140px] px-4 pb-12 pt-28 sm:px-6 lg:pt-36">
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A3B63]">
           Kết nối cùng tụi mình
         </p>
-        <h1 className="font-display mt-2 text-4xl font-bold text-[#4A193C] sm:text-5xl">
+        <h1 className="font-display mt-2 text-5xl font-bold italic text-[#4A193C] sm:text-7xl">
           Liên Hệ DecoreX
         </h1>
       </div>
@@ -30,7 +31,7 @@ export default function ContactPage() {
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
         {/* Info cards */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] p-6">
+          <div className="liquid-glass-card p-6">
             <h2 className="font-display text-2xl font-bold text-[#4A193C]">
               Thông tin xưởng len
             </h2>
@@ -55,7 +56,7 @@ export default function ContactPage() {
                 <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#7A3B63]" />
                 <div>
                   <p className="font-semibold text-[#4A193C]">Email</p>
-                  <p>{SITE_CONFIG.email}</p>
+                  <a className="underline underline-offset-4" href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
                 </div>
               </li>
               <li className="flex items-start gap-3">
@@ -68,7 +69,7 @@ export default function ContactPage() {
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-[#EAE0D6] bg-[#F2EBF5] p-6 text-xs leading-relaxed text-[#6A495F]">
+          <div className="liquid-glass-card p-6 text-xs leading-relaxed text-[#6A495F]">
             <h3 className="font-display text-xl font-bold text-[#4A193C]">
               Chính sách giao hàng &amp; đổi trả
             </h3>
@@ -87,7 +88,7 @@ export default function ContactPage() {
         </div>
 
         {/* Contact Form */}
-        <div className="rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] p-6 sm:p-8 lg:col-span-7">
+        <div className="liquid-glass-card p-6 sm:p-8 lg:col-span-7">
           {sent ? (
             <div className="py-12 text-center">
               <CheckCircle2 className="mx-auto h-12 w-12 text-[#7D8C75]" />
@@ -193,6 +194,7 @@ export default function ContactPage() {
           )}
         </div>
       </div>
+    </div>
     </div>
   );
 }

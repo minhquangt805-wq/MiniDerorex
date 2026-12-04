@@ -37,17 +37,8 @@ export default function CustomOrderPage() {
   };
 
   return (
-    <div
-      style={{ backgroundImage: "url('/images/scenic/bg-tu-mix-hoa.jpg')" }}
-      className="relative min-h-dvh bg-cover bg-center bg-no-repeat pt-[84px] pb-12"
-    >
-      {/* Subtle warm ambient veil + sunlit top-left wash for crisp editorial serif readability */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_38%_30%_at_15%_16%,rgba(252,243,246,0.88)_0%,rgba(252,243,246,0.48)_52%,rgba(255,255,255,0.06)_100%)]"
-      />
-
-      <div className="relative mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+    <div className="decorex-scene decorex-mix relative min-h-dvh pb-12 pt-24 lg:pt-32">
+      <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
         {mode === "builder" ? (
           <BouquetBuilderStudio onOpenWholesale={() => setMode("wholesale")} />
         ) : (

@@ -1,102 +1,46 @@
-import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Heart, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Về DecoreX — Câu Chuyện Hoa Len Thủ Công",
-  description:
-    "Hành trình tạo nên 240 mẫu hoa len và quà tặng thủ công từ sợi Milk Cotton mềm mại tại DecoreX.",
+  title: "Về DecoreX — Câu chuyện hoa len thủ công",
+  description: "Từ khâu chọn sợi, móc từng cánh hoa đến gói quà tại DecoreX.",
 };
 
-const STEPS = [
-  {
-    num: "01",
-    title: "Tuyển chọn sợi Milk Cotton",
-    desc: "Chỉ chọn những lô sợi cotton mềm mịn, không xù lông, bảng màu kem – be – hồng đất dịu mắt để từng cánh hoa lên dáng tự nhiên nhất.",
-  },
-  {
-    num: "02",
-    title: "Đan móc từng cánh hoa bằng tay",
-    desc: "Mỗi bông tulip hay hoa hồng xoắn cần từ 400 đến 700 mũi móc đều tay, luồn kẽm định hình khéo léo để bạn có thể uốn nhẹ độ nở của cánh hoa.",
-  },
-  {
-    num: "03",
-    title: "Gói giấy Kraft & viết thiệp tay",
-    desc: "Tiệm luôn gói nhiều lớp giấy mỹ thuật mộc mạc, thắt nơ lụa và nắn nót chép tay lời chúc của bạn trước khi đóng hộp chống sốc giao đi.",
-  },
+const steps = [
+  { label: "Chọn sợi", alt: "Cuộn sợi màu kem và tím lilac", image: "step-yarn" },
+  { label: "Móc từng cánh", alt: "Cánh hoa móc bằng len tím và kim móc", image: "step-crochet" },
+  { label: "Gói quà", alt: "Hộp giấy kraft đính hoa len và buộc dây", image: "step-wrap" },
 ];
 
 export default function StoryPage() {
   return (
-    <div className="mx-auto max-w-[1100px] px-4 py-12 sm:px-6">
-      <div className="text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2EBF5] px-4 py-1.5 text-xs font-semibold text-[#7A3B63]">
-          <Sparkles className="h-3.5 w-3.5 text-[#7A3B63]" />
-          <span>Về DecoreX</span>
-        </span>
-        <h1 className="font-display mt-3 text-4xl font-bold text-[#4A193C] sm:text-5xl">
-          Giữ Lại Mùa Hoa Nở Mãi Trong Từng Mũi Sợi
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#6A495F]">
-          DecoreX ra đời từ tình yêu dành cho những món quà thủ công không phai
-          tàn — quy tụ 240 mẫu hoa len tinh tế cùng Xưởng Tự Mix Bó Hoa Thật
-          cho người dùng Việt.
-        </p>
-      </div>
-
-      <div className="mt-10 overflow-hidden rounded-[32px] border border-[#EAE0D6] bg-[#F4ECE4]">
-        <img
-          src="/images/story-craft.jpg"
-          alt="Quy trình đan móc hoa len thủ công tại DecoreX"
-          className="aspect-[16/9] w-full object-cover"
-        />
-      </div>
-
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
-        {STEPS.map((st) => (
-          <div
-            key={st.num}
-            className="rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] p-6"
-          >
-            <span className="font-display text-4xl font-bold text-[#7A3B63]/70">
-              {st.num}
-            </span>
-            <h2 className="font-display mt-2 text-2xl font-bold text-[#4A193C]">
-              {st.title}
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#6A495F]">
-              {st.desc}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-14 rounded-3xl border border-[#EAE0D6] bg-[#F2EBF5] p-8 text-center sm:p-12">
-        <Heart className="mx-auto h-7 w-7 text-[#7A3B63]" />
-        <h2 className="font-display mt-3 text-3xl font-bold text-[#4A193C]">
-          Cảm ơn bạn đã chọn món quà thủ công đầy kiên nhẫn
-        </h2>
-        <p className="mx-auto mt-2.5 max-w-xl text-sm text-[#6A495F]">
-          Mỗi đơn hàng tại DecoreX đều góp phần nuôi dưỡng công việc đan
-          móc tỉ mỉ của những người thợ thủ công Việt Nam.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/san-pham"
-            className="inline-flex items-center gap-2 rounded-full bg-[#4A193C] px-7 py-3 text-xs font-semibold text-[#FBF6F0]"
-          >
-            <span>Ghé xem cửa hàng</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/dat-theo-yeu-cau"
-            className="rounded-full border border-[#C9B3BF] bg-[#FBF6F0] px-6 py-3 text-xs font-semibold text-[#4A193C]"
-          >
-            Đặt phối mẫu riêng
+    <article className="decorex-story">
+      <section className="decorex-story-hero decorex-scene">
+        <div className="decorex-story-copy mx-auto max-w-[1500px] px-6 sm:px-12">
+          <h1 className="font-display font-bold italic leading-[0.95]">Chuyện của<br />DecoreX</h1>
+          <svg aria-hidden="true" viewBox="0 0 240 45" fill="none" className="mt-2 h-10 w-56 text-[#DDA53E]">
+            <path d="M2 37c44-42 91 13 146 1 33-7 31-40 4-32-29 10-5 44 59 20l27-11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <p className="mt-4 max-w-[34ch] text-lg font-medium sm:text-xl">Từ cuộn sợi đến món quà bạn mang đi tặng.</p>
+          <Link href="/san-pham" className="mt-7 inline-flex items-center gap-3 rounded-full border border-current px-5 py-2.5 text-base font-semibold hover:bg-white/30">
+            Khám phá cửa hàng <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
-      </div>
-    </div>
+      </section>
+      <section className="decorex-story-process decorex-scene px-5 py-14 sm:px-12 sm:py-20" aria-labelledby="story-process">
+        <h2 id="story-process" className="font-display mb-9 text-center text-5xl font-bold italic sm:text-7xl">Từng mũi móc</h2>
+        <ul className="liquid-glass-card mx-auto grid max-w-[1320px] gap-4 p-4 sm:grid-cols-3 sm:p-6">
+          {steps.map(({ label, alt, image }) => (
+            <li key={image}>
+              <figure>
+                <img src={`/images/design/${image}.webp`} width={556} height={480} alt={alt} loading="lazy" className="aspect-[1.65] w-full rounded-2xl object-cover" />
+                <figcaption className="font-display px-2 py-3 text-center text-2xl font-bold sm:text-3xl">{label}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </article>
   );
 }

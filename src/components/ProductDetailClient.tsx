@@ -115,7 +115,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
   };
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:py-10">
+    <div className="decorex-scene decorex-product">
+    <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-24 sm:px-6">
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
@@ -146,9 +147,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
       {/* Main 2-Column Showcase */}
       <div className="grid gap-10 lg:grid-cols-12">
         {/* Left Multi-Photo Album Showcase with Click-to-Zoom Lightbox */}
-        <div className="lg:col-span-5">
-          <div className="sticky top-24 space-y-3">
-            <div className="overflow-hidden rounded-3xl border border-[#EAE0D6] bg-[#F4ECE4] shadow-[0_14px_38px_rgba(74,25,60,0.07)]">
+        <div className="lg:col-span-7">
+          <div className="decorex-product-gallery sticky top-6 space-y-3">
+            <div className="decorex-product-main overflow-hidden rounded-3xl border border-white/65 bg-[#F4ECE4]">
               <div className="group relative aspect-square w-full overflow-hidden bg-[#F4ECE4]">
                 {hasPhoto ? (
                   <button
@@ -257,7 +258,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
             {/* Interactive Album Thumbnail Strip (when multiple clean WebP photos exist) */}
             {albumImages.length > 1 && (
-              <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+              <div className="decorex-product-thumbs grid grid-cols-5 gap-2 sm:grid-cols-6">
                 {albumImages.map((src, idx) => {
                   const active = idx === safePhotoIdx;
                   return (
@@ -291,13 +292,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
         </div>
 
         {/* Right Controls */}
-        <div className="lg:col-span-7">
+        <div className="decorex-purchase-panel liquid-glass-card p-5 sm:p-7 lg:col-span-5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2EBF5] px-3.5 py-1 text-xs font-medium text-[#7A3B63]">
             <Sparkles className="h-3.5 w-3.5 text-[#7A3B63]" />
             <span>{product.leadTimeNote}</span>
           </span>
 
-          <h1 className="font-display mt-3 text-3xl font-bold leading-tight text-[#4A193C] sm:text-4xl">
+          <h1 className="font-display mt-3 text-4xl font-bold italic leading-tight text-[#4A193C] sm:text-5xl">
             {product.name}
           </h1>
 
@@ -350,7 +351,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </span>
               </p>
             </div>
-            <div className="mt-2.5 flex max-h-48 flex-wrap gap-2 overflow-y-auto rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-3">
+            <div className="decorex-variant-group mt-2.5 flex max-h-48 flex-wrap gap-2 overflow-y-auto rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-3">
               {product.variants.map((variant, idx) => {
                 const active = selectedVariantIdx === idx;
                 return (
@@ -707,6 +708,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           ))}
         </div>
       </section>
+    </div>
     </div>
   );
 }

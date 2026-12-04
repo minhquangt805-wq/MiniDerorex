@@ -942,13 +942,13 @@ export function BouquetBuilderStudio({
       {/* ============================================================
           3-COLUMN LIQUID-GLASS EDITORIAL BOUQUET STUDIO (Matches Reference Screen 1)
           ============================================================ */}
-      <div className="grid items-center gap-6 lg:grid-cols-12 xl:gap-8">
+      <div className="decorex-mix-columns grid items-center gap-6 lg:grid-cols-12 xl:gap-8">
         {/* ============================================================
             LEFT COLUMN: SERIF DISPLAY TITLE + LIQUID-GLASS PAPER/PRESET SELECTOR
             ============================================================ */}
-        <aside className="order-2 space-y-3 lg:order-1 lg:col-span-3">
+        <aside className="decorex-mix-left order-2 space-y-3 lg:order-1 lg:col-span-3">
           {/* Editorial Display Heading + Golden Curling Yarn Thread */}
-          <div className="pl-1">
+          <div className="pl-1 xl:pl-[4vw]">
             <h1 className="font-display text-[46px] font-bold italic leading-[0.95] tracking-[-0.02em] text-[#4B0E36] sm:text-[56px]">
               <span className="block">Tự mix</span>
               <span className="block pl-7 sm:pl-9">bó hoa</span>
@@ -969,7 +969,7 @@ export function BouquetBuilderStudio({
                 role="tab"
                 aria-selected={leftTab === "paper"}
                 onClick={() => setLeftTab("paper")}
-                className={`flex flex-col items-center justify-center gap-1.5 rounded-[16px] py-3 text-[13.5px] font-semibold transition-all ${
+                className={`flex flex-col items-center justify-center gap-1.5 rounded-[16px] py-3 font-display text-[17px] font-semibold xl:text-[23px] transition-all ${
                   leftTab === "paper"
                     ? "bg-[#560D3D] text-[#FFFDFB] shadow-[0_8px_22px_rgba(86,13,61,0.28)]"
                     : "border border-white/60 bg-white/25 text-[#4B0E36] hover:bg-white/45"
@@ -984,7 +984,7 @@ export function BouquetBuilderStudio({
                 role="tab"
                 aria-selected={leftTab === "preset"}
                 onClick={() => setLeftTab("preset")}
-                className={`flex flex-col items-center justify-center gap-1.5 rounded-[16px] py-3 text-[13.5px] font-semibold transition-all ${
+                className={`flex flex-col items-center justify-center gap-1.5 rounded-[16px] py-3 font-display text-[17px] font-semibold xl:text-[23px] transition-all ${
                   leftTab === "preset"
                     ? "bg-[#560D3D] text-[#FFFDFB] shadow-[0_8px_22px_rgba(86,13,61,0.28)]"
                     : "border border-white/60 bg-white/25 text-[#4B0E36] hover:bg-white/45"
@@ -996,7 +996,7 @@ export function BouquetBuilderStudio({
             </div>
 
             {/* Option Rows with Golden Thumbnail Glow & Concentric Radio Dots */}
-            <div className="no-scrollbar mt-3 max-h-[300px] space-y-2.5 overflow-y-auto pr-0.5">
+            <div className="decorex-mix-choices no-scrollbar mt-3 max-h-[300px] space-y-2.5 overflow-y-auto pr-0.5">
               {leftTab === "preset"
                 ? BOUQUET_PRESETS.map((preset) => {
                     const active = activePresetId === preset.id;
@@ -1108,7 +1108,7 @@ export function BouquetBuilderStudio({
         {/* ============================================================
             CENTER COLUMN: FRAMELESS REAL CROCHET BOUQUET OVER SUNLIT LINEN CLOTH
             ============================================================ */}
-        <section className="order-1 flex flex-col items-center lg:order-2 lg:col-span-5">
+        <section className="decorex-mix-center order-1 flex flex-col items-center lg:order-2 lg:col-span-5">
           {/* Interactive Frameless Bouquet Stage */}
           <div
             ref={stageRef}
@@ -1122,7 +1122,7 @@ export function BouquetBuilderStudio({
               perspective: "1100px",
               transform: angledLay ? `rotate(${STAGE_TILT_DEG}deg)` : "none",
             }}
-            className={`isolate relative mx-auto aspect-square w-full max-w-[490px] select-none transition-transform duration-300 ${
+            className={`decorex-mix-stage isolate relative mx-auto aspect-square w-full max-w-[490px] select-none transition-transform duration-300 ${
               nightMode
                 ? "rounded-full bg-[radial-gradient(circle_at_50%_48%,rgba(44,24,38,0.88)_0%,rgba(28,14,24,0.68)_54%,rgba(28,14,24,0)_76%)]"
                 : ""
@@ -1132,12 +1132,6 @@ export function BouquetBuilderStudio({
                 : ""
             }`}
           >
-            {/* Realistic diagonal tabletop cast shadow directly onto the lilac linen cloth */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-[16%] bottom-[4%] top-[16%] -z-10 rounded-[46%] bg-[#3B102B]/26 blur-2xl"
-            />
-
             {/* 3D Depth Parallax Wrapper */}
             <div
               style={{
@@ -1162,7 +1156,7 @@ export function BouquetBuilderStudio({
                 style={{
                   transform: enable3DDepth ? "translateZ(-22px)" : "none",
                 }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 top-[2%] h-[96%] w-full select-none object-contain drop-shadow-[-12px_22px_24px_rgba(48,18,36,0.28)]"
+                className="pointer-events-none absolute inset-x-0 bottom-0 top-[2%] h-[96%] w-full select-none object-contain drop-shadow-[10px_15px_14px_rgba(51,25,39,0.28)]"
               />
 
               {/* LAYER 0.5: INNER CONE POCKET AMBIENT OCCLUSION */}
@@ -1257,7 +1251,7 @@ export function BouquetBuilderStudio({
                 style={{
                   transform: enable3DDepth ? "translateZ(34px)" : "none",
                 }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 top-[2%] z-[80] h-[96%] w-full select-none object-contain drop-shadow-[0_12px_20px_rgba(38,20,30,0.22)]"
+                className="pointer-events-none absolute inset-x-0 bottom-0 top-[2%] z-[80] h-[96%] w-full select-none object-contain drop-shadow-[4px_6px_7px_rgba(46,23,31,0.24)]"
               />
 
               {/* LAYER 3: BOKEH FAIRY LIGHTS */}
@@ -1548,7 +1542,7 @@ export function BouquetBuilderStudio({
         {/* ============================================================
             RIGHT COLUMN: LIQUID-GLASS FLOWER PICKER + OPTIONS + QUANTITY & CART CTA
             ============================================================ */}
-        <aside className="order-3 lg:col-span-4">
+        <aside className="decorex-mix-right order-3 lg:col-span-4">
           <div className="liquid-glass-card p-5 sm:p-6">
             {/* 1. Accessible Swipeable 3-Up Flower Stem Carousel */}
             <section
@@ -1604,7 +1598,7 @@ export function BouquetBuilderStudio({
                       onDragStart={(e) => handleCatalogDragStart(e, stem.id)}
                       className="flex flex-col items-center"
                     >
-                      <div className="liquid-glass-subcard group relative flex h-[116px] w-full items-start justify-center overflow-hidden p-1.5 transition-transform hover:-translate-y-0.5">
+                      <div className="liquid-glass-subcard group relative flex h-[116px] w-full items-start xl:h-[145px] justify-center overflow-hidden p-1.5 transition-transform hover:-translate-y-0.5">
                         {qty > 0 && (
                           <>
                             <button
@@ -1636,7 +1630,7 @@ export function BouquetBuilderStudio({
                             loading={idx < 6 ? "eager" : "lazy"}
                             decoding="async"
                             draggable={false}
-                            className="pointer-events-none h-[156px] w-auto max-w-none select-none object-contain object-top drop-shadow-[0_8px_10px_rgba(58,20,42,0.20)] transition-transform duration-200 group-hover:scale-105"
+                            className="pointer-events-none h-[156px] w-auto max-w-none xl:h-[187px] select-none object-contain object-top drop-shadow-[0_8px_10px_rgba(58,20,42,0.20)] transition-transform duration-200 group-hover:scale-105"
                           />
                         </button>
                       </div>

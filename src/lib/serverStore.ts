@@ -82,7 +82,7 @@ interface DecoreXDatabase {
 }
 
 export const SESSION_COOKIE_NAME = "decorex_session";
-const DB_DIR = path.join(process.cwd(), "data-store");
+const DB_DIR = path.resolve(process.env.DECOREX_DATA_DIR || "data-store");
 const DB_FILE = path.join(DB_DIR, "decorex-db.json");
 const SESSION_SECRET =
   process.env.DECOREX_SESSION_SECRET ||

@@ -13,7 +13,7 @@ import { useStore } from "@/context/StoreContext";
 
 interface ProductCardProps {
   product: Product;
-  layout?: "grid" | "list";
+  layout?: "grid" | "list" | "featured";
 }
 
 export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
@@ -169,6 +169,8 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
   }
 
   /* CLEAN GALLERY BORDERLESS CARD (Matches Reference Editorial Minimalism) */
+  const featured = layout === "featured";
+
   return (
     <article className="product-card group flex flex-col">
       {/* Softly Rounded Clean Studio Photo Frame */}
@@ -196,7 +198,7 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
         )}
 
         {/* Minimal Top-Right Discount / Honest HD Marker (unobtrusive) */}
-        {(discountPct && discountPct >= 5) || isTrueHD ? (
+        {!featured && ((discountPct && discountPct >= 5) || isTrueHD) ? (
           <div className="pointer-events-none absolute right-2.5 top-2.5 flex items-center gap-1">
             {isTrueHD && (
               <span className="rounded bg-[#FFFDFB]/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#4A193C] shadow-2xs backdrop-blur-xs">
@@ -212,7 +214,7 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
         ) : null}
 
         {/* Subtle Multi-Photo Indicator (appears only when product has >1 album photo, hides on hover) */}
-        {albumCount > 1 && (
+        {!featured && albumCount > 1 && (
           <span className="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded bg-[#4A193C]/78 px-2 py-0.5 text-[10px] font-medium text-[#FBF6F0] backdrop-blur-xs transition-opacity duration-200 sm:group-hover:opacity-0">
             <Images className="h-2.5 w-2.5 text-[#F1C978]" />
             <span>{albumCount} ảnh</span>
@@ -264,9 +266,11 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
         </div>
       </div>
 
-      {/* Borderless Editorial Text Block Directly on Warm Ivory Canvas */}
-      <div className="pt-3">
-        <h3 className="line-clamp-2 min-h-[2.6rem] text-[15px] font-medium leading-snug text-[#4A193C]">
+      <div className={featured ? "px-1 pt-1.5" : "pt-3"}>
+        <h3 className={featured
+          ? "font-display line-clamp-2 text-lg font-semibold leading-tight text-[#4B0E36] xl:text-[25px]"
+          : "line-clamp-2 min-h-[2.6rem] text-[15px] font-medium leading-snug text-[#4A193C]"
+        }>
           <Link
             href={`/san-pham/${product.slug}`}
             className="card-link transition-colors group-hover:text-[#7A3B63]"
@@ -277,19 +281,22 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
 
         <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-[16px] font-bold tracking-tight text-[#4A193C]">
+            <span className={featured
+              ? "font-display text-xl font-bold tracking-tight text-[#4B0E36] xl:text-[28px]"
+              : "text-[16px] font-bold tracking-tight text-[#4A193C]"
+            }>
               {product.maxPrice > product.price
                 ? `Từ ${formatVND(product.price)}`
                 : formatVND(product.price)}
             </span>
-            {product.originalPrice && (
+            {!featured && product.originalPrice && (
               <span className="text-[12px] text-[#9A8090] line-through">
                 {formatVND(product.originalPrice)}
               </span>
             )}
           </div>
 
-          {product.variants.length > 1 && (
+          {!featured && product.variants.length > 1 && (
             <span className="text-[11px] font-medium text-[#8F7484]">
               {product.variants.length} mẫu
             </span>

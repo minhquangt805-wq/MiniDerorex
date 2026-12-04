@@ -39,13 +39,16 @@ function AuthPageContent() {
   const [submitting, setSubmitting] = useState(false);
 
   const routeAfterAuth = (role: "admin" | "customer") => {
-    if (nextPath && nextPath.startsWith("/")) {
-      if (nextPath.startsWith("/admin") && role !== "admin") {
-        router.push("/tai-khoan");
+    if (nextPath.startsWith("/")) {
+      const destination = new URL(nextPath, window.location.origin);
+      if (destination.origin === window.location.origin) {
+        if (destination.pathname.startsWith("/admin") && role !== "admin") {
+          router.push("/tai-khoan");
+          return;
+        }
+        router.push(destination.pathname + destination.search + destination.hash);
         return;
       }
-      router.push(nextPath);
-      return;
     }
     router.push(role === "admin" ? "/admin" : "/tai-khoan");
   };
@@ -110,11 +113,11 @@ function AuthPageContent() {
 
   return (
     <div
-      style={{ backgroundImage: "url('/images/scenic/bg-dang-nhap.jpg')" }}
-      className="relative flex min-h-dvh items-center bg-cover bg-center bg-no-repeat pt-20 pb-10"
+      style={{ backgroundImage: "url('/images/design/login.webp')" }}
+      className="decorex-scene decorex-auth relative flex min-h-dvh items-center bg-cover bg-center bg-no-repeat pt-20 pb-10"
     >
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-8 lg:px-14">
-        <div className="w-full max-w-[432px] lg:ml-6">
+        <div className="w-full max-w-[540px] lg:ml-6">
           {/* Primary Liquid-Glass Auth Card (Matches Reference Screen 2 100%) */}
           <section className="liquid-glass-card px-7 py-8 sm:px-9 sm:py-9">
             <h1 className="font-display text-center text-[42px] font-bold italic leading-tight text-[#4B0E36] sm:text-[46px]">
@@ -193,7 +196,9 @@ function AuthPageContent() {
                       type="button"
                       onClick={() =>
                         showToast(
-                          "Chọn nhanh tài khoản mẫu Admin hoặc Khách hàng ở thanh bên dưới khung nhé!"
+                          process.env.NODE_ENV === "development"
+                            ? "Chọn nhanh tài khoản mẫu ở thanh bên dưới."
+                            : "Để được hỗ trợ đặt lại mật khẩu, liên hệ xinchao@decorex.vn."
                         )
                       }
                       className="text-[13px] font-medium text-[#4B0E36] underline decoration-[#4B0E36]/75 underline-offset-3 hover:opacity-80"
@@ -349,7 +354,7 @@ function AuthPageContent() {
             )}
           </section>
 
-          {/* Discreet 1-Click RBAC Quick-Switch Bar Underneath Card (keeps mobile keyboard unobstructed) */}
+          {(user || process.env.NODE_ENV === "development") && (
           <div className="liquid-glass-nav-pill mt-3.5 flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11.5px] text-[#4B0E36]">
             {user ? (
               <>
@@ -399,6 +404,7 @@ function AuthPageContent() {
               </>
             )}
           </div>
+          )}
         </div>
       </div>
     </div>
