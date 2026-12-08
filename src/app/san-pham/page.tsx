@@ -1,11 +1,11 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
+import { TOTAL_VARIANTS, VISIBLE_PRODUCTS } from "@/data/catalog";
 import { ShopCatalogClient } from "@/components/ShopCatalogClient";
 
 export const metadata: Metadata = {
-  title: "Cửa Hàng 240 Mẫu Hoa Len & Quà Tặng — DecoreX",
-  description:
-    "Khám phá kho 240 mẫu hoa len thủ công & 2.807 phân loại, móc khóa len, hoa tốt nghiệp, chậu hoa để bàn và hộp quà tặng chính hãng tại DecoreX.",
+  title: `Cửa Hàng ${VISIBLE_PRODUCTS.length} Mẫu Hoa Len & Quà Tặng — DecoreX`,
+  description: `Khám phá ${VISIBLE_PRODUCTS.length} mẫu hoa len thủ công & ${TOTAL_VARIANTS.toLocaleString("vi-VN")} phân loại, móc khóa len, hoa tốt nghiệp, chậu hoa để bàn, hộp quà tặng và nguyên liệu DIY tại DecoreX.`,
 };
 
 export default function ShopPage() {

@@ -109,15 +109,12 @@ function AuthPageContent() {
   };
 
   return (
-    <div
-      style={{ backgroundImage: "url('/images/scenic/bg-dang-nhap.jpg')" }}
-      className="relative flex min-h-dvh items-center bg-cover bg-center bg-no-repeat pt-20 pb-10"
-    >
+    <div className="relative flex min-h-dvh items-center pt-20 pb-10">
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-8 lg:px-14">
         <div className="w-full max-w-[432px] lg:ml-6">
-          {/* Primary Liquid-Glass Auth Card (Matches Reference Screen 2 100%) */}
-          <section className="liquid-glass-card px-7 py-8 sm:px-9 sm:py-9">
-            <h1 className="font-display text-center text-[42px] font-bold italic leading-tight text-[#4B0E36] sm:text-[46px]">
+          {/* Primary Liquid-Glass Auth Card (Matches _design-refs/02-dang-nhap.jpg) */}
+          <section className="glass-card px-7 py-8 sm:px-9 sm:py-9">
+            <h1 className="font-display text-center text-[42px] font-bold italic leading-tight text-[#5C164E] sm:text-[46px]">
               {mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}
             </h1>
 
@@ -136,7 +133,7 @@ function AuthPageContent() {
                 <div>
                   <label
                     htmlFor="login-email"
-                    className="mb-1.5 block text-[14px] font-semibold text-[#4B0E36]"
+                    className="mb-1.5 block text-[14px] font-semibold text-[#5C164E]"
                   >
                     Email
                   </label>
@@ -157,7 +154,7 @@ function AuthPageContent() {
                 <div>
                   <label
                     htmlFor="current-password"
-                    className="mb-1.5 block text-[14px] font-semibold text-[#4B0E36]"
+                    className="mb-1.5 block text-[14px] font-semibold text-[#5C164E]"
                   >
                     Mật khẩu
                   </label>
@@ -178,7 +175,7 @@ function AuthPageContent() {
                       onClick={() => setShowLoginPw((v) => !v)}
                       aria-label={showLoginPw ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                       aria-pressed={showLoginPw}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#4B0E36]/65 hover:text-[#4B0E36]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#5C164E]/65 hover:text-[#5C164E]"
                     >
                       {showLoginPw ? (
                         <EyeOff className="h-4 w-4" />
@@ -196,7 +193,7 @@ function AuthPageContent() {
                           "Chọn nhanh tài khoản mẫu Admin hoặc Khách hàng ở thanh bên dưới khung nhé!"
                         )
                       }
-                      className="text-[13px] font-medium text-[#4B0E36] underline decoration-[#4B0E36]/75 underline-offset-3 hover:opacity-80"
+                      className="text-[13px] font-medium text-[#5C164E] underline decoration-[#5C164E]/75 underline-offset-3 hover:opacity-80"
                     >
                       Quên mật khẩu?
                     </button>
@@ -229,7 +226,7 @@ function AuthPageContent() {
                 <div>
                   <label
                     htmlFor="reg-name"
-                    className="mb-1 block text-[13.5px] font-semibold text-[#4B0E36]"
+                    className="mb-1 block text-[13.5px] font-semibold text-[#5C164E]"
                   >
                     Họ và tên *
                   </label>
@@ -250,7 +247,7 @@ function AuthPageContent() {
                 <div>
                   <label
                     htmlFor="reg-email"
-                    className="mb-1 block text-[13.5px] font-semibold text-[#4B0E36]"
+                    className="mb-1 block text-[13.5px] font-semibold text-[#5C164E]"
                   >
                     Email *
                   </label>
@@ -272,7 +269,7 @@ function AuthPageContent() {
                 <div>
                   <label
                     htmlFor="reg-phone"
-                    className="mb-1 block text-[13.5px] font-semibold text-[#4B0E36]"
+                    className="mb-1 block text-[13.5px] font-semibold text-[#5C164E]"
                   >
                     Số điện thoại
                   </label>
@@ -292,7 +289,7 @@ function AuthPageContent() {
                 <div>
                   <label
                     htmlFor="new-password"
-                    className="mb-1 block text-[13.5px] font-semibold text-[#4B0E36]"
+                    className="mb-1 block text-[13.5px] font-semibold text-[#5C164E]"
                   >
                     Mật khẩu (tối thiểu 6 ký tự) *
                   </label>
@@ -314,7 +311,7 @@ function AuthPageContent() {
                       onClick={() => setShowRegPw((v) => !v)}
                       aria-label={showRegPw ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                       aria-pressed={showRegPw}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#4B0E36]/65 hover:text-[#4B0E36]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#5C164E]/65 hover:text-[#5C164E]"
                     >
                       {showRegPw ? (
                         <EyeOff className="h-4 w-4" />
@@ -350,11 +347,11 @@ function AuthPageContent() {
           </section>
 
           {/* Discreet 1-Click RBAC Quick-Switch Bar Underneath Card (keeps mobile keyboard unobstructed) */}
-          <div className="liquid-glass-nav-pill mt-3.5 flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11.5px] text-[#4B0E36]">
+          <div className="liquid-glass-nav-pill mt-3.5 flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11.5px] text-[#5C164E]">
             {user ? (
               <>
                 <span className="inline-flex items-center gap-1.5 font-medium">
-                  <UserCheck className="h-3.5 w-3.5 text-[#560D3D]" />
+                  <UserCheck className="h-3.5 w-3.5 text-[#5C164E]" />
                   <span>Đang đăng nhập: {user.name}</span>
                 </span>
                 <Link
@@ -377,7 +374,7 @@ function AuthPageContent() {
                     onClick={() =>
                       handleQuickDemoLogin("admin@decorex.vn", "Admin@2026")
                     }
-                    className="inline-flex items-center gap-1 rounded-full bg-[#560D3D] px-2.5 py-1 font-semibold text-[#FFE8A3] hover:bg-[#3E082B]"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#5C164E] px-2.5 py-1 font-semibold text-[#FFE8A3] hover:bg-[#440F3A]"
                   >
                     <ShieldCheck className="h-3 w-3" />
                     <span>Admin</span>
@@ -391,7 +388,7 @@ function AuthPageContent() {
                         "Customer@2026"
                       )
                     }
-                    className="rounded-full border border-[#4B0E36]/45 bg-white/55 px-2.5 py-1 font-semibold text-[#4B0E36] hover:bg-white/85"
+                    className="rounded-full border border-[#5C164E]/45 bg-white/55 px-2.5 py-1 font-semibold text-[#5C164E] hover:bg-white/85"
                   >
                     Khách hàng
                   </button>
@@ -409,7 +406,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center text-sm text-[#4B0E36]">
+        <div className="flex min-h-dvh items-center justify-center text-sm text-[#5C164E]">
           Đang tải trang đăng nhập DecoreX...
         </div>
       }

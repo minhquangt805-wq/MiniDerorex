@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CheckCircle2, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { SITE_CONFIG } from "@/data/catalog";
+import { GoldenBrushFlourish } from "@/components/GoldenBrushFlourish";
 
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
@@ -17,63 +18,60 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1140px] px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-[1160px] px-4 pt-[92px] pb-12 sm:px-6">
       <div className="text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A3B63]">
-          Kết nối cùng tụi mình
-        </p>
-        <h1 className="font-display mt-2 text-4xl font-bold text-[#4A193C] sm:text-5xl">
+        <h1 className="font-display text-4xl font-bold italic text-[#5C164E] sm:text-5xl">
           Liên Hệ DecoreX
         </h1>
+        <GoldenBrushFlourish variant="under-center" />
       </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        {/* Info cards */}
+      <div className="mt-8 grid gap-6 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] p-6">
-            <h2 className="font-display text-2xl font-bold text-[#4A193C]">
+          <div className="glass-card p-6 text-[#5C164E]">
+            <h2 className="font-display text-2xl font-bold italic text-[#5C164E]">
               Thông tin xưởng len
             </h2>
-            <ul className="mt-5 space-y-4 text-sm text-[#6A495F]">
+            <ul className="mt-5 space-y-4 text-sm text-[#5C164E]/88">
               <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#7A3B63]" />
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#5C164E]" />
                 <div>
-                  <p className="font-semibold text-[#4A193C]">Địa chỉ</p>
+                  <p className="font-bold text-[#5C164E]">Địa chỉ</p>
                   <p>{SITE_CONFIG.address}</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#7A3B63]" />
+                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#5C164E]" />
                 <div>
-                  <p className="font-semibold text-[#4A193C]">
+                  <p className="font-bold text-[#5C164E]">
                     Hotline &amp; Zalo tư vấn
                   </p>
                   <p>{SITE_CONFIG.hotline}</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#7A3B63]" />
+                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#5C164E]" />
                 <div>
-                  <p className="font-semibold text-[#4A193C]">Email</p>
+                  <p className="font-bold text-[#5C164E]">Email</p>
                   <p>{SITE_CONFIG.email}</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
-                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#7A3B63]" />
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#5C164E]" />
                 <div>
-                  <p className="font-semibold text-[#4A193C]">Giờ hỗ trợ</p>
+                  <p className="font-bold text-[#5C164E]">Giờ hỗ trợ</p>
                   <p>{SITE_CONFIG.workingHours}</p>
                 </div>
               </li>
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-[#EAE0D6] bg-[#F2EBF5] p-6 text-xs leading-relaxed text-[#6A495F]">
-            <h3 className="font-display text-xl font-bold text-[#4A193C]">
+          <div className="glass-card p-6 text-xs leading-relaxed text-[#5C164E]/90">
+            <h3 className="font-display text-xl font-bold italic text-[#5C164E]">
               Chính sách giao hàng &amp; đổi trả
             </h3>
             <ul className="mt-3 space-y-2">
-              <li>• Miễn phí giao hàng toàn quốc cho đơn từ 299.000₫.</li>
+              <li>• Miễn phí giao hàng toàn quốc cho đơn từ 299.000đ.</li>
               <li>
                 • Hỗ trợ giao hỏa tốc 2h nội thành cho các mẫu có sẵn tại tiệm.
               </li>
@@ -86,35 +84,34 @@ export default function ContactPage() {
           </div>
         </div>
 
-        {/* Contact Form */}
-        <div className="rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] p-6 sm:p-8 lg:col-span-7">
+        <div className="glass-card p-6 text-[#5C164E] sm:p-8 lg:col-span-7">
           {sent ? (
             <div className="py-12 text-center">
-              <CheckCircle2 className="mx-auto h-12 w-12 text-[#7D8C75]" />
-              <h2 className="font-display mt-3 text-3xl font-bold text-[#4A193C]">
+              <CheckCircle2 className="mx-auto h-12 w-12 text-[#3D5A35]" />
+              <h2 className="font-display mt-3 text-3xl font-bold italic text-[#5C164E]">
                 Đã gửi lời nhắn thành công!
               </h2>
-              <p className="mt-2 text-sm text-[#6A495F]">
+              <p className="mt-2 text-sm text-[#5C164E]/85">
                 DecoreX sẽ phản hồi bạn sớm nhất trong giờ làm việc nhé.
               </p>
               <button
                 type="button"
                 onClick={() => setSent(false)}
-                className="mt-6 rounded-full bg-[#4A193C] px-6 py-2.5 text-xs font-semibold text-[#FBF6F0]"
+                className="btn-plum-solid mt-6 px-6 py-2.5 text-xs font-semibold"
               >
                 Gửi thêm lời nhắn
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <h2 className="font-display text-2xl font-bold text-[#4A193C]">
+              <h2 className="font-display text-2xl font-bold italic text-[#5C164E]">
                 Gửi tin nhắn cho tiệm
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block text-xs font-semibold text-[#4A193C]"
+                    className="block text-xs font-bold text-[#5C164E]"
                   >
                     Họ và tên *
                   </label>
@@ -137,7 +134,7 @@ export default function ContactPage() {
                 <div>
                   <label
                     htmlFor="contact-phone"
-                    className="block text-xs font-semibold text-[#4A193C]"
+                    className="block text-xs font-bold text-[#5C164E]"
                   >
                     Số điện thoại *
                   </label>
@@ -163,7 +160,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="contact-msg"
-                  className="block text-xs font-semibold text-[#4A193C]"
+                  className="block text-xs font-bold text-[#5C164E]"
                 >
                   Nội dung cần hỗ trợ *
                 </label>
@@ -185,7 +182,7 @@ export default function ContactPage() {
 
               <button
                 type="submit"
-                className="rounded-full bg-[#4A193C] px-8 py-3.5 text-sm font-semibold text-[#FBF6F0] hover:bg-[#36102B]"
+                className="btn-plum-solid px-8 py-3.5 text-sm font-semibold"
               >
                 Gửi tin nhắn cho DecoreX
               </button>

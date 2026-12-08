@@ -3,7 +3,8 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PRODUCTS, Product } from "@/data/catalog";
+import { VISIBLE_PRODUCTS, Product } from "@/data/catalog";
+import { getProductImagePriority } from "@/lib/productImages";
 import { ProductCard } from "./ProductCard";
 
 interface EditorialTab {
@@ -18,17 +19,18 @@ const EDITORIAL_TABS: EditorialTab[] = [
   { id: "bouquet", label: "Hoa len", categoryIds: ["bouquet", "grad"] },
   { id: "mini", label: "Đồ trang trí", categoryIds: ["mini", "plush"] },
   { id: "gifts", label: "Set quà tặng", categoryIds: ["gifts"] },
-  { id: "otherflower", label: "Hoa sáp & DIY", categoryIds: ["otherflower", "supplies"] },
+  {
+    id: "otherflower",
+    label: "Hoa sáp & DIY",
+    categoryIds: ["otherflower", "supplies"],
+  },
 ];
 
 function rankShowcase(a: Product, b: Product): number {
   const score = (p: Product) => {
-    let s = 0;
-    if (!p.hasRealImage || p.imageQuality === "missing") return -1000;
-    if (p.imageQuality === "hd") s += 5000;
-    else if (p.imageQuality === "high") s += 3500;
-    else if (p.imageQuality === "enhanced") s += 2400;
-    else s += 1000;
+    const tier = getProductImagePriority(p);
+    if (tier === 0) return -1000;
+    let s = tier * 2000;
     s += Math.min(400, (p.gallery?.length || 1) * 45);
     s += Math.min(200, p.soldCount);
     s += Math.min(80, p.variants.length * 4);
@@ -37,35 +39,31 @@ function rankShowcase(a: Product, b: Product): number {
   return score(b) - score(a);
 }
 
-/**
- * Gallery-style Editorial Product Showcase immediately below the Sunlit Hero:
- * - Single-row underline tabs using CSS Anchor Positioning sliding mulberry underline
- * - Clean borderless 4-column product cards on warm ivory canvas
- */
 export function HomeFeaturedProducts() {
   const [activeTabId, setActiveTabId] = useState<string>("all");
 
+  const availableTabs = useMemo(
+    () =>
+      EDITORIAL_TABS.filter(
+        (tab) =>
+          !tab.categoryIds ||
+          VISIBLE_PRODUCTS.some((p) => tab.categoryIds!.includes(p.categoryId))
+      ),
+    []
+  );
+
   const activeTab =
-    EDITORIAL_TABS.find((t) => t.id === activeTabId) || EDITORIAL_TABS[0];
+    availableTabs.find((t) => t.id === activeTabId) || availableTabs[0];
 
   const displayedProducts = useMemo(() => {
-    const withRealPhoto = PRODUCTS.filter((p) => p.hasRealImage).sort(
-      rankShowcase
-    );
+    const withRealPhoto = [...VISIBLE_PRODUCTS].sort(rankShowcase);
 
     if (!activeTab.categoryIds) {
-      // Showcase our cleanest native-HD studio crochet photos first across categories
       return withRealPhoto.slice(0, 8);
     }
 
-    const inCat = withRealPhoto.filter((p) =>
-      activeTab.categoryIds!.includes(p.categoryId)
-    );
-    if (inCat.length >= 4) return inCat.slice(0, 8);
-    return PRODUCTS.filter((p) =>
-      activeTab.categoryIds!.includes(p.categoryId)
-    )
-      .sort(rankShowcase)
+    return withRealPhoto
+      .filter((p) => activeTab.categoryIds!.includes(p.categoryId))
       .slice(0, 8);
   }, [activeTab]);
 
@@ -84,16 +82,16 @@ export function HomeFeaturedProducts() {
   return (
     <section
       aria-label="Danh mục sản phẩm nổi bật DecoreX"
-      className="mx-auto max-w-[1280px] px-4 pb-14 pt-6 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8"
+      className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8"
     >
-      {/* Clean Single-Row Underline Tabs (matching reference aesthetic + anchor positioning underline) */}
-      <div className="flex items-end justify-between gap-4">
+      {/* Frosted Liquid-Glass Category Filter Strip */}
+      <div className="glass-card flex flex-wrap items-center justify-between gap-4 px-5 py-3">
         <ul
           role="tablist"
           aria-label="Lọc nhanh nhóm sản phẩm DecoreX"
-          className="editorial-tablist no-scrollbar flex-1 pb-0.5"
+          className="editorial-tablist no-scrollbar flex-1"
         >
-          {EDITORIAL_TABS.map((tab) => {
+          {availableTabs.map((tab) => {
             const isSelected = tab.id === activeTabId;
             return (
               <li
@@ -107,10 +105,10 @@ export function HomeFeaturedProducts() {
                   id={`home-tab-${tab.id}`}
                   aria-selected={isSelected}
                   onClick={(e) => handleSelectTab(tab.id, e)}
-                  className={`block whitespace-nowrap pb-3 pt-1 text-[15px] transition-colors focus:outline-none focus-visible:text-[#4A193C] focus-visible:underline sm:text-[15.5px] ${
+                  className={`block whitespace-nowrap pb-2.5 pt-1 text-[14.5px] transition-colors sm:text-[15.5px] ${
                     isSelected
-                      ? "font-semibold text-[#4A193C]"
-                      : "font-medium text-[#7D5E73] hover:text-[#4A193C]"
+                      ? "font-bold text-[#5C164E]"
+                      : "font-medium text-[#5C164E]/75 hover:text-[#5C164E]"
                   }`}
                 >
                   {tab.label}
@@ -126,35 +124,35 @@ export function HomeFeaturedProducts() {
               ? `/san-pham?danh-muc=${activeTab.categoryIds[0]}`
               : "/san-pham"
           }
-          className="hidden shrink-0 items-center gap-1.5 pb-3 text-[13.5px] font-medium text-[#6A495F] transition-colors hover:text-[#4A193C] md:inline-flex"
+          className="hidden shrink-0 items-center gap-1.5 text-[13.5px] font-semibold text-[#5C164E] hover:underline md:inline-flex"
         >
-          <span>Xem tất cả ({PRODUCTS.length})</span>
+          <span>Xem tất cả ({VISIBLE_PRODUCTS.length})</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      {/* Borderless 4-Column Gallery Product Grid */}
+      {/* 4-Column Frosted Glass Product Grid */}
       <div
         role="tabpanel"
         aria-labelledby={`home-tab-${activeTabId}`}
-        className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4"
+        className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4"
       >
         {displayedProducts.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
 
-      {/* Bottom View-All Link */}
-      <div className="mt-10 flex justify-center">
+      {/* Bottom View-All Glass CTA */}
+      <div className="mt-8 flex justify-center">
         <Link
           href={
             activeTab.categoryIds && activeTab.categoryIds.length === 1
               ? `/san-pham?danh-muc=${activeTab.categoryIds[0]}`
               : "/san-pham"
           }
-          className="inline-flex items-center gap-2.5 rounded-[5px] border border-[#4A193C] px-7 py-3 text-[13.5px] font-semibold text-[#4A193C] transition-colors hover:bg-[#4A193C] hover:text-[#FBF6F0]"
+          className="liquid-glass-nav-pill inline-flex items-center gap-2.5 px-7 py-3 text-[14px] font-semibold text-[#5C164E] hover:bg-white/55"
         >
-          <span>Khám phá trọn bộ {PRODUCTS.length} mẫu hoa len</span>
+          <span>Khám phá trọn bộ {VISIBLE_PRODUCTS.length} mẫu hoa len</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

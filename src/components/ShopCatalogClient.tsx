@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,25 +14,28 @@ import {
   X,
 } from "lucide-react";
 import {
-  CATEGORIES,
   OCCASIONS,
-  PRODUCTS,
   SUPPLIERS,
   TOTAL_VARIANTS,
+  VISIBLE_CATEGORIES,
+  VISIBLE_PRODUCTS,
   YARN_COLORS,
   formatVND,
   getCategoryById,
   getColorById,
 } from "@/data/catalog";
+import { getProductImagePriority } from "@/lib/productImages";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "./ProductCard";
 import { ModalDialog } from "./ModalDialog";
+import { GoldenBrushFlourish } from "./GoldenBrushFlourish";
 
 type SortKey = "bestseller" | "variants" | "price-asc" | "price-desc";
 const ITEMS_PER_PAGE = 18;
 const MAX_CATALOG_PRICE = 1900000;
 
 export function ShopCatalogClient() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { wishlist } = useStore();
 
@@ -40,7 +43,6 @@ export function ShopCatalogClient() {
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedSupplier, setSelectedSupplier] = useState<string>("");
   const [selectedOccasion, setSelectedOccasion] = useState<string>("");
-  const [onlyRealImages, setOnlyRealImages] = useState<boolean>(false);
   const [onlyHighRes, setOnlyHighRes] = useState<boolean>(false);
   const [maxPrice, setMaxPrice] = useState<number>(MAX_CATALOG_PRICE);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -51,7 +53,7 @@ export function ShopCatalogClient() {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   useEffect(() => {
-    const cat = searchParams.get("danh-muc");
+    const cat = searchParams.get("danh-muc") || searchParams.get("category");
     const q = searchParams.get("tim");
     const dip = searchParams.get("dip");
     const fav = searchParams.get("yeu-thich");
@@ -62,6 +64,27 @@ export function ShopCatalogClient() {
     setWishlistOnly(fav === "1");
     setCurrentPage(1);
   }, [searchParams]);
+
+  const syncCategoryUrl = (nextCategories: string[]) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("category");
+    if (nextCategories.length === 1) {
+      params.set("danh-muc", nextCategories[0]);
+    } else {
+      params.delete("danh-muc");
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/san-pham?${qs}` : "/san-pham", { scroll: false });
+  };
+
+  const toggleCategory = (catId: string) => {
+    setCurrentPage(1);
+    const next = selectedCategories.includes(catId)
+      ? selectedCategories.filter((item) => item !== catId)
+      : [...selectedCategories, catId];
+    setSelectedCategories(next);
+    syncCategoryUrl(next);
+  };
 
   const toggleItem = (
     list: string[],
@@ -81,25 +104,22 @@ export function ShopCatalogClient() {
     setSelectedColors([]);
     setSelectedSupplier("");
     setSelectedOccasion("");
-    setOnlyRealImages(false);
     setOnlyHighRes(false);
     setMaxPrice(MAX_CATALOG_PRICE);
     setSearchQuery("");
     setWishlistOnly(false);
     setCurrentPage(1);
+    if (searchParams.toString()) {
+      router.replace("/san-pham", { scroll: false });
+    }
   };
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    const list = PRODUCTS.filter((p) => {
+    const list = VISIBLE_PRODUCTS.filter((p) => {
       if (wishlistOnly && !wishlist.includes(p.id)) return false;
-      if (onlyRealImages && !p.hasRealImage) return false;
-      if (
-        onlyHighRes &&
-        (!p.hasRealImage ||
-          (p.imageQuality !== "hd" && p.imageQuality !== "high"))
-      ) {
+      if (onlyHighRes && getProductImagePriority(p) < 4) {
         return false;
       }
       if (
@@ -133,17 +153,13 @@ export function ShopCatalogClient() {
 
     const sorted = [...list];
     if (sortBy === "bestseller") {
-      const qualityRank = (p: (typeof PRODUCTS)[number]) => {
-        if (!p.hasRealImage || p.imageQuality === "missing") return 0;
-        if (p.imageQuality === "hd") return 4;
-        if (p.imageQuality === "high") return 3;
-        if (p.imageQuality === "enhanced") return 2;
-        return 1;
-      };
       sorted.sort((a, b) => {
-        const qa = qualityRank(a);
-        const qb = qualityRank(b);
-        if (qa !== qb) return qb - qa;
+        const ta = getProductImagePriority(a);
+        const tb = getProductImagePriority(b);
+        if (ta !== tb) return tb - ta;
+        const na = a.nativeImageWidth ?? 0;
+        const nb = b.nativeImageWidth ?? 0;
+        if (na !== nb) return nb - na;
         if ((a.gallery?.length || 1) !== (b.gallery?.length || 1)) {
           return (b.gallery?.length || 1) - (a.gallery?.length || 1);
         }
@@ -160,7 +176,6 @@ export function ShopCatalogClient() {
   }, [
     wishlistOnly,
     wishlist,
-    onlyRealImages,
     onlyHighRes,
     selectedCategories,
     selectedSupplier,
@@ -181,16 +196,21 @@ export function ShopCatalogClient() {
 
   const goToPage = (page: number) => {
     setCurrentPage(Math.max(1, Math.min(totalPages, page)));
-    window.scrollTo({ top: 240, behavior: "smooth" });
+    window.scrollTo({ top: 180, behavior: "smooth" });
   };
 
   const highResCount = useMemo(
     () =>
-      PRODUCTS.filter(
-        (p) =>
-          p.hasRealImage &&
-          (p.imageQuality === "hd" || p.imageQuality === "high")
-      ).length,
+      VISIBLE_PRODUCTS.filter((p) => getProductImagePriority(p) >= 4).length,
+    []
+  );
+
+  const bouquetCount = useMemo(
+    () => VISIBLE_PRODUCTS.filter((p) => p.categoryId === "bouquet").length,
+    []
+  );
+  const gradCount = useMemo(
+    () => VISIBLE_PRODUCTS.filter((p) => p.categoryId === "grad").length,
     []
   );
 
@@ -199,21 +219,25 @@ export function ShopCatalogClient() {
     selectedColors.length > 0 ||
     Boolean(selectedSupplier) ||
     Boolean(selectedOccasion) ||
-    onlyRealImages ||
     onlyHighRes ||
     maxPrice < MAX_CATALOG_PRICE ||
     Boolean(searchQuery.trim()) ||
     wishlistOnly;
 
+  const activeCategoryTitle =
+    selectedCategories.length === 1
+      ? getCategoryById(selectedCategories[0])?.name
+      : null;
+
   const FilterPanel = (
-    <div className="space-y-4">
+    <div className="space-y-4 text-[#5C164E]">
       {/* Search inside sidebar */}
-      <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-4">
+      <div className="glass-card p-4">
         <label
           htmlFor="shop-search"
-          className="text-xs font-bold uppercase tracking-[0.14em] text-[#4A193C]"
+          className="text-xs font-bold uppercase tracking-[0.14em] text-[#5C164E]"
         >
-          Tìm trong {PRODUCTS.length} mẫu DecoreX
+          Tìm trong {VISIBLE_PRODUCTS.length} mẫu DecoreX
         </label>
         <input
           id="shop-search"
@@ -224,9 +248,9 @@ export function ShopCatalogClient() {
             setCurrentPage(1);
           }}
           placeholder="Tên hoa, mã DX-LND-001..."
-          className="mt-2.5 w-full rounded-xl border border-[#EAE0D6] bg-[#FBF6F0] px-3.5 py-2 text-xs text-[#4A193C] focus:border-[#7A3B63] focus:outline-none"
+          className="liquid-glass-input mt-2.5 !py-2 !text-xs"
         />
-        <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-[#6A495F]">
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-[#5C164E]">
           <input
             type="checkbox"
             checked={onlyHighRes}
@@ -234,60 +258,44 @@ export function ShopCatalogClient() {
               setOnlyHighRes(e.target.checked);
               setCurrentPage(1);
             }}
-            className="h-4 w-4 accent-[#7A3B63]"
+            className="h-4 w-4 accent-[#5C164E]"
           />
-          <span className="font-medium text-[#4A193C]">
-            Chỉ hiện ảnh gốc nét cao HD ({highResCount})
+          <span className="font-semibold">
+            Chỉ hiện ảnh Studio HD &amp; nét cao ({highResCount})
           </span>
-        </label>
-        <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs text-[#6A495F]">
-          <input
-            type="checkbox"
-            checked={onlyRealImages}
-            onChange={(e) => {
-              setOnlyRealImages(e.target.checked);
-              setCurrentPage(1);
-            }}
-            className="h-4 w-4 accent-[#4A193C]"
-          />
-          <span>Chỉ hiện mẫu đã có ảnh chụp thật (209)</span>
         </label>
       </div>
 
-      {/* 8 Real DecoreX Categories */}
-      <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-4">
-        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#4A193C]">
+      {/* Active DecoreX Categories (all categories with valid product photos) */}
+      <div className="glass-card p-4">
+        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#5C164E]">
           Danh mục sản phẩm
         </h3>
-        <div className="mt-3 space-y-1.5">
-          {CATEGORIES.map((cat) => {
-            const count = PRODUCTS.filter(
+        <div className="mt-3 space-y-1">
+          {VISIBLE_CATEGORIES.map((cat) => {
+            const count = VISIBLE_PRODUCTS.filter(
               (p) => p.categoryId === cat.id
             ).length;
             const checked = selectedCategories.includes(cat.id);
             return (
               <label
                 key={cat.id}
-                className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-xs text-[#6A495F] transition-colors hover:bg-[#F4ECE4] hover:text-[#4A193C]"
+                className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-xs text-[#5C164E]/90 transition-colors hover:bg-white/35"
               >
                 <span className="flex items-center gap-2.5">
                   <input
                     type="checkbox"
                     checked={checked}
-                    onChange={() =>
-                      toggleItem(
-                        selectedCategories,
-                        cat.id,
-                        setSelectedCategories
-                      )
-                    }
-                    className="h-4 w-4 rounded border-[#C9B3BF] accent-[#4A193C]"
+                    onChange={() => toggleCategory(cat.id)}
+                    className="h-4 w-4 rounded accent-[#5C164E]"
                   />
-                  <span className={checked ? "font-semibold text-[#4A193C]" : ""}>
+                  <span className={checked ? "font-bold text-[#5C164E]" : ""}>
                     {cat.shortName}
                   </span>
                 </span>
-                <span className="text-[11px] text-[#8F7484]">({count})</span>
+                <span className="text-[11px] font-medium text-[#5C164E]/70">
+                  ({count})
+                </span>
               </label>
             );
           })}
@@ -295,12 +303,12 @@ export function ShopCatalogClient() {
       </div>
 
       {/* Price Range */}
-      <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-4">
+      <div className="glass-card p-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#4A193C]">
+          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#5C164E]">
             Khoảng giá
           </h3>
-          <span className="text-xs font-semibold text-[#7A3B63]">
+          <span className="text-xs font-bold text-[#5C164E]">
             ≤ {formatVND(maxPrice)}
           </span>
         </div>
@@ -315,7 +323,7 @@ export function ShopCatalogClient() {
             setCurrentPage(1);
           }}
           aria-label="Lọc theo giá tối đa"
-          className="mt-3 w-full accent-[#4A193C]"
+          className="mt-3 w-full accent-[#5C164E]"
         />
         <div className="mt-3 flex flex-wrap gap-1.5">
           {[
@@ -331,10 +339,10 @@ export function ShopCatalogClient() {
                 setMaxPrice(preset.value);
                 setCurrentPage(1);
               }}
-              className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                 maxPrice === preset.value
-                  ? "border-[#4A193C] bg-[#4A193C] text-[#FBF6F0]"
-                  : "border-[#EAE0D6] bg-[#FBF6F0] text-[#6A495F] hover:border-[#7A3B63]"
+                  ? "border-[#5C164E] bg-[#5C164E] text-white"
+                  : "border-white/60 bg-white/30 text-[#5C164E] hover:bg-white/55"
               }`}
             >
               {preset.label}
@@ -344,8 +352,8 @@ export function ShopCatalogClient() {
       </div>
 
       {/* Yarn Colors */}
-      <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-4">
-        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#4A193C]">
+      <div className="glass-card p-4">
+        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#5C164E]">
           Tone màu chủ đạo
         </h3>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -363,8 +371,8 @@ export function ShopCatalogClient() {
                 }
                 className={`h-8 w-8 rounded-full border-2 transition-transform ${
                   active
-                    ? "scale-110 border-[#4A193C] ring-2 ring-[#7A3B63]/50"
-                    : "border-[#DDD0D8] hover:scale-105"
+                    ? "scale-110 border-[#5C164E] ring-2 ring-[#DFAA3B]"
+                    : "border-white/80 hover:scale-105"
                 }`}
                 style={{ backgroundColor: color.hex }}
               />
@@ -374,8 +382,8 @@ export function ShopCatalogClient() {
       </div>
 
       {/* Gift Occasions */}
-      <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-4">
-        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#4A193C]">
+      <div className="glass-card p-4">
+        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#5C164E]">
           Dịp tặng quà
         </h3>
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -389,10 +397,10 @@ export function ShopCatalogClient() {
                   setSelectedOccasion(active ? "" : occ);
                   setCurrentPage(1);
                 }}
-                className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? "border-[#4A193C] bg-[#4A193C] text-[#FBF6F0]"
-                    : "border-[#EAE0D6] bg-[#FBF6F0] text-[#6A495F] hover:border-[#7A3B63]"
+                    ? "border-[#5C164E] bg-[#5C164E] text-white"
+                    : "border-white/60 bg-white/30 text-[#5C164E] hover:bg-white/55"
                 }`}
               >
                 {occ}
@@ -402,9 +410,9 @@ export function ShopCatalogClient() {
         </div>
       </div>
 
-      {/* Suppliers / Collections */}
-      <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-4">
-        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#4A193C]">
+      {/* Suppliers */}
+      <div className="glass-card p-4">
+        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#5C164E]">
           Xưởng đối tác DecoreX
         </h3>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -418,10 +426,10 @@ export function ShopCatalogClient() {
                   setSelectedSupplier(active ? "" : sup);
                   setCurrentPage(1);
                 }}
-                className={`rounded-full border px-3 py-1 text-[11.5px] transition-colors ${
+                className={`rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors ${
                   active
-                    ? "border-[#4A193C] bg-[#F2EBF5] font-semibold text-[#4A193C]"
-                    : "border-[#EAE0D6] bg-[#FBF6F0] text-[#6A495F] hover:border-[#7A3B63]"
+                    ? "border-[#5C164E] bg-[#5C164E] text-white"
+                    : "border-white/60 bg-white/30 text-[#5C164E] hover:bg-white/55"
                 }`}
               >
                 {sup}
@@ -435,7 +443,7 @@ export function ShopCatalogClient() {
         <button
           type="button"
           onClick={resetAllFilters}
-          className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[#C9B3BF] bg-[#FBF6F0] py-2.5 text-xs font-semibold text-[#4A193C] hover:border-[#4A193C]"
+          className="liquid-glass-nav-pill flex w-full items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-[#5C164E] hover:bg-white/60"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Xóa tất cả bộ lọc</span>
@@ -445,54 +453,49 @@ export function ShopCatalogClient() {
   );
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:py-10">
-      {/* Top Collection & Bouquet Studio Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#EAE0D6] bg-[#F2EBF5]">
+    <div className="mx-auto max-w-[1320px] px-4 pt-[88px] pb-10 sm:px-6 lg:px-8">
+      {/* Top Collection Liquid-Glass Banner */}
+      <div className="glass-card relative overflow-hidden p-5 sm:p-7 lg:p-8">
         <div className="grid items-center gap-6 md:grid-cols-12">
-          <div className="p-7 sm:p-10 md:col-span-7">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A3B63]">
+          <div className="md:col-span-7">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#5C164E]/80">
               Kho mẫu chính hãng DecoreX
             </span>
-            <h1 className="font-display mt-2 text-3xl font-bold text-[#4A193C] sm:text-5xl">
-              {PRODUCTS.length} Mẫu Hoa Len &amp; Quà Tặng
+            <h1 className="font-display mt-1.5 text-3xl font-bold italic text-[#5C164E] sm:text-5xl">
+              {activeCategoryTitle ||
+                `${VISIBLE_PRODUCTS.length} Mẫu Hoa Len & Quà Tặng`}
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#6A495F]">
-              Đầy đủ <strong>{TOTAL_VARIANTS.toLocaleString("vi-VN")} phân loại</strong> giá xác nhận — hoặc ghé{" "}
-              <strong>Xưởng Tự Mix Bó Hoa</strong> để tự chọn giấy gói và kéo
-              thả từng nhành hoa thật theo đúng ý bạn!
+            <GoldenBrushFlourish variant="under-left" />
+            <p className="mt-2 text-sm leading-relaxed text-[#5C164E]/88">
+              Đầy đủ{" "}
+              <strong>{TOTAL_VARIANTS.toLocaleString("vi-VN")} phân loại</strong>{" "}
+              giá xác nhận — hoặc ghé <strong>Xưởng Tự Mix Bó Hoa</strong> để tự
+              chọn giấy gói và kéo thả từng nhành hoa thật theo đúng ý bạn!
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Link
-                href="/dat-theo-yeu-cau"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#7A3B63] px-6 py-2.5 text-xs font-semibold text-[#FBF6F0] shadow-sm hover:bg-[#9E6544]"
+                href="/tu-mix-hoa"
+                className="btn-plum-solid inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold"
               >
-                <Wand2 className="h-3.5 w-3.5" />
+                <Wand2 className="h-3.5 w-3.5 text-[#DFAA3B]" />
                 <span>Mở Xưởng Tự Mix Bó Hoa</span>
               </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  resetAllFilters();
-                  setSelectedCategories(["bouquet"]);
-                }}
-                className="rounded-full bg-[#4A193C] px-5 py-2.5 text-xs font-semibold text-[#FBF6F0] hover:bg-[#36102B]"
+              <Link
+                href="/san-pham?danh-muc=bouquet"
+                className="rounded-xl border border-white/70 bg-white/40 px-4 py-2.5 text-xs font-semibold text-[#5C164E] transition-colors hover:bg-white/65"
               >
-                Bó hoa len (99)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  resetAllFilters();
-                  setSelectedCategories(["grad"]);
-                }}
-                className="rounded-full border border-[#C9B3BF] bg-[#FFFDFB] px-5 py-2.5 text-xs font-semibold text-[#4A193C] hover:border-[#4A193C]"
+                Bó hoa len ({bouquetCount})
+              </Link>
+              <Link
+                href="/san-pham?danh-muc=grad"
+                className="rounded-xl border border-white/70 bg-white/40 px-4 py-2.5 text-xs font-semibold text-[#5C164E] transition-colors hover:bg-white/65"
               >
-                Hoa tốt nghiệp (23)
-              </button>
+                Hoa tốt nghiệp ({gradCount})
+              </Link>
             </div>
           </div>
 
-          <div className="h-56 md:col-span-5 md:h-full">
+          <div className="h-52 overflow-hidden rounded-[18px] border border-white/70 md:col-span-5 md:h-full">
             <img
               src="/images/hero/slide-1-tulip-bouquet.jpg"
               alt="Kho mẫu hoa len thủ công DecoreX"
@@ -502,68 +505,27 @@ export function ShopCatalogClient() {
         </div>
       </div>
 
-      {/* Quick Category Pills Bar (wraps cleanly on desktop/tablet, scrollable on narrow mobile) */}
-      <div className="no-scrollbar mt-6 flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedCategories([]);
-            setCurrentPage(1);
-          }}
-          className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
-            selectedCategories.length === 0
-              ? "bg-[#4A193C] text-[#FBF6F0]"
-              : "border border-[#EAE0D6] bg-[#FFFDFB] text-[#6A495F] hover:border-[#7A3B63]"
-          }`}
-        >
-          Tất cả ({PRODUCTS.length})
-        </button>
-        {CATEGORIES.map((cat) => {
-          const active =
-            selectedCategories.length === 1 &&
-            selectedCategories[0] === cat.id;
-          const count = PRODUCTS.filter((p) => p.categoryId === cat.id).length;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => {
-                setSelectedCategories([cat.id]);
-                setCurrentPage(1);
-              }}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
-                active
-                  ? "bg-[#4A193C] text-[#FBF6F0]"
-                  : "border border-[#EAE0D6] bg-[#FFFDFB] text-[#6A495F] hover:border-[#7A3B63]"
-              }`}
-            >
-              {cat.shortName} ({count})
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Toolbar */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] px-4 py-3">
+      {/* Liquid-Glass Toolbar */}
+      <div className="glass-card mt-5 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[#5C164E]">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileFilterOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE0D6] bg-[#FBF6F0] px-3.5 py-2 text-xs font-semibold text-[#4A193C] lg:hidden"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/35 px-3.5 py-2 text-xs font-semibold text-[#5C164E] lg:hidden"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#7A3B63]" />
+            <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Bộ lọc</span>
           </button>
 
-          <div className="hidden items-center gap-1 rounded-xl border border-[#EAE0D6] bg-[#FBF6F0] p-1 sm:flex">
+          <div className="hidden items-center gap-1 rounded-xl border border-white/65 bg-white/25 p-1 sm:flex">
             <button
               type="button"
               onClick={() => setViewMode("grid")}
               aria-label="Xem dạng lưới"
               className={`rounded-lg p-1.5 ${
                 viewMode === "grid"
-                  ? "bg-[#4A193C] text-[#FBF6F0]"
-                  : "text-[#6A495F] hover:text-[#4A193C]"
+                  ? "bg-[#5C164E] text-white"
+                  : "text-[#5C164E]/75 hover:text-[#5C164E]"
               }`}
             >
               <Grid2x2 className="h-4 w-4" />
@@ -574,17 +536,17 @@ export function ShopCatalogClient() {
               aria-label="Xem dạng danh sách"
               className={`rounded-lg p-1.5 ${
                 viewMode === "list"
-                  ? "bg-[#4A193C] text-[#FBF6F0]"
-                  : "text-[#6A495F] hover:text-[#4A193C]"
+                  ? "bg-[#5C164E] text-white"
+                  : "text-[#5C164E]/75 hover:text-[#5C164E]"
               }`}
             >
               <List className="h-4 w-4" />
             </button>
           </div>
 
-          <p className="text-xs text-[#6A495F]">
+          <p className="text-xs text-[#5C164E]/85">
             Hiển thị{" "}
-            <strong className="text-[#4A193C]">
+            <strong className="text-[#5C164E]">
               {filteredProducts.length === 0 ? 0 : startIdx + 1}–
               {Math.min(startIdx + ITEMS_PER_PAGE, filteredProducts.length)}
             </strong>{" "}
@@ -593,7 +555,7 @@ export function ShopCatalogClient() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="sort-select" className="text-xs text-[#8F7484]">
+          <label htmlFor="sort-select" className="text-xs font-medium text-[#5C164E]/80">
             Sắp xếp:
           </label>
           <select
@@ -603,7 +565,7 @@ export function ShopCatalogClient() {
               setSortBy(e.target.value as SortKey);
               setCurrentPage(1);
             }}
-            className="rounded-xl border border-[#EAE0D6] bg-[#FBF6F0] px-3 py-1.5 text-xs font-medium text-[#4A193C] focus:border-[#7A3B63] focus:outline-none"
+            className="liquid-glass-input !w-auto !py-1.5 !text-xs font-semibold"
           >
             <option value="bestseller">Bán chạy &amp; Ảnh thật</option>
             <option value="variants">Nhiều phân loại nhất</option>
@@ -615,12 +577,12 @@ export function ShopCatalogClient() {
 
       {/* Active Filter Chips */}
       {hasActiveFilters && (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2">
           {wishlistOnly && (
             <button
               type="button"
               onClick={() => setWishlistOnly(false)}
-              className="inline-flex items-center gap-1 rounded-full bg-[#F2EBF5] px-3 py-1 text-xs font-medium text-[#4A193C]"
+              className="liquid-glass-nav-pill inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-[#5C164E]"
             >
               <span>Đang xem Yêu thích</span>
               <X className="h-3 w-3" />
@@ -630,10 +592,8 @@ export function ShopCatalogClient() {
             <button
               key={cid}
               type="button"
-              onClick={() =>
-                toggleItem(selectedCategories, cid, setSelectedCategories)
-              }
-              className="inline-flex items-center gap-1 rounded-full bg-[#F2EBF5] px-3 py-1 text-xs font-medium text-[#4A193C]"
+              onClick={() => toggleCategory(cid)}
+              className="liquid-glass-nav-pill inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-[#5C164E]"
             >
               <span>{getCategoryById(cid)?.shortName}</span>
               <X className="h-3 w-3" />
@@ -644,7 +604,7 @@ export function ShopCatalogClient() {
               key={cid}
               type="button"
               onClick={() => toggleItem(selectedColors, cid, setSelectedColors)}
-              className="inline-flex items-center gap-1 rounded-full bg-[#F2EBF5] px-3 py-1 text-xs font-medium text-[#4A193C]"
+              className="liquid-glass-nav-pill inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-[#5C164E]"
             >
               <span>Màu: {getColorById(cid)?.name}</span>
               <X className="h-3 w-3" />
@@ -654,7 +614,7 @@ export function ShopCatalogClient() {
             <button
               type="button"
               onClick={() => setSelectedSupplier("")}
-              className="inline-flex items-center gap-1 rounded-full bg-[#F2EBF5] px-3 py-1 text-xs font-medium text-[#4A193C]"
+              className="liquid-glass-nav-pill inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-[#5C164E]"
             >
               <span>{selectedSupplier}</span>
               <X className="h-3 w-3" />
@@ -663,22 +623,22 @@ export function ShopCatalogClient() {
           <button
             type="button"
             onClick={resetAllFilters}
-            className="text-xs font-semibold text-[#7A3B63] underline underline-offset-4 hover:text-[#4A193C]"
+            className="text-xs font-bold text-[#5C164E] underline underline-offset-4"
           >
             Xóa tất cả
           </button>
         </div>
       )}
 
-      {/* Main 2-Column Layout */}
-      <div className="mt-6 grid gap-8 lg:grid-cols-12">
+      {/* Main 2-Column Catalog */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-9">
           {pageItems.length === 0 ? (
-            <div className="rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] px-6 py-16 text-center">
-              <p className="font-display text-3xl font-bold text-[#4A193C]">
+            <div className="glass-card px-6 py-16 text-center text-[#5C164E]">
+              <p className="font-display text-3xl font-bold italic">
                 Chưa tìm thấy sản phẩm phù hợp
               </p>
-              <p className="mx-auto mt-2 max-w-md text-sm text-[#6A495F]">
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#5C164E]/80">
                 Bạn thử bỏ bớt bộ lọc hoặc ghé Xưởng Tự Mix Bó Hoa để tự phối
                 từng cành hoa len theo đúng sở thích nhé!
               </p>
@@ -686,13 +646,13 @@ export function ShopCatalogClient() {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="rounded-full bg-[#4A193C] px-6 py-2.5 text-xs font-semibold text-[#FBF6F0]"
+                  className="btn-plum-solid px-6 py-2.5 text-xs font-semibold"
                 >
-                  Xem lại toàn bộ {PRODUCTS.length} mẫu
+                  Xem lại toàn bộ {VISIBLE_PRODUCTS.length} mẫu
                 </button>
                 <Link
-                  href="/dat-theo-yeu-cau"
-                  className="rounded-full border border-[#7A3B63] px-6 py-2.5 text-xs font-semibold text-[#7A3B63]"
+                  href="/tu-mix-hoa"
+                  className="rounded-xl border border-white/75 bg-white/40 px-6 py-2.5 text-xs font-semibold text-[#5C164E]"
                 >
                   Mở Xưởng Tự Mix Hoa
                 </Link>
@@ -722,17 +682,17 @@ export function ShopCatalogClient() {
                 </div>
               )}
 
-              {/* Pagination Controls */}
+              {/* Frosted Glass Pagination */}
               {totalPages > 1 && (
                 <nav
                   aria-label="Phân trang sản phẩm"
-                  className="mt-10 flex flex-wrap items-center justify-center gap-2"
+                  className="mt-8 flex flex-wrap items-center justify-center gap-2"
                 >
                   <button
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => goToPage(safePage - 1)}
-                    className="inline-flex h-10 items-center gap-1 rounded-full border border-[#EAE0D6] bg-[#FFFDFB] px-4 text-xs font-semibold text-[#4A193C] disabled:opacity-40 hover:border-[#7A3B63]"
+                    className="liquid-glass-nav-pill inline-flex h-10 items-center gap-1 px-4 text-xs font-semibold text-[#5C164E] disabled:opacity-40 hover:bg-white/55"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     <span>Trước</span>
@@ -752,7 +712,7 @@ export function ShopCatalogClient() {
                       return (
                         <React.Fragment key={pageNum}>
                           {showEllipsis && (
-                            <span className="px-1 text-xs text-[#8F7484]">
+                            <span className="px-1 text-xs font-bold text-[#5C164E]/70">
                               ...
                             </span>
                           )}
@@ -762,10 +722,10 @@ export function ShopCatalogClient() {
                             aria-current={
                               pageNum === safePage ? "page" : undefined
                             }
-                            className={`h-10 min-w-10 rounded-full px-3 text-xs font-semibold transition-colors ${
+                            className={`h-10 min-w-10 rounded-full px-3 text-xs font-bold backdrop-blur-md transition-colors ${
                               pageNum === safePage
-                                ? "bg-[#4A193C] text-[#FBF6F0]"
-                                : "border border-[#EAE0D6] bg-[#FFFDFB] text-[#6A495F] hover:border-[#7A3B63]"
+                                ? "bg-[#5C164E] text-white shadow-sm"
+                                : "border border-white/60 bg-white/30 text-[#5C164E] hover:bg-white/55"
                             }`}
                           >
                             {pageNum}
@@ -778,7 +738,7 @@ export function ShopCatalogClient() {
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => goToPage(safePage + 1)}
-                    className="inline-flex h-10 items-center gap-1 rounded-full border border-[#EAE0D6] bg-[#FFFDFB] px-4 text-xs font-semibold text-[#4A193C] disabled:opacity-40 hover:border-[#7A3B63]"
+                    className="liquid-glass-nav-pill inline-flex h-10 items-center gap-1 px-4 text-xs font-semibold text-[#5C164E] disabled:opacity-40 hover:bg-white/55"
                   >
                     <span>Sau</span>
                     <ChevronRight className="h-4 w-4" />
@@ -789,22 +749,22 @@ export function ShopCatalogClient() {
           )}
         </div>
 
-        {/* Desktop Right Filter Sidebar */}
+        {/* Desktop Glass Filter Sidebar */}
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="sticky top-24">{FilterPanel}</div>
+          <div className="sticky top-[88px]">{FilterPanel}</div>
         </aside>
       </div>
 
-      {/* Mobile Filter Drawer */}
+      {/* Mobile Glass Filter Drawer */}
       <ModalDialog
         open={mobileFilterOpen}
         onClose={() => setMobileFilterOpen(false)}
         ariaLabel="Bộ lọc sản phẩm DecoreX"
         variant="drawer-right"
       >
-        <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-[#EAE0D6] px-5 py-4">
-            <h2 className="font-display text-2xl font-bold text-[#4A193C]">
+        <div className="flex h-full flex-col text-[#5C164E]">
+          <div className="flex items-center justify-between border-b border-white/55 px-5 py-4">
+            <h2 className="font-display text-2xl font-bold italic text-[#5C164E]">
               Bộ lọc DecoreX
             </h2>
             <button
@@ -812,17 +772,17 @@ export function ShopCatalogClient() {
               autoFocus
               onClick={() => setMobileFilterOpen(false)}
               aria-label="Đóng bộ lọc"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-[#F2EBF5]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/45"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto p-5">{FilterPanel}</div>
-          <div className="border-t border-[#EAE0D6] bg-[#FFFDFB] p-4">
+          <div className="flex-1 overflow-y-auto p-4">{FilterPanel}</div>
+          <div className="border-t border-white/55 bg-white/25 p-4">
             <button
               type="button"
               onClick={() => setMobileFilterOpen(false)}
-              className="w-full rounded-full bg-[#4A193C] py-3 text-xs font-semibold text-[#FBF6F0]"
+              className="btn-plum-solid w-full py-3 text-xs font-semibold"
             >
               Xem {filteredProducts.length} sản phẩm
             </button>

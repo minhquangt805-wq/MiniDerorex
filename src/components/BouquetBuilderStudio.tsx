@@ -27,6 +27,7 @@ import {
   Redo2,
   RotateCcw,
   RotateCw,
+  Settings,
   ShoppingCart,
   Sun,
   Trash2,
@@ -40,6 +41,7 @@ import {
   BOUQUET_ADDONS,
   BOUQUET_PRESETS,
   FLOWER_STEMS,
+  HERO_DEFAULT_BOUQUET_IMAGE,
   PlacedStem,
   WRAPPING_PAPERS,
   autoArrangeStems,
@@ -50,11 +52,10 @@ import {
 import { formatVND } from "@/data/catalog";
 import { useStore } from "@/context/StoreContext";
 import { ModalDialog } from "./ModalDialog";
+import { GoldenBrushFlourish } from "./GoldenBrushFlourish";
 
 const DRAG_THRESHOLD_PX = 4;
 const MAX_HISTORY = 30;
-const STAGE_TILT_DEG = -8;
-const STAGE_TILT_RAD = (STAGE_TILT_DEG * Math.PI) / 180;
 
 const FAIRY_LIGHTS_POINTS = [
   { x: 35, y: 26, size: 11 },
@@ -94,14 +95,14 @@ function getDepthBrightness(zIndex: number, nightMode: boolean): number {
 }
 
 /**
- * Converts viewport pointer coordinates into local (0..100%) stage coordinates,
- * compensating accurately for the -8deg tabletop bouquet lay angle.
+ * Accurately maps viewport pointer coordinates into local (0..100%) stage coordinates,
+ * compensating for any active stage rotation angle (e.g. -30deg laid bouquet or 0deg standing tote).
  */
 function clientToStagePercent(
   clientX: number,
   clientY: number,
   stageEl: HTMLElement,
-  angled: boolean
+  tiltDeg: number
 ): { x: number; y: number } {
   const rect = stageEl.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
@@ -109,20 +110,19 @@ function clientToStagePercent(
   const dx = clientX - cx;
   const dy = clientY - cy;
 
-  if (!angled) {
+  if (tiltDeg === 0) {
     return {
       x: (dx / rect.width + 0.5) * 100,
       y: (dy / rect.height + 0.5) * 100,
     };
   }
 
-  // Un-rotate pointer vector by -STAGE_TILT_RAD (+8deg) and account for bounding box expansion
-  const cosA = Math.cos(-STAGE_TILT_RAD);
-  const sinA = Math.sin(-STAGE_TILT_RAD);
-  const scaleFactor =
-    Math.abs(Math.cos(STAGE_TILT_RAD)) + Math.abs(Math.sin(STAGE_TILT_RAD));
-  const innerW = rect.width / scaleFactor;
-  const innerH = rect.height / scaleFactor;
+  const rad = (tiltDeg * Math.PI) / 180;
+  const cosA = Math.cos(-rad);
+  const sinA = Math.sin(-rad);
+  const rotBoxFactor = Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad));
+  const innerW = rect.width / rotBoxFactor;
+  const innerH = rect.height / rotBoxFactor;
   const localX = dx * cosA - dy * sinA;
   const localY = dx * sinA + dy * cosA;
 
@@ -130,25 +130,6 @@ function clientToStagePercent(
     x: (localX / innerW + 0.5) * 100,
     y: (localY / innerH + 0.5) * 100,
   };
-}
-
-/** Golden hand-drawn curling yarn accent beneath "Tự mix bó hoa" */
-function GoldenYarnSwirl() {
-  return (
-    <svg
-      viewBox="0 0 260 44"
-      fill="none"
-      aria-hidden="true"
-      className="mt-1 h-9 w-[230px] sm:w-[255px]"
-    >
-      <path
-        d="M6 12C56 14 96 34 156 34C188 34 218 28 214 16C211 7 195 9 194 19C193 30 218 35 254 27"
-        stroke="#E3AA38"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
 
 const INITIAL_PRESET = BOUQUET_PRESETS[0];
@@ -171,6 +152,8 @@ export function BouquetBuilderStudio({
   );
   const [bouquetQty, setBouquetQty] = useState<number>(1);
   const [addonsExpanded, setAddonsExpanded] = useState<boolean>(false);
+  const [toolsOpen, setToolsOpen] = useState<boolean>(false);
+  const [useHeroShowcase, setUseHeroShowcase] = useState<boolean>(true);
 
   const [undoStack, setUndoStack] = useState<PlacedStem[][]>([]);
   const [redoStack, setRedoStack] = useState<PlacedStem[][]>([]);
@@ -213,6 +196,8 @@ export function BouquetBuilderStudio({
   } | null>(null);
 
   const selectedPaper = getPaperById(paperId);
+  const slotConfig = selectedPaper.slotConfig;
+  const effectiveTiltDeg = angledLay ? slotConfig.defaultTiltDeg : 0;
   const hasFairyLights = addonIds.includes("den-led");
   const hasClearBag = addonIds.includes("tui-kinh");
 
@@ -225,7 +210,6 @@ export function BouquetBuilderStudio({
     });
   }, []);
 
-  // Carousel scroll tracking & settled-scroll polite status (modern-web-guidance: carousel)
   useEffect(() => {
     const track = carouselRef.current;
     if (!track) return;
@@ -235,11 +219,7 @@ export function BouquetBuilderStudio({
 
     const computePage = () => {
       const pageWidth = Math.max(1, track.clientWidth);
-      return clamp(
-        Math.round(track.scrollLeft / pageWidth),
-        0,
-        totalPages - 1
-      );
+      return clamp(Math.round(track.scrollLeft / pageWidth), 0, totalPages - 1);
     };
 
     const onScroll = () => {
@@ -296,8 +276,14 @@ export function BouquetBuilderStudio({
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const firstSlideOfPage = track.children[wrapped * 3] as
+      | HTMLElement
+      | undefined;
+    const targetLeft = firstSlideOfPage
+      ? firstSlideOfPage.offsetLeft
+      : wrapped * track.clientWidth;
     track.scrollTo({
-      left: wrapped * (track.clientWidth + 10.4),
+      left: targetLeft,
       behavior: reduced ? "auto" : "smooth",
     });
   };
@@ -356,12 +342,14 @@ export function BouquetBuilderStudio({
     (stemId: string, dropX?: number, dropY?: number) => {
       const def = getStemById(stemId);
       if (!def) return;
+      setUseHeroShowcase(false);
 
       let createdUid = "";
       commitStems((prev) => {
         const count = prev.length;
-        const spreadOffsets = [0, -9, 9, -15, 15, -5, 5, -12, 12, -17, 17];
-        const offset = spreadOffsets[count % spreadOffsets.length];
+        const halfSpan = Math.round(slotConfig.xSpan / 2);
+        const spreadRatios = [0, -0.52, 0.52, -0.92, 0.92, -0.28, 0.28, -0.75, 0.75, -1, 1];
+        const offset = Math.round(spreadRatios[count % spreadRatios.length] * halfSpan);
         const existingCharms = prev.filter(
           (s) => getStemById(s.stemId)?.category === "charm"
         ).length;
@@ -372,25 +360,30 @@ export function BouquetBuilderStudio({
                   (existingCharms % 2 === 0
                     ? 0
                     : existingCharms % 4 === 1
-                      ? -7
-                      : 7),
-                38,
-                62
+                      ? -8
+                      : 8),
+                36,
+                64
               )
-            : clamp(50 + offset, 30, 70);
+            : clamp(50 + offset, 22, 78);
         const defaultY =
           def.category === "charm"
-            ? 32
+            ? slotConfig.yCharm
             : def.id === "la-khuynh-diep"
-              ? 20
-              : clamp(21 + Math.floor(count / 4) * 6, 18, 36);
+              ? slotConfig.yFoliage
+              : clamp(
+                  slotConfig.yTop + Math.floor(count / 4) * 6,
+                  Math.max(10, slotConfig.yTop - 2),
+                  slotConfig.yFiller + 2
+                );
 
-        const finalX = dropX !== undefined ? clamp(dropX, 24, 76) : defaultX;
-        const finalY = dropY !== undefined ? clamp(dropY, 14, 45) : defaultY;
+        const finalX = dropX !== undefined ? clamp(dropX, 20, 80) : defaultX;
+        const finalY = dropY !== undefined ? clamp(dropY, 10, 45) : defaultY;
         const autoTilt = computeNaturalStemRotation(
           finalX,
           finalY,
-          def.category === "charm"
+          def.category === "charm",
+          slotConfig
         );
         const maxZ = prev.reduce((m, s) => Math.max(m, s.zIndex), 18);
         const nextZ =
@@ -416,10 +409,11 @@ export function BouquetBuilderStudio({
       if (createdUid) setSelectedUid(createdUid);
       announce(`Đã cắm thêm ${def.shortName} vào bó hoa`);
     },
-    [announce, commitStems]
+    [announce, commitStems, slotConfig]
   );
 
   const removeOneStemByType = (stemId: string) => {
+    setUseHeroShowcase(false);
     commitStems((prev) => {
       const lastIdx = [...prev]
         .map((s, i) => (s.stemId === stemId ? i : -1))
@@ -436,8 +430,8 @@ export function BouquetBuilderStudio({
       const applyMove = (prev: PlacedStem[]) =>
         prev.map((s) => {
           if (s.uid !== uid) return s;
-          const clampedX = Math.round(clamp(nextX, 22, 78) * 10) / 10;
-          const clampedY = Math.round(clamp(nextY, 12, 48) * 10) / 10;
+          const clampedX = Math.round(clamp(nextX, 18, 82) * 10) / 10;
+          const clampedY = Math.round(clamp(nextY, 10, 48) * 10) / 10;
           const def = getStemById(s.stemId);
           return {
             ...s,
@@ -447,7 +441,8 @@ export function BouquetBuilderStudio({
               ? computeNaturalStemRotation(
                   clampedX,
                   clampedY,
-                  def?.category === "charm"
+                  def?.category === "charm",
+                  slotConfig
                 )
               : s.rotation,
           };
@@ -459,7 +454,7 @@ export function BouquetBuilderStudio({
         setPlacedStems(applyMove);
       }
     },
-    [naturalStemAngle, commitStems]
+    [naturalStemAngle, commitStems, slotConfig]
   );
 
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -468,8 +463,8 @@ export function BouquetBuilderStudio({
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     setTilt({
-      rx: Number((-ny * 4.2).toFixed(2)),
-      ry: Number((nx * 5.8).toFixed(2)),
+      rx: Number((-ny * 3.8).toFixed(2)),
+      ry: Number((nx * 5.2).toFixed(2)),
     });
   };
 
@@ -507,7 +502,7 @@ export function BouquetBuilderStudio({
       e.clientX,
       e.clientY,
       stageRef.current,
-      angledLay
+      effectiveTiltDeg
     );
     addStem(stemId, pt.x, pt.y - 4);
   };
@@ -524,7 +519,7 @@ export function BouquetBuilderStudio({
       e.clientX,
       e.clientY,
       stageRef.current,
-      angledLay
+      effectiveTiltDeg
     );
 
     dragSnapshotRef.current = placedStems;
@@ -560,7 +555,7 @@ export function BouquetBuilderStudio({
       e.clientX,
       e.clientY,
       stageRef.current,
-      angledLay
+      effectiveTiltDeg
     );
     moveStemTo(
       session.uid,
@@ -637,7 +632,12 @@ export function BouquetBuilderStudio({
       x: nextX,
       y: nextY,
       rotation: naturalStemAngle
-        ? computeNaturalStemRotation(nextX, nextY, def?.category === "charm")
+        ? computeNaturalStemRotation(
+            nextX,
+            nextY,
+            def?.category === "charm",
+            slotConfig
+          )
         : clamp(target.rotation + 8, -40, 40),
       zIndex: Math.min(68, target.zIndex + 2),
     };
@@ -645,17 +645,31 @@ export function BouquetBuilderStudio({
     setSelectedUid(clone.uid);
   };
 
+  const handleSelectPaper = (newPaperId: string) => {
+    const nextPaper = getPaperById(newPaperId);
+    setUseHeroShowcase(false);
+    setPaperId(newPaperId);
+    setAngledLay(nextPaper.slotConfig.defaultTiltDeg !== 0);
+    commitStems((prev) => autoArrangeStems(prev, newPaperId));
+    setSelectedUid(null);
+    announce(`Đã đổi giấy gói sang ${nextPaper.name}`);
+  };
+
   const handleAutoArrange = () => {
-    commitStems((prev) => autoArrangeStems(prev));
-    showToast("Đã tự động xếp bó hoa dáng tròn tự nhiên chuẩn tiệm!");
+    setUseHeroShowcase(false);
+    commitStems((prev) => autoArrangeStems(prev, paperId));
+    showToast(`Đã tự động xếp hoa chuẩn dáng ${selectedPaper.name}!`);
   };
 
   const handleApplyPreset = (presetId: string) => {
     const preset = BOUQUET_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
+    const presetPaper = getPaperById(preset.paperId);
     setActivePresetId(preset.id);
     setPaperId(preset.paperId);
+    setAngledLay(presetPaper.slotConfig.defaultTiltDeg !== 0);
     setAddonIds(preset.addonIds);
+    setUseHeroShowcase(preset.id === INITIAL_PRESET.id);
     commitStems(() => preset.stems.map((s) => ({ ...s, uid: makeUid() })));
     setSelectedUid(null);
     setBouquetTitle(`Bó Hoa ${preset.name} — DecoreX`);
@@ -740,18 +754,41 @@ export function BouquetBuilderStudio({
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, S, S);
 
+        if (useHeroShowcase) {
+          const heroImg = await loadImg(HERO_DEFAULT_BOUQUET_IMAGE);
+          ctx.save();
+          ctx.filter = "sepia(0.06) saturate(1.08) contrast(1.02)";
+          ctx.shadowColor = "rgba(45, 18, 35, 0.28)";
+          ctx.shadowBlur = S * 0.028;
+          ctx.shadowOffsetX = -S * 0.012;
+          ctx.shadowOffsetY = S * 0.018;
+          ctx.drawImage(heroImg, S * 0.03, S * 0.03, S * 0.94, S * 0.94);
+          ctx.restore();
+
+          ctx.fillStyle = nightMode
+            ? "rgba(245, 235, 220, 0.65)"
+            : "rgba(92, 22, 78, 0.75)";
+          ctx.font = `italic ${Math.round(S * 0.022)}px Georgia, serif`;
+          ctx.textAlign = "center";
+          ctx.fillText("DecoreX • Bó Hoa Len Tự Thiết Kế", S / 2, S - S * 0.022);
+          return canvas.toDataURL("image/png");
+        }
+
         const [backImg, frontImg] = await Promise.all([
           loadImg(selectedPaper.backImage),
           loadImg(selectedPaper.frontImage),
         ]);
 
+        // Layer 1: Back Wrap (warm sunlight harmony)
         ctx.save();
+        ctx.filter = "sepia(0.08) saturate(1.1) contrast(1.02)";
         ctx.shadowColor = "rgba(44, 32, 22, 0.16)";
         ctx.shadowBlur = S * 0.024;
         ctx.shadowOffsetY = S * 0.012;
         ctx.drawImage(backImg, S * 0.02, S * 0.04, S * 0.96, S * 0.96);
         ctx.restore();
 
+        // Inner pocket shadow
         ctx.save();
         const aoGrad = ctx.createRadialGradient(
           S * 0.5,
@@ -770,27 +807,30 @@ export function BouquetBuilderStudio({
         ctx.fill();
         ctx.restore();
 
+        // Layer 2: Stems clipped cleanly inside wrap throat / bag mouth
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(S, 0);
-        ctx.lineTo(S, S * 0.43);
-        ctx.lineTo(S * 0.66, S * 0.46);
-        ctx.lineTo(S * 0.58, S * 0.6);
-        ctx.lineTo(S * 0.5, S * 0.7);
-        ctx.lineTo(S * 0.42, S * 0.6);
-        ctx.lineTo(S * 0.34, S * 0.46);
-        ctx.lineTo(0, S * 0.43);
+        const clipPts = selectedPaper.slotConfig.canvasClipPoints;
+        clipPts.forEach(([px, py], i) => {
+          if (i === 0) ctx.moveTo(px * S, py * S);
+          else ctx.lineTo(px * S, py * S);
+        });
         ctx.closePath();
         ctx.clip();
 
         const sorted = [...placedStems].sort((a, b) => a.zIndex - b.zIndex);
+        const customFoliageCount = sorted.filter(
+          (s) => s.stemId === "la-khuynh-diep"
+        ).length;
         const uniqueUrls = Array.from(
-          new Set(
-            sorted
+          new Set([
+            ...(sorted.length > 0 && customFoliageCount < 2
+              ? ["/images/builder/eucalyptus.png"]
+              : []),
+            ...sorted
               .map((s) => getStemById(s.stemId)?.imageUrl)
-              .filter((u): u is string => Boolean(u))
-          )
+              .filter((u): u is string => Boolean(u)),
+          ])
         );
         const loadedMap = new Map<string, HTMLImageElement>();
         await Promise.all(
@@ -798,6 +838,28 @@ export function BouquetBuilderStudio({
             loadedMap.set(url, await loadImg(url));
           })
         );
+
+        if (sorted.length > 0 && customFoliageCount < 2) {
+          const leafImg = loadedMap.get("/images/builder/eucalyptus.png");
+          if (leafImg) {
+            for (const leaf of selectedPaper.slotConfig.cushionLeaves) {
+              const drawW = 0.19 * S * leaf.scale;
+              const drawH =
+                drawW *
+                (leafImg.naturalHeight / Math.max(1, leafImg.naturalWidth));
+              ctx.save();
+              ctx.translate((leaf.x / 100) * S, (leaf.y / 100) * S);
+              ctx.rotate((leaf.rotation * Math.PI) / 180);
+              if (leaf.flipX) ctx.scale(-1, 1);
+              ctx.filter = `brightness(${nightMode ? "0.86" : "0.95"}) contrast(1.02)`;
+              ctx.shadowColor = "rgba(38, 24, 16, 0.24)";
+              ctx.shadowBlur = S * 0.014;
+              ctx.shadowOffsetY = S * 0.008;
+              ctx.drawImage(leafImg, -drawW / 2, -drawH * 0.22, drawW, drawH);
+              ctx.restore();
+            }
+          }
+        }
 
         for (const st of sorted) {
           const def = getStemById(st.stemId);
@@ -816,14 +878,14 @@ export function BouquetBuilderStudio({
           ctx.translate(cx, cy);
           ctx.rotate((st.rotation * Math.PI) / 180);
           if (st.flipX) ctx.scale(-1, 1);
-          ctx.filter = `brightness(${bright.toFixed(2)}) contrast(1.02)`;
+          ctx.filter = `sepia(0.08) saturate(1.1) brightness(${bright.toFixed(2)}) contrast(1.02)`;
           ctx.shadowColor =
-            st.zIndex >= 38
-              ? "rgba(38, 24, 16, 0.30)"
-              : "rgba(38, 24, 16, 0.22)";
-          ctx.shadowBlur = S * 0.015;
-          ctx.shadowOffsetX = (st.flipX ? -1 : 1) * S * 0.003;
-          ctx.shadowOffsetY = S * 0.008;
+            st.zIndex >= 32
+              ? "rgba(58, 28, 18, 0.34)"
+              : "rgba(58, 28, 18, 0.26)";
+          ctx.shadowBlur = S * 0.016;
+          ctx.shadowOffsetX = -S * 0.005;
+          ctx.shadowOffsetY = S * 0.01;
           ctx.drawImage(img, -drawW / 2, -drawH * 0.22, drawW, drawH);
           ctx.restore();
         }
@@ -836,7 +898,9 @@ export function BouquetBuilderStudio({
         ctx.fillRect(S * 0.28, S * 0.38, S * 0.44, S * 0.24);
         ctx.restore();
 
+        // Layer 3: Front Wrap + Ribbon Bow overlapping lower stems
         ctx.save();
+        ctx.filter = "sepia(0.08) saturate(1.1) contrast(1.02)";
         ctx.shadowColor = "rgba(38, 26, 18, 0.22)";
         ctx.shadowBlur = S * 0.018;
         ctx.shadowOffsetY = S * 0.006;
@@ -864,7 +928,7 @@ export function BouquetBuilderStudio({
 
         ctx.fillStyle = nightMode
           ? "rgba(245, 235, 220, 0.65)"
-          : "rgba(120, 102, 86, 0.75)";
+          : "rgba(92, 22, 78, 0.75)";
         ctx.font = `italic ${Math.round(S * 0.022)}px Georgia, serif`;
         ctx.textAlign = "center";
         ctx.fillText("DecoreX • Bó Hoa Len Tự Thiết Kế", S / 2, S - S * 0.022);
@@ -874,7 +938,7 @@ export function BouquetBuilderStudio({
         return "/images/hero/decorex-sunlit-editorial.jpg";
       }
     },
-    [placedStems, selectedPaper, hasFairyLights, nightMode]
+    [placedStems, selectedPaper, hasFairyLights, nightMode, useHeroShowcase]
   );
 
   const handleOpenZoomPreview = async () => {
@@ -934,48 +998,49 @@ export function BouquetBuilderStudio({
   };
 
   return (
-    <div className="relative">
+    <div className="relative w-full">
       <div className="visually-hidden" aria-live="polite">
         {liveAnnouncement}
       </div>
 
       {/* ============================================================
-          3-COLUMN LIQUID-GLASS EDITORIAL BOUQUET STUDIO (Matches Reference Screen 1)
+          SINGLE-VIEWPORT 100VH 3-COLUMN GRID (768px+ NEVER DROPS OR OVERFLOWS)
           ============================================================ */}
-      <div className="grid items-center gap-6 lg:grid-cols-12 xl:gap-8">
+      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-4 px-4 pb-6 md:h-[calc(100vh-88px)] md:grid-cols-[250px_minmax(0,1fr)_290px] md:px-6 lg:grid-cols-[270px_minmax(0,1fr)_310px]">
         {/* ============================================================
-            LEFT COLUMN: SERIF DISPLAY TITLE + LIQUID-GLASS PAPER/PRESET SELECTOR
+            LEFT COLUMN: Top Serif Title + Golden Brush / Bottom Glass Card
             ============================================================ */}
-        <aside className="order-2 space-y-3 lg:order-1 lg:col-span-3">
-          {/* Editorial Display Heading + Golden Curling Yarn Thread */}
-          <div className="pl-1">
-            <h1 className="font-display text-[46px] font-bold italic leading-[0.95] tracking-[-0.02em] text-[#4B0E36] sm:text-[56px]">
-              <span className="block">Tự mix</span>
-              <span className="block pl-7 sm:pl-9">bó hoa</span>
+        <aside className="relative z-20 order-2 flex flex-col justify-between py-2 md:order-1 md:h-full">
+          <div className="pl-1 lg:pl-2">
+            <h1 className="font-display text-[42px] font-bold italic leading-tight tracking-[-0.02em] text-[#5C164E] lg:text-[48px]">
+              <span className="block leading-[1.03]">Tự mix</span>
+              <span className="block pl-6 leading-[1.03] lg:pl-8">bó hoa</span>
             </h1>
-            <GoldenYarnSwirl />
+            <GoldenBrushFlourish
+              variant="under-left"
+              className="-mt-1 w-[210px] lg:w-[235px]"
+            />
           </div>
 
-          {/* Left Liquid-Glass Panel */}
-          <div className="liquid-glass-card p-3.5 sm:p-4">
+          <div className="glass-card mt-3 p-3 md:mt-0">
             {/* 2 Square-Rounded Tabs: Giấy gói | Chọn mẫu */}
             <div
               role="tablist"
               aria-label="Chọn giấy gói hoặc mẫu bó hoa gợi ý"
-              className="grid grid-cols-2 gap-2.5"
+              className="grid grid-cols-2 gap-2"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={leftTab === "paper"}
                 onClick={() => setLeftTab("paper")}
-                className={`flex flex-col items-center justify-center gap-1.5 rounded-[16px] py-3 text-[13.5px] font-semibold transition-all ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-[14px] py-2.5 text-[13px] font-semibold transition-all ${
                   leftTab === "paper"
-                    ? "bg-[#560D3D] text-[#FFFDFB] shadow-[0_8px_22px_rgba(86,13,61,0.28)]"
-                    : "border border-white/60 bg-white/25 text-[#4B0E36] hover:bg-white/45"
+                    ? "bg-[#5C164E] text-[#FFFDFB] shadow-[0_8px_20px_rgba(92,22,78,0.28)]"
+                    : "border border-white/55 bg-white/25 text-[#5C164E] hover:bg-white/45"
                 }`}
               >
-                <Layers strokeWidth={1.7} className="h-5 w-5" />
+                <Layers strokeWidth={1.7} className="h-[18px] w-[18px]" />
                 <span>Giấy gói</span>
               </button>
 
@@ -984,19 +1049,19 @@ export function BouquetBuilderStudio({
                 role="tab"
                 aria-selected={leftTab === "preset"}
                 onClick={() => setLeftTab("preset")}
-                className={`flex flex-col items-center justify-center gap-1.5 rounded-[16px] py-3 text-[13.5px] font-semibold transition-all ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-[14px] py-2.5 text-[13px] font-semibold transition-all ${
                   leftTab === "preset"
-                    ? "bg-[#560D3D] text-[#FFFDFB] shadow-[0_8px_22px_rgba(86,13,61,0.28)]"
-                    : "border border-white/60 bg-white/25 text-[#4B0E36] hover:bg-white/45"
+                    ? "bg-[#5C164E] text-[#FFFDFB] shadow-[0_8px_20px_rgba(92,22,78,0.28)]"
+                    : "border border-white/55 bg-white/25 text-[#5C164E] hover:bg-white/45"
                 }`}
               >
-                <Flower2 strokeWidth={1.7} className="h-5 w-5" />
+                <Flower2 strokeWidth={1.7} className="h-[18px] w-[18px]" />
                 <span>Chọn mẫu</span>
               </button>
             </div>
 
-            {/* Option Rows with Golden Thumbnail Glow & Concentric Radio Dots */}
-            <div className="no-scrollbar mt-3 max-h-[300px] space-y-2.5 overflow-y-auto pr-0.5">
+            {/* Scrollable Option List with Aesthetic Thin Plum Scrollbar (7 Wraps / Presets) */}
+            <div className="glass-thin-scrollbar mt-3 max-h-[330px] space-y-2 overflow-y-auto pr-1">
               {leftTab === "preset"
                 ? BOUQUET_PRESETS.map((preset) => {
                     const active = activePresetId === preset.id;
@@ -1006,14 +1071,14 @@ export function BouquetBuilderStudio({
                         type="button"
                         onClick={() => handleApplyPreset(preset.id)}
                         aria-pressed={active}
-                        className="liquid-glass-subcard flex w-full items-center justify-between gap-3 p-2 pr-3.5 text-left hover:bg-white/45"
+                        className="liquid-glass-subcard flex w-full items-center justify-between gap-2 p-1.5 pr-3 text-left hover:bg-white/40"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span
-                            className={`h-[68px] w-[78px] shrink-0 overflow-hidden rounded-[12px] bg-white/75 transition-all ${
+                            className={`h-[68px] w-[68px] shrink-0 overflow-hidden rounded-[13px] bg-[#E5CCB4] transition-all lg:h-[74px] lg:w-[74px] ${
                               active
-                                ? "ring-2 ring-[#F2C14E] shadow-[0_0_16px_rgba(242,193,78,0.68)]"
-                                : "border border-white/80"
+                                ? "border-2 border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.45)]"
+                                : "border border-white/60"
                             }`}
                           >
                             <img
@@ -1021,30 +1086,29 @@ export function BouquetBuilderStudio({
                               alt={preset.name}
                               loading="lazy"
                               decoding="async"
-                              className="h-full w-full object-cover"
+                              className="h-full w-full object-cover object-center"
                             />
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-[13px] font-bold text-[#4B0E36]">
+                            <p className="line-clamp-2 text-[12px] font-bold leading-snug text-[#5C164E]">
                               {preset.name}
                             </p>
-                            <p className="mt-0.5 truncate text-[11px] font-medium text-[#4B0E36]/75">
+                            <p className="mt-0.5 truncate text-[10.5px] text-[#5C164E]/75">
                               {preset.subtitle}
                             </p>
                           </div>
                         </div>
 
-                        {/* Concentric Mulberry + Gold Radio Indicator */}
                         <span
                           aria-hidden="true"
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all ${
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                             active
-                              ? "bg-[#560D3D] shadow-xs"
-                              : "border-[1.6px] border-[#560D3D]/80 bg-transparent"
+                              ? "bg-[#5C164E]"
+                              : "border-[1.6px] border-[#5C164E]/80 bg-transparent"
                           }`}
                         >
                           {active && (
-                            <span className="h-2 w-2 rounded-full bg-[#F2C14E]" />
+                            <span className="h-2 w-2 rounded-full bg-[#DFAA3B]" />
                           )}
                         </span>
                       </button>
@@ -1056,31 +1120,31 @@ export function BouquetBuilderStudio({
                       <button
                         key={paper.id}
                         type="button"
-                        onClick={() => setPaperId(paper.id)}
+                        onClick={() => handleSelectPaper(paper.id)}
                         aria-pressed={active}
-                        className="liquid-glass-subcard flex w-full items-center justify-between gap-3 p-2 pr-3.5 text-left hover:bg-white/45"
+                        className="liquid-glass-subcard flex w-full items-center justify-between gap-2 p-1.5 pr-3 text-left hover:bg-white/40"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span
-                            className={`h-[68px] w-[78px] shrink-0 overflow-hidden rounded-[12px] bg-[#FFFDFB]/85 p-1 transition-all ${
+                            className={`h-[68px] w-[68px] shrink-0 overflow-hidden rounded-[13px] bg-[#E5CCB4] transition-all lg:h-[74px] lg:w-[74px] ${
                               active
-                                ? "ring-2 ring-[#F2C14E] shadow-[0_0_16px_rgba(242,193,78,0.68)]"
-                                : "border border-white/80"
+                                ? "border-2 border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.45)]"
+                                : "border border-white/60"
                             }`}
                           >
                             <img
-                              src={paper.frontImage}
+                              src={paper.thumbImage}
                               alt={paper.name}
                               loading="lazy"
                               decoding="async"
-                              className="h-full w-full object-contain"
+                              className="h-full w-full object-cover object-center"
                             />
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-[13px] font-bold text-[#4B0E36]">
+                            <p className="line-clamp-2 text-[12px] font-bold leading-snug text-[#5C164E]">
                               {paper.name}
                             </p>
-                            <p className="mt-0.5 text-[11.5px] font-semibold text-[#4B0E36]/80">
+                            <p className="mt-0.5 text-[11px] font-semibold text-[#5C164E]/80">
                               +{formatVND(paper.price)}
                             </p>
                           </div>
@@ -1088,14 +1152,14 @@ export function BouquetBuilderStudio({
 
                         <span
                           aria-hidden="true"
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all ${
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                             active
-                              ? "bg-[#560D3D] shadow-xs"
-                              : "border-[1.6px] border-[#560D3D]/80 bg-transparent"
+                              ? "bg-[#5C164E]"
+                              : "border-[1.6px] border-[#5C164E]/80 bg-transparent"
                           }`}
                         >
                           {active && (
-                            <span className="h-2 w-2 rounded-full bg-[#F2C14E]" />
+                            <span className="h-2 w-2 rounded-full bg-[#DFAA3B]" />
                           )}
                         </span>
                       </button>
@@ -1106,491 +1170,610 @@ export function BouquetBuilderStudio({
         </aside>
 
         {/* ============================================================
-            CENTER COLUMN: FRAMELESS REAL CROCHET BOUQUET OVER SUNLIT LINEN CLOTH
+            CENTER COLUMN: LARGE REFERENCE-SCALE BOUQUET (w-[460px] h-[520px], -28deg)
+            DEFAULT: EXACT CLEAN HERO CUTOUT | CUSTOMIZED: LIVE 3-LAYER STUDIO
             ============================================================ */}
-        <section className="order-1 flex flex-col items-center lg:order-2 lg:col-span-5">
-          {/* Interactive Frameless Bouquet Stage */}
+        <section className="relative z-10 order-1 min-h-[450px] min-w-0 w-full overflow-visible md:order-2 md:h-full">
+          {/* Strictly Centered Large Bouquet Wrapper */}
           <div
-            ref={stageRef}
-            onDragOver={handleStageDragOver}
-            onDragLeave={handleStageDragLeave}
-            onDrop={handleStageDrop}
-            onMouseMove={handleStageMouseMove}
-            onMouseLeave={handleStageMouseLeave}
-            onClick={() => setSelectedUid(null)}
             style={{
-              perspective: "1100px",
-              transform: angledLay ? `rotate(${STAGE_TILT_DEG}deg)` : "none",
+              filter:
+                effectiveTiltDeg === 0
+                  ? "drop-shadow(-12px 18px 22px rgba(45, 18, 35, 0.38))"
+                  : "drop-shadow(-16px 24px 28px rgba(45, 18, 35, 0.42))",
             }}
-            className={`isolate relative mx-auto aspect-square w-full max-w-[490px] select-none transition-transform duration-300 ${
-              nightMode
-                ? "rounded-full bg-[radial-gradient(circle_at_50%_48%,rgba(44,24,38,0.88)_0%,rgba(28,14,24,0.68)_54%,rgba(28,14,24,0)_76%)]"
-                : ""
-            } ${
-              isDragOverStage
-                ? "rounded-3xl ring-2 ring-dashed ring-[#560D3D]/65"
-                : ""
-            }`}
+            className="absolute left-1/2 top-1/2 w-[380px] -translate-x-1/2 -translate-y-1/2 md:w-[420px] lg:w-[460px]"
           >
-            {/* Realistic diagonal tabletop cast shadow directly onto the lilac linen cloth */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-[16%] bottom-[4%] top-[16%] -z-10 rounded-[46%] bg-[#3B102B]/26 blur-2xl"
-            />
-
-            {/* 3D Depth Parallax Wrapper */}
+            {/* Large Tilted Bouquet / Standing Tote Container (460x520, -28deg laid or 0deg tote) */}
             <div
               style={{
-                transform: enable3DDepth
-                  ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
-                  : "none",
-                transformStyle: "preserve-3d",
-                transition: draggingUid
-                  ? "none"
-                  : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                perspective: "1100px",
+                transform: useHeroShowcase
+                  ? angledLay
+                    ? "rotate(-14deg)"
+                    : "none"
+                  : effectiveTiltDeg !== 0
+                    ? `rotate(${effectiveTiltDeg}deg)`
+                    : "none",
+                filter: useHeroShowcase
+                  ? "sepia(0.05) saturate(1.06) contrast(1.02)"
+                  : "sepia(0.08) saturate(1.1) contrast(1.02)",
               }}
-              className="relative h-full w-full"
+              className="relative mx-auto h-[430px] w-[380px] select-none transition-transform duration-300 md:h-[470px] md:w-[420px] lg:h-[520px] lg:w-[460px]"
             >
-              {/* LAYER 0: CRISP BACK WRAPPING PAPER */}
-              <img
-                src={selectedPaper.backImage}
-                alt={selectedPaper.name}
-                width={1080}
-                height={1080}
-                fetchPriority="high"
-                draggable={false}
-                style={{
-                  transform: enable3DDepth ? "translateZ(-22px)" : "none",
-                }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 top-[2%] h-[96%] w-full select-none object-contain drop-shadow-[-12px_22px_24px_rgba(48,18,36,0.28)]"
-              />
-
-              {/* LAYER 0.5: INNER CONE POCKET AMBIENT OCCLUSION */}
+              {/* Grounded Contact Shadow Directly Under Standing Kraft Tote Base (0deg) */}
+              {!useHeroShowcase && slotConfig.silhouette === "standing-tote" && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at center, rgba(36, 12, 22, 0.56) 0%, rgba(45, 16, 28, 0.30) 46%, rgba(45, 16, 28, 0) 76%)",
+                    }}
+                    className="pointer-events-none absolute bottom-[0.5%] left-1/2 z-0 h-[30px] w-[62%] -translate-x-1/2 rounded-[50%] blur-[5px]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at center, rgba(28, 8, 18, 0.62) 0%, rgba(36, 12, 22, 0.28) 65%, rgba(36, 12, 22, 0) 100%)",
+                    }}
+                    className="pointer-events-none absolute bottom-[2.8%] left-1/2 z-[1] h-[9px] w-[46%] -translate-x-1/2 rounded-[50%] blur-[2px]"
+                  />
+                </>
+              )}
+              {/* 1:1 Interactive Stage centered inside container */}
               <div
-                aria-hidden="true"
-                style={{
-                  transform: enable3DDepth ? "translateZ(-10px)" : "none",
-                  background:
-                    "radial-gradient(ellipse 36% 28% at 50% 47%, rgba(36,22,12,0.32) 0%, rgba(44,28,16,0.14) 55%, rgba(44,28,16,0) 100%)",
-                }}
-                className="pointer-events-none absolute inset-0"
-              />
-
-              {/* LAYER 1: CRISP MACRO CROCHET STEMS */}
-              <div
-                style={{
-                  clipPath:
-                    "polygon(0% 0%, 100% 0%, 100% 43%, 66% 46%, 58% 60%, 50% 70%, 42% 60%, 34% 46%, 0% 43%)",
-                  transformStyle: "preserve-3d",
-                }}
-                className="absolute inset-0"
+                ref={stageRef}
+                onDragOver={handleStageDragOver}
+                onDragLeave={handleStageDragLeave}
+                onDrop={handleStageDrop}
+                onMouseMove={handleStageMouseMove}
+                onMouseLeave={handleStageMouseLeave}
+                onClick={() => setSelectedUid(null)}
+                className={`isolate absolute left-1/2 top-0 aspect-square h-full -translate-x-1/2 select-none ${
+                  nightMode
+                    ? "rounded-full bg-[radial-gradient(circle_at_50%_48%,rgba(54,14,46,0.86)_0%,rgba(28,8,24,0.62)_54%,rgba(28,8,24,0)_76%)]"
+                    : ""
+                } ${
+                  isDragOverStage
+                    ? "rounded-3xl ring-2 ring-dashed ring-[#5C164E]/65"
+                    : ""
+                }`}
               >
-                {placedStems.map((stem) => {
-                  const def = getStemById(stem.stemId);
-                  if (!def) return null;
-                  const isSelected = stem.uid === selectedUid;
-                  const isDragging = stem.uid === draggingUid;
-                  const zDepthPx = Math.round(((stem.zIndex - 24) / 36) * 24);
-                  const bright = getDepthBrightness(stem.zIndex, nightMode);
-                  const baseFilter = isSelected
-                    ? `brightness(${Math.max(1.03, bright).toFixed(2)}) drop-shadow(0 0 6px rgba(255,244,200,0.96)) drop-shadow(0 0 12px rgba(227,170,56,0.9))`
-                    : `brightness(${bright.toFixed(2)}) contrast(1.03) drop-shadow(${stem.flipX ? "-2px" : "2px"} ${stem.zIndex >= 38 ? "9px 10px rgba(38,24,16,0.30)" : "7px 8px rgba(38,24,16,0.23)"})`;
-
-                  return (
-                    <button
-                      key={stem.uid}
-                      type="button"
-                      aria-label={`${def.name}. Kéo thả hoặc dùng phím mũi tên để di chuyển.`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedUid(stem.uid);
-                      }}
-                      onPointerDown={(e) => handleStemPointerDown(e, stem)}
-                      onPointerMove={handleStemPointerMove}
-                      onLostPointerCapture={handleStemLostCapture}
-                      onKeyDown={(e) => handleStemKeyDown(e, stem)}
-                      style={{
-                        left: `${stem.x}%`,
-                        top: `${stem.y}%`,
-                        width: `${def.widthPct}%`,
-                        zIndex: stem.zIndex,
-                        transform: `translate(-50%, -22%) ${
-                          enable3DDepth ? `translateZ(${zDepthPx}px)` : ""
-                        } rotate(${stem.rotation}deg) scale(${
-                          stem.flipX ? -stem.scale : stem.scale
-                        }, ${stem.scale})`,
-                      }}
-                      className={`stem-drag-handle absolute origin-[50%_22%] focus:outline-none ${
-                        isDragging ? "dragging" : ""
-                      }`}
-                    >
-                      <img
-                        src={def.imageUrl}
-                        alt={def.name}
-                        draggable={false}
-                        style={{ filter: baseFilter }}
-                        className="pointer-events-none h-auto w-full select-none object-contain transition-[filter] duration-150"
-                      />
-                    </button>
-                  );
-                })}
-
-                {/* LAYER 1.5: FRONT V-NECK PAPER RIM CONTACT SHADOW */}
+                {/* 3D Parallax Container */}
                 <div
-                  aria-hidden="true"
                   style={{
-                    background:
-                      "linear-gradient(180deg, rgba(38,24,14,0) 36%, rgba(38,24,14,0.18) 50%, rgba(38,24,14,0.32) 64%)",
+                    transform: enable3DDepth
+                      ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
+                      : "none",
+                    transformStyle: "preserve-3d",
+                    transition: draggingUid
+                      ? "none"
+                      : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
                   }}
-                  className="pointer-events-none absolute inset-x-[27%] inset-y-0 z-[72]"
-                />
-              </div>
-
-              {/* LAYER 2: FRONT CONE FLAPS + REAL SATIN RIBBON BOW */}
-              <img
-                src={selectedPaper.frontImage}
-                alt=""
-                aria-hidden="true"
-                width={1080}
-                height={1080}
-                draggable={false}
-                style={{
-                  transform: enable3DDepth ? "translateZ(34px)" : "none",
-                }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 top-[2%] z-[80] h-[96%] w-full select-none object-contain drop-shadow-[0_12px_20px_rgba(38,20,30,0.22)]"
-              />
-
-              {/* LAYER 3: BOKEH FAIRY LIGHTS */}
-              {hasFairyLights && (
-                <div
-                  aria-hidden="true"
-                  style={{
-                    transform: enable3DDepth ? "translateZ(42px)" : "none",
-                  }}
-                  className="pointer-events-none absolute inset-0 z-[85]"
+                  className="relative h-full w-full"
                 >
-                  {FAIRY_LIGHTS_POINTS.map((pt, i) => (
-                    <span
-                      key={i}
-                      style={{
-                        left: `${pt.x}%`,
-                        top: `${pt.y}%`,
-                        width: `${pt.size * (nightMode ? 3.4 : 2.3)}px`,
-                        height: `${pt.size * (nightMode ? 3.4 : 2.3)}px`,
-                        background:
-                          "radial-gradient(circle, rgba(255,253,232,0.98) 0%, rgba(255,219,128,0.75) 32%, rgba(255,180,75,0) 72%)",
-                      }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen"
+                  {useHeroShowcase ? (
+                    <img
+                      src={HERO_DEFAULT_BOUQUET_IMAGE}
+                      alt="Bó hoa tulip kem hồng cúc họa mi thủ công DecoreX"
+                      width={1080}
+                      height={1080}
+                      fetchPriority="high"
+                      draggable={false}
+                      className="pointer-events-none absolute inset-0 z-20 h-full w-full scale-[1.06] select-none object-contain"
                     />
-                  ))}
+                  ) : (
+                    <>
+                      {/* === LAYER 1 (z-10, position: absolute): BACK WRAPPING PAPER / BAG PNG === */}
+                      <img
+                        src={selectedPaper.backImage}
+                        alt={selectedPaper.name}
+                        width={1080}
+                        height={1080}
+                        fetchPriority="high"
+                        draggable={false}
+                        style={{
+                          transform: enable3DDepth ? "translateZ(-22px)" : "none",
+                        }}
+                        className="pointer-events-none absolute inset-x-0 bottom-0 top-[2%] z-10 h-[96%] w-full select-none object-contain"
+                      />
+
+                      {/* Deep Warm Inner-Pocket Ambient Occlusion Shadow (stems sink inside paper folds) */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          transform: enable3DDepth ? "translateZ(-10px)" : "none",
+                          background: slotConfig.pocketShadowBg,
+                        }}
+                        className="pointer-events-none absolute inset-0 z-[15]"
+                      />
+
+                      {/* === LAYER 2 (z-20, position: absolute): STAGGERED STEMS & TUCKED FOLIAGE === */}
+                      <div
+                        style={{
+                          clipPath: slotConfig.clipPath,
+                          transformStyle: "preserve-3d",
+                        }}
+                        className="absolute inset-0 z-20"
+                      >
+                        {/* Tucked Foliage Sprigs Rooted Deep Inside Wrap Throat */}
+                        {placedStems.length > 0 &&
+                          (stemCounts["la-khuynh-diep"] || 0) < 2 &&
+                          slotConfig.cushionLeaves.map((leaf) => (
+                            <div
+                              key={leaf.key}
+                              aria-hidden="true"
+                              style={{
+                                left: `${leaf.x}%`,
+                                top: `${leaf.y}%`,
+                                width: "18%",
+                                zIndex: leaf.zIndex,
+                                transform: `translate(-50%, -22%) ${
+                                  enable3DDepth ? "translateZ(-8px)" : ""
+                                } rotate(${leaf.rotation}deg) scale(${
+                                  leaf.flipX ? -leaf.scale : leaf.scale
+                                }, ${leaf.scale})`,
+                              }}
+                              className="pointer-events-none absolute origin-[50%_22%] select-none"
+                            >
+                              <img
+                                src="/images/builder/eucalyptus.png"
+                                alt=""
+                                draggable={false}
+                                style={{
+                                  filter: `brightness(${nightMode ? "0.84" : "0.93"}) contrast(1.02) drop-shadow(-3px 7px 9px rgba(58,28,18,0.32))`,
+                                }}
+                                className="h-auto w-full object-contain"
+                              />
+                            </div>
+                          ))}
+
+                        {placedStems.map((stem) => {
+                          const def = getStemById(stem.stemId);
+                          if (!def) return null;
+                          const isSelected = stem.uid === selectedUid;
+                          const isDragging = stem.uid === draggingUid;
+                          const zDepthPx = Math.round(((stem.zIndex - 24) / 36) * 24);
+                          const bright = getDepthBrightness(stem.zIndex, nightMode);
+                          const baseFilter = isSelected
+                            ? `brightness(${Math.max(1.03, bright).toFixed(2)}) drop-shadow(0 0 6px rgba(255,244,200,0.96)) drop-shadow(0 0 12px rgba(223,170,59,0.9))`
+                            : `brightness(${bright.toFixed(2)}) contrast(1.03) drop-shadow(-4px 8px 10px rgba(58,28,18,${stem.zIndex >= 32 ? "0.35" : "0.28"}))`;
+
+                          return (
+                            <button
+                              key={stem.uid}
+                              type="button"
+                              aria-label={`${def.name}. Kéo thả hoặc dùng phím mũi tên để di chuyển.`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedUid(stem.uid);
+                              }}
+                              onPointerDown={(e) => handleStemPointerDown(e, stem)}
+                              onPointerMove={handleStemPointerMove}
+                              onLostPointerCapture={handleStemLostCapture}
+                              onKeyDown={(e) => handleStemKeyDown(e, stem)}
+                              style={{
+                                left: `${stem.x}%`,
+                                top: `${stem.y}%`,
+                                width: `${def.widthPct}%`,
+                                zIndex: stem.zIndex,
+                                transform: `translate(-50%, -22%) ${
+                                  enable3DDepth ? `translateZ(${zDepthPx}px)` : ""
+                                } rotate(${stem.rotation}deg) scale(${
+                                  stem.flipX ? -stem.scale : stem.scale
+                                }, ${stem.scale})`,
+                              }}
+                              className={`stem-drag-handle absolute origin-[50%_22%] focus:outline-none ${
+                                isDragging ? "dragging" : ""
+                              }`}
+                            >
+                              <img
+                                src={def.imageUrl}
+                                alt={def.name}
+                                draggable={false}
+                                style={{ filter: baseFilter }}
+                                className="pointer-events-none h-auto w-full select-none object-contain transition-[filter] duration-150"
+                              />
+                            </button>
+                          );
+                        })}
+
+                        {/* V-Neck / Collar Lip Contact Shadow Cast Over Lower Stems */}
+                        {slotConfig.lipShadowBg !== "none" && (
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              background: slotConfig.lipShadowBg,
+                            }}
+                            className="pointer-events-none absolute inset-x-[27%] inset-y-0 z-[72]"
+                          />
+                        )}
+                      </div>
+
+                      {/* === LAYER 3 (z-30, position: absolute): FRONT PAPER FLAPS + SATIN RIBBON BOW === */}
+                      <img
+                        src={selectedPaper.frontImage}
+                        alt=""
+                        aria-hidden="true"
+                        width={1080}
+                        height={1080}
+                        draggable={false}
+                        style={{
+                          transform: enable3DDepth ? "translateZ(34px)" : "none",
+                        }}
+                        className="pointer-events-none absolute inset-x-0 bottom-0 top-[2%] z-30 h-[96%] w-full select-none object-contain drop-shadow-[-4px_10px_16px_rgba(58,28,18,0.26)]"
+                      />
+
+                      {/* Subtle Warm Afternoon Sunlight Sheen from Upper-Right Window */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          transform: enable3DDepth ? "translateZ(38px)" : "none",
+                          background:
+                            "radial-gradient(circle at 78% 18%, rgba(255,228,176,0.16) 0%, rgba(255,214,150,0.05) 38%, rgba(255,214,150,0) 68%)",
+                        }}
+                        className="pointer-events-none absolute inset-0 z-[35] mix-blend-soft-light"
+                      />
+                    </>
+                  )}
+
+                  {/* Optional Bokeh Fairy Lights */}
+                  {hasFairyLights && (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        transform: enable3DDepth ? "translateZ(42px)" : "none",
+                      }}
+                      className="pointer-events-none absolute inset-0 z-40"
+                    >
+                      {FAIRY_LIGHTS_POINTS.map((pt, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            left: `${pt.x}%`,
+                            top: `${pt.y}%`,
+                            width: `${pt.size * (nightMode ? 3.4 : 2.3)}px`,
+                            height: `${pt.size * (nightMode ? 3.4 : 2.3)}px`,
+                            background:
+                              "radial-gradient(circle, rgba(255,253,232,0.98) 0%, rgba(255,219,128,0.75) 32%, rgba(255,180,75,0) 72%)",
+                          }}
+                          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen"
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Optional Clear Gift Bag Shimmer */}
+                  {hasClearBag && (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        transform: enable3DDepth ? "translateZ(46px)" : "none",
+                      }}
+                      className="pointer-events-none absolute inset-x-[15%] bottom-[2%] top-[24%] z-40 rounded-xl border border-white/60 bg-gradient-to-br from-white/20 via-transparent to-white/10 shadow-[inset_0_0_24px_rgba(255,255,255,0.35)]"
+                    />
+                  )}
+                </div>
+
+                {isDragOverStage && (
+                  <div className="pointer-events-none absolute inset-x-8 top-10 z-50 rounded-full bg-[#5C164E] px-4 py-2 text-center text-xs font-semibold text-white shadow-lg">
+                    Thả tay để cắm nhành hoa len vào bó ✨
+                  </div>
+                )}
+
+                {placedStems.length === 0 && (
+                  <div className="glass-card pointer-events-none absolute inset-x-8 top-[24%] z-50 px-4 py-4 text-center">
+                    <p className="font-display text-xl font-bold text-[#5C164E]">
+                      Bấm chọn hoặc kéo hoa thả vào bó
+                    </p>
+                    <p className="mt-1 text-xs text-[#5C164E]/80">
+                      Từng nhành hoa len thật sẽ tự nghiêng góc cắm gọn vào phễu giấy
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* SUBTLE CORNER GEAR ICON (w-8 h-8 opacity-40 hover:opacity-100, Zero Visual Clutter) */}
+          {!(toolsOpen || (selectedStemObj && selectedStemDef)) && (
+            <button
+              type="button"
+              onClick={() => setToolsOpen(true)}
+              aria-expanded={false}
+              aria-label="Mở thanh công cụ chỉnh sửa bó hoa"
+              title="Chỉnh sửa chi tiết"
+              className="fixed bottom-3 right-3 z-30 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/60 bg-white/30 text-[#5C164E] opacity-40 backdrop-blur-md transition-opacity duration-200 hover:bg-white/60 hover:opacity-100"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+          )}
+
+          {/* SLIM SINGLE-ROW BOTTOM-EDGE EDIT BAR (Never Covers Ribbon Bow!) */}
+          {(toolsOpen || (selectedStemObj && selectedStemDef)) && (
+            <div className="no-scrollbar fixed bottom-2.5 left-1/2 z-40 flex max-w-[96vw] -translate-x-1/2 items-center gap-1.5 overflow-x-auto whitespace-nowrap rounded-full border border-white/65 bg-white/35 px-3 py-1.5 text-xs shadow-[0_8px_28px_rgba(92,22,78,0.18)] backdrop-blur-md">
+              {selectedStemObj && selectedStemDef && (
+                <div className="flex items-center gap-1 border-r border-white/60 pr-2">
+                  <span className="max-w-[92px] truncate font-bold text-[#5C164E]">
+                    {selectedStemDef.shortName}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Lật chiều"
+                    title="Lật chiều"
+                    onClick={() =>
+                      updateSelectedStem((s) => ({ ...s, flipX: !s.flipX }))
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] hover:bg-white/80"
+                  >
+                    <FlipHorizontal2 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Xoay trái"
+                    title="Xoay trái"
+                    onClick={() =>
+                      updateSelectedStem((s) => ({
+                        ...s,
+                        rotation: clamp(s.rotation - 8, -42, 42),
+                      }))
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] hover:bg-white/80"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Xoay phải"
+                    title="Xoay phải"
+                    onClick={() =>
+                      updateSelectedStem((s) => ({
+                        ...s,
+                        rotation: clamp(s.rotation + 8, -42, 42),
+                      }))
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] hover:bg-white/80"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Thu nhỏ"
+                    title="Thu nhỏ"
+                    onClick={() =>
+                      updateSelectedStem((s) => ({
+                        ...s,
+                        scale:
+                          Math.round(clamp(s.scale - 0.08, 0.72, 1.32) * 100) /
+                          100,
+                      }))
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] hover:bg-white/80"
+                  >
+                    <ZoomOut className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Phóng to"
+                    title="Phóng to"
+                    onClick={() =>
+                      updateSelectedStem((s) => ({
+                        ...s,
+                        scale:
+                          Math.round(clamp(s.scale + 0.08, 0.72, 1.32) * 100) /
+                          100,
+                      }))
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] hover:bg-white/80"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Lớp trước"
+                    title="Lớp trước"
+                    onClick={() =>
+                      updateSelectedStem((s) => ({
+                        ...s,
+                        zIndex: Math.min(68, s.zIndex + 5),
+                      }))
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] hover:bg-white/80"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Lớp sau"
+                    title="Lớp sau"
+                    onClick={() =>
+                      updateSelectedStem((s) => ({
+                        ...s,
+                        zIndex: Math.max(5, s.zIndex - 5),
+                      }))
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] hover:bg-white/80"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Nhích trái"
+                    onClick={() =>
+                      moveStemTo(
+                        selectedStemObj.uid,
+                        selectedStemObj.x - 2.5,
+                        selectedStemObj.y,
+                        true
+                      )
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E]"
+                  >
+                    <ArrowLeft className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Nhích phải"
+                    onClick={() =>
+                      moveStemTo(
+                        selectedStemObj.uid,
+                        selectedStemObj.x + 2.5,
+                        selectedStemObj.y,
+                        true
+                      )
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E]"
+                  >
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Nhân đôi"
+                    title="Nhân đôi"
+                    onClick={duplicateSelectedStem}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E]"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Xóa cành"
+                    title="Xóa cành"
+                    onClick={() => removePlacedStem(selectedStemObj.uid)}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#991B1B]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               )}
 
-              {/* LAYER 4: OPTIONAL CLEAR GIFT BAG SHIMMER */}
-              {hasClearBag && (
-                <div
-                  aria-hidden="true"
-                  style={{
-                    transform: enable3DDepth ? "translateZ(46px)" : "none",
-                  }}
-                  className="pointer-events-none absolute inset-x-[15%] bottom-[2%] top-[24%] z-[88] rounded-xl border border-white/60 bg-gradient-to-br from-white/20 via-transparent to-white/10 shadow-[inset_0_0_24px_rgba(255,255,255,0.35)]"
-                />
+              {toolsOpen && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleAutoArrange}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#5C164E] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#440F3A]"
+                  >
+                    <Wand2 className="h-3 w-3 text-[#DFAA3B]" />
+                    <span>Tự xếp</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleNightMode}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/65 bg-white/45 px-2.5 py-1 text-[11px] font-semibold text-[#5C164E]"
+                  >
+                    {nightMode ? (
+                      <Sun className="h-3 w-3" />
+                    ) : (
+                      <Moon className="h-3 w-3" />
+                    )}
+                    <span>{nightMode ? "Ban ngày" : "Đèn đêm"}</span>
+                  </button>
+                  {slotConfig.defaultTiltDeg !== 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setAngledLay((v) => !v)}
+                      className="rounded-full border border-white/65 bg-white/45 px-2.5 py-1 text-[11px] font-semibold text-[#5C164E]"
+                    >
+                      {angledLay ? "Dựng thẳng" : "Nghiêng -28°"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleUndo}
+                    disabled={undoStack.length === 0}
+                    aria-label="Hoàn tác"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] disabled:opacity-35"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRedo}
+                    disabled={redoStack.length === 0}
+                    aria-label="Làm lại"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E] disabled:opacity-35"
+                  >
+                    <Redo2 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleOpenZoomPreview}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/65 bg-white/45 px-2.5 py-1 text-[11px] font-semibold text-[#5C164E]"
+                  >
+                    <Maximize2 className="h-3 w-3" />
+                    <span>Soi nét</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadPng}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/65 bg-white/45 px-2.5 py-1 text-[11px] font-semibold text-[#5C164E]"
+                  >
+                    <Download className="h-3 w-3" />
+                    <span>PNG</span>
+                  </button>
+                </div>
               )}
-            </div>
 
-            {isDragOverStage && (
-              <div className="pointer-events-none absolute inset-x-10 top-12 z-[95] rounded-full bg-[#560D3D] px-4 py-2 text-center text-xs font-semibold text-white shadow-lg">
-                Thả tay để cắm nhành hoa len vào bó ✨
-              </div>
-            )}
-
-            {placedStems.length === 0 && (
-              <div className="liquid-glass-card pointer-events-none absolute inset-x-10 top-[24%] z-[90] px-4 py-4 text-center">
-                <p className="font-display text-xl font-bold text-[#4B0E36]">
-                  Bấm chọn hoặc kéo hoa thả vào bó
-                </p>
-                <p className="mt-1 text-xs text-[#4B0E36]/80">
-                  Từng nhành hoa len thật sẽ tự nghiêng góc cắm gọn vào phễu giấy
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Discreet Floating Liquid-Glass Studio Utility Pill Bar */}
-          <div className="liquid-glass-nav-pill mt-1 flex flex-wrap items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs">
-            <button
-              type="button"
-              onClick={handleAutoArrange}
-              className="inline-flex items-center gap-1 rounded-full bg-[#560D3D] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#3E082B]"
-            >
-              <Wand2 className="h-3 w-3 text-[#F2C14E]" />
-              <span>Tự xếp</span>
-            </button>
-            <button
-              type="button"
-              onClick={toggleNightMode}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                nightMode
-                  ? "bg-[#4B0E36] text-[#FFE8A3]"
-                  : "text-[#4B0E36] hover:bg-white/50"
-              }`}
-            >
-              {nightMode ? (
-                <Sun className="h-3 w-3" />
-              ) : (
-                <Moon className="h-3 w-3" />
-              )}
-              <span>{nightMode ? "Ban ngày" : "Đèn đêm"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAngledLay((v) => !v)}
-              className="rounded-full px-2 py-1 text-[11px] font-medium text-[#4B0E36] hover:bg-white/50"
-              title="Đổi góc đặt nghiêng tự nhiên hoặc dựng đứng"
-            >
-              {angledLay ? "Dựng thẳng" : "Đặt nghiêng"}
-            </button>
-            <button
-              type="button"
-              onClick={handleUndo}
-              disabled={undoStack.length === 0}
-              aria-label="Hoàn tác"
-              title="Hoàn tác"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/50 disabled:opacity-35"
-            >
-              <Undo2 className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleRedo}
-              disabled={redoStack.length === 0}
-              aria-label="Làm lại"
-              title="Làm lại"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/50 disabled:opacity-35"
-            >
-              <Redo2 className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleOpenZoomPreview}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold text-[#4B0E36] hover:bg-white/50"
-              title="Phóng to soi từng mũi len (1440×1440)"
-            >
-              <Maximize2 className="h-3 w-3" />
-              <span>Soi nét</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadPng}
-              aria-label="Tải ảnh PNG HD"
-              title="Tải ảnh PNG HD"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/50"
-            >
-              <Download className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {/* Contextual Selected Stem Mini Inspector (only appears when clicking a placed flower) */}
-          {selectedStemObj && selectedStemDef && (
-            <div className="liquid-glass-card mt-2.5 flex flex-wrap items-center justify-center gap-1.5 px-3.5 py-2 text-xs">
-              <span className="mr-1 font-semibold text-[#4B0E36]">
-                {selectedStemDef.shortName}:
-              </span>
               <button
                 type="button"
-                aria-label="Lật chiều cành hoa"
-                title="Lật chiều"
-                onClick={() =>
-                  updateSelectedStem((s) => ({ ...s, flipX: !s.flipX }))
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
+                aria-label="Đóng thanh chỉnh sửa"
+                onClick={() => {
+                  setToolsOpen(false);
+                  setSelectedUid(null);
+                }}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/65 bg-white/50 text-[#5C164E] hover:bg-white/85"
               >
-                <FlipHorizontal2 className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Xoay trái"
-                title="Xoay trái"
-                onClick={() =>
-                  updateSelectedStem((s) => ({
-                    ...s,
-                    rotation: clamp(s.rotation - 8, -42, 42),
-                  }))
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Xoay phải"
-                title="Xoay phải"
-                onClick={() =>
-                  updateSelectedStem((s) => ({
-                    ...s,
-                    rotation: clamp(s.rotation + 8, -42, 42),
-                  }))
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <RotateCw className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Thu nhỏ"
-                title="Thu nhỏ"
-                onClick={() =>
-                  updateSelectedStem((s) => ({
-                    ...s,
-                    scale:
-                      Math.round(clamp(s.scale - 0.08, 0.72, 1.32) * 100) / 100,
-                  }))
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <ZoomOut className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Phóng to"
-                title="Phóng to"
-                onClick={() =>
-                  updateSelectedStem((s) => ({
-                    ...s,
-                    scale:
-                      Math.round(clamp(s.scale + 0.08, 0.72, 1.32) * 100) / 100,
-                  }))
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <ZoomIn className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Đưa lên lớp trước"
-                title="Lớp trước"
-                onClick={() =>
-                  updateSelectedStem((s) => ({
-                    ...s,
-                    zIndex: Math.min(68, s.zIndex + 5),
-                  }))
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <ArrowUp className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Đẩy ra lớp sau"
-                title="Lớp sau"
-                onClick={() =>
-                  updateSelectedStem((s) => ({
-                    ...s,
-                    zIndex: Math.max(5, s.zIndex - 5),
-                  }))
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <ArrowDown className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Nhích trái"
-                onClick={() =>
-                  moveStemTo(
-                    selectedStemObj.uid,
-                    selectedStemObj.x - 2.5,
-                    selectedStemObj.y,
-                    true
-                  )
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <ArrowLeft className="h-3 w-3" />
-              </button>
-              <button
-                type="button"
-                aria-label="Nhích phải"
-                onClick={() =>
-                  moveStemTo(
-                    selectedStemObj.uid,
-                    selectedStemObj.x + 2.5,
-                    selectedStemObj.y,
-                    true
-                  )
-                }
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <ArrowRight className="h-3 w-3" />
-              </button>
-              <button
-                type="button"
-                aria-label="Nhân đôi cành hoa"
-                title="Nhân đôi"
-                onClick={duplicateSelectedStem}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#4B0E36] hover:bg-white/75"
-              >
-                <Copy className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Xóa cành hoa"
-                title="Xóa cành"
-                onClick={() => removePlacedStem(selectedStemObj.uid)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/75 bg-white/45 text-[#991B1B] hover:bg-[#FEF2F2]"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
           )}
         </section>
 
         {/* ============================================================
-            RIGHT COLUMN: LIQUID-GLASS FLOWER PICKER + OPTIONS + QUANTITY & CART CTA
+            RIGHT COLUMN (my-auto): FRAMELESS FLOATING FLOWERS + OPTIONS + STEPPER + PRICE + CTA
             ============================================================ */}
-        <aside className="order-3 lg:col-span-4">
-          <div className="liquid-glass-card p-5 sm:p-6">
-            {/* 1. Accessible Swipeable 3-Up Flower Stem Carousel */}
+        <aside className="relative z-20 order-3 my-auto w-full md:order-3">
+          <div className="glass-card p-4 lg:p-5">
             <section
               aria-roledescription="carousel"
               aria-label="Chọn nhành hoa len thêm vào bó"
             >
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-[21px] font-bold leading-snug text-[#4B0E36] sm:text-[23px]">
+              <div className="flex items-center justify-between gap-1">
+                <h2 className="font-display text-[18px] font-bold leading-snug text-[#5C164E] lg:text-[20px]">
                   Chọn hoa{" "}
-                  <span className="font-sans text-[15px] font-medium text-[#4B0E36]/85">
+                  <span className="font-sans text-[13px] font-medium text-[#5C164E]/85">
                     (thêm vào bó)
                   </span>
                 </h2>
 
-                <div className="flex items-center gap-1">
-                  {carouselPage > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => scrollToCarouselPage(carouselPage - 1)}
-                      aria-label="Xem nhóm hoa trước"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/45"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                  )}
+                <div className="flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => scrollToCarouselPage(carouselPage - 1)}
+                    aria-label="Xem nhóm hoa trước"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5C164E] transition-colors hover:bg-white/45"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => scrollToCarouselPage(carouselPage + 1)}
                     aria-label="Xem nhóm hoa tiếp theo"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/45"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5C164E] transition-colors hover:bg-white/45"
                   >
-                    <ChevronRight className="h-5 w-5" />
+                    <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              {/* 3-Up Snap Track: Tulip Kem | Tulip Hồng | Hoa hướng dương first */}
               <div
                 ref={carouselRef}
                 role="group"
-                aria-label="15 mẫu nhành hoa và thú len"
-                className="stem-carousel-track no-scrollbar mt-3.5"
+                aria-label="12 mẫu hoa len đan thủ công"
+                className="stem-carousel-track no-scrollbar mt-3"
               >
                 {FLOWER_STEMS.map((stem, idx) => {
                   const qty = stemCounts[stem.id] || 0;
@@ -1604,7 +1787,8 @@ export function BouquetBuilderStudio({
                       onDragStart={(e) => handleCatalogDragStart(e, stem.id)}
                       className="flex flex-col items-center"
                     >
-                      <div className="liquid-glass-subcard group relative flex h-[116px] w-full items-start justify-center overflow-hidden p-1.5 transition-transform hover:-translate-y-0.5">
+                      {/* Completely frameless bloom floating directly over frosted glass (zero opaque box!) */}
+                      <div className="group relative flex h-24 w-full items-start justify-center bg-transparent">
                         {qty > 0 && (
                           <>
                             <button
@@ -1614,11 +1798,11 @@ export function BouquetBuilderStudio({
                                 removeOneStemByType(stem.id);
                               }}
                               aria-label={`Bớt 1 ${stem.shortName}`}
-                              className="absolute left-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-white/80 bg-white/75 text-[#4B0E36] hover:bg-white"
+                              className="absolute left-0 top-0 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-white/80 bg-white/75 text-[#5C164E] shadow-sm hover:bg-white"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
-                            <span className="pointer-events-none absolute right-1.5 top-1.5 z-10 rounded-full bg-[#560D3D] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                            <span className="pointer-events-none absolute right-0 top-0 z-10 rounded-full bg-[#5C164E] px-1.5 py-0.5 text-[9.5px] font-bold text-white shadow-sm">
                               ×{qty}
                             </span>
                           </>
@@ -1628,7 +1812,7 @@ export function BouquetBuilderStudio({
                           type="button"
                           onClick={() => addStem(stem.id)}
                           aria-label={`Thêm ${stem.name} (${formatVND(stem.price)}) vào bó hoa`}
-                          className="flex h-full w-full items-start justify-center overflow-hidden pt-1"
+                          className="flex h-24 w-full items-start justify-center overflow-hidden bg-transparent focus:outline-none"
                         >
                           <img
                             src={stem.imageUrl}
@@ -1636,7 +1820,13 @@ export function BouquetBuilderStudio({
                             loading={idx < 6 ? "eager" : "lazy"}
                             decoding="async"
                             draggable={false}
-                            className="pointer-events-none h-[156px] w-auto max-w-none select-none object-contain object-top drop-shadow-[0_8px_10px_rgba(58,20,42,0.20)] transition-transform duration-200 group-hover:scale-105"
+                            style={{
+                              maskImage:
+                                "linear-gradient(to bottom, #000 58%, rgba(0,0,0,0.82) 72%, transparent 88%)",
+                              WebkitMaskImage:
+                                "linear-gradient(to bottom, #000 58%, rgba(0,0,0,0.82) 72%, transparent 88%)",
+                            }}
+                            className="pointer-events-none h-[112px] w-full origin-top scale-[1.16] select-none object-contain object-top drop-shadow-[0_8px_10px_rgba(45,18,35,0.24)] transition-transform duration-200 group-hover:scale-[1.24]"
                           />
                         </button>
                       </div>
@@ -1644,7 +1834,7 @@ export function BouquetBuilderStudio({
                       <button
                         type="button"
                         onClick={() => addStem(stem.id)}
-                        className="mt-2 text-center text-[13px] font-semibold leading-tight text-[#4B0E36] hover:underline"
+                        className="mt-1.5 text-center text-[12px] font-semibold leading-tight text-[#5C164E] hover:underline"
                       >
                         {stem.shortName}
                       </button>
@@ -1657,10 +1847,10 @@ export function BouquetBuilderStudio({
                 {carouselStatus}
               </p>
 
-              {/* Page Marker Dots (non-color-only active affordance via pill width) */}
+              {/* Page Marker Dots */}
               <nav
                 aria-label="Chọn trang nhành hoa"
-                className="mt-2.5 flex items-center justify-center gap-1"
+                className="mt-1.5 flex items-center justify-center gap-1"
               >
                 {Array.from({ length: totalPages }).map((_, idx) => {
                   const active = idx === carouselPage;
@@ -1671,13 +1861,13 @@ export function BouquetBuilderStudio({
                       aria-label={`Đến trang hoa ${idx + 1}`}
                       aria-current={active ? "true" : undefined}
                       onClick={() => scrollToCarouselPage(idx)}
-                      className="inline-flex h-6 w-6 items-center justify-center"
+                      className="inline-flex h-5 w-5 items-center justify-center"
                     >
                       <span
                         className={`block h-1.5 rounded-full transition-all ${
                           active
-                            ? "w-4 bg-[#560D3D]"
-                            : "w-1.5 bg-[#560D3D]/30 hover:bg-[#560D3D]/55"
+                            ? "w-4 bg-[#5C164E]"
+                            : "w-1.5 bg-[#5C164E]/30 hover:bg-[#5C164E]/55"
                         }`}
                       />
                     </button>
@@ -1686,42 +1876,41 @@ export function BouquetBuilderStudio({
               </nav>
             </section>
 
-            {/* Hairline Glass Divider */}
-            <hr className="my-3.5 border-white/60" />
+            <hr className="my-3 border-white/55" />
 
-            {/* 2. Expandable "Tùy chọn bổ sung >" Row */}
+            {/* Expandable "Tùy chọn bổ sung >" */}
             <div>
               <button
                 type="button"
                 onClick={() => setAddonsExpanded((v) => !v)}
                 aria-expanded={addonsExpanded}
-                className="flex w-full items-center justify-between py-1 text-left"
+                className="flex w-full items-center justify-between py-0.5 text-left"
               >
-                <span className="font-display text-[21px] font-bold text-[#4B0E36] sm:text-[22px]">
+                <span className="font-display text-[18px] font-bold text-[#5C164E] lg:text-[20px]">
                   Tùy chọn bổ sung
                 </span>
                 <ChevronRight
-                  className={`h-5 w-5 text-[#4B0E36] transition-transform duration-200 ${
+                  className={`h-5 w-5 text-[#5C164E] transition-transform duration-200 ${
                     addonsExpanded ? "rotate-90" : ""
                   }`}
                 />
               </button>
 
               {addonsExpanded && (
-                <div className="mt-3 space-y-2.5 rounded-2xl border border-white/65 bg-white/30 p-3 text-xs text-[#4B0E36]">
+                <div className="mt-2.5 max-h-[168px] space-y-2 overflow-y-auto rounded-2xl border border-white/60 bg-white/30 p-2.5 text-xs text-[#5C164E]">
                   {BOUQUET_ADDONS.map((addon) => {
                     const checked = addonIds.includes(addon.id);
                     return (
                       <label
                         key={addon.id}
-                        className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1.5 hover:bg-white/40"
+                        className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-1.5 py-1 hover:bg-white/40"
                       >
                         <span className="flex items-center gap-2 font-medium">
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleAddon(addon.id)}
-                            className="h-4 w-4 accent-[#560D3D]"
+                            className="h-4 w-4 accent-[#5C164E]"
                           />
                           <span>{addon.name}</span>
                         </span>
@@ -1735,10 +1924,10 @@ export function BouquetBuilderStudio({
                   <div className="border-t border-white/55 pt-2">
                     <label
                       htmlFor="custom-bouquet-card"
-                      className="mb-1 flex items-center gap-1.5 text-[11.5px] font-semibold"
+                      className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold"
                     >
                       <Gift className="h-3.5 w-3.5" />
-                      <span>Lời nhắn viết tay lên thiệp (miễn phí)</span>
+                      <span>Lời nhắn viết thiệp miễn phí</span>
                     </label>
                     <input
                       id="custom-bouquet-card"
@@ -1746,83 +1935,69 @@ export function BouquetBuilderStudio({
                       maxLength={140}
                       value={cardMessage}
                       onChange={(e) => setCardMessage(e.target.value)}
-                      placeholder="Nhập lời chúc gửi kèm bó hoa..."
-                      className="liquid-glass-input !py-2 !text-xs"
+                      placeholder="Nhập lời chúc gửi kèm..."
+                      className="liquid-glass-input !py-1.5 !text-xs"
                     />
                   </div>
 
-                  <div className="border-t border-white/55 pt-2 text-[11.5px] text-[#4B0E36]/85">
-                    <p className="font-semibold text-[#4B0E36]">
-                      Chi tiết bó ({placedStems.length} nhành):
-                    </p>
-                    <p className="mt-0.5 leading-relaxed">
-                      {selectedPaper.name} ({formatVND(selectedPaper.price)})
-                      {pricing.stemRows.map(
-                        (r) => ` • ${r.qty}× ${r.name}`
-                      )}
-                    </p>
-                  </div>
+                  {onOpenWholesale && (
+                    <div className="border-t border-white/55 pt-2">
+                      <button
+                        type="button"
+                        onClick={onOpenWholesale}
+                        className="text-[11px] font-semibold text-[#5C164E] underline underline-offset-2 hover:opacity-80"
+                      >
+                        Đặt sỉ móc khóa / quà sự kiện số lượng lớn →
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* 3. Quantity Stepper Pill + Live Bold Price */}
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/35 px-2.5 py-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]">
+            {/* Quantity Stepper + Live Bold Total */}
+            <div className="mt-4 flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/30 px-2 py-1">
                 <button
                   type="button"
                   onClick={() => setBouquetQty((q) => Math.max(1, q - 1))}
                   aria-label="Giảm số lượng bó hoa"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/55"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5C164E] hover:bg-white/55"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="min-w-6 text-center text-[15px] font-bold text-[#4B0E36]">
+                <span className="min-w-6 text-center text-[15px] font-bold text-[#5C164E]">
                   {bouquetQty}
                 </span>
                 <button
                   type="button"
                   onClick={() => setBouquetQty((q) => Math.min(20, q + 1))}
                   aria-label="Tăng số lượng bó hoa"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/55"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5C164E] hover:bg-white/55"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              <span className="text-[26px] font-bold tracking-tight text-[#4B0E36] sm:text-[28px]">
+              <span className="text-[24px] font-bold tracking-tight text-[#5C164E] lg:text-[26px]">
                 {formatVND(pricing.grandTotal)}
               </span>
             </div>
 
-            {/* 4. Deep Mulberry Primary Add-to-Cart Button */}
+            {/* Primary #5C164E Add-to-Cart Button */}
             <button
               type="button"
               onClick={handleAddBouquetToCart}
-              className="btn-plum-solid mt-4 flex w-full items-center justify-center gap-2.5 py-3.5 text-[15.5px] font-semibold"
+              className="btn-plum-solid mt-3.5 flex w-full items-center justify-center gap-2.5 py-3 text-[15px] font-semibold"
             >
-              <ShoppingCart strokeWidth={1.85} className="h-[19px] w-[19px]" />
+              <ShoppingCart strokeWidth={1.85} className="h-[18px] w-[18px]" />
               <span>Thêm vào giỏ</span>
             </button>
           </div>
-
-          {onOpenWholesale && (
-            <div className="mt-2.5 text-right">
-              <button
-                type="button"
-                onClick={onOpenWholesale}
-                className="rounded-full bg-white/55 px-3 py-1 text-[11.5px] font-semibold text-[#4B0E36] underline decoration-[#4B0E36]/45 underline-offset-3 backdrop-blur-md hover:bg-white/80"
-              >
-                Đặt sỉ móc khóa / quà sự kiện số lượng lớn →
-              </button>
-            </div>
-          )}
         </aside>
       </div>
 
-      {/* ============================================================
-          HIGH-RESOLUTION 1440×1440 ZOOM INSPECTOR MODAL
-          ============================================================ */}
+      {/* High-Resolution 1440×1440 Zoom Inspector Modal */}
       <ModalDialog
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
@@ -1831,12 +2006,12 @@ export function BouquetBuilderStudio({
         className="!max-w-2xl"
       >
         <div className="p-5 sm:p-6">
-          <div className="flex items-center justify-between border-b border-[#EAE0D6] pb-3">
+          <div className="flex items-center justify-between border-b border-white/60 pb-3">
             <div>
-              <h3 className="font-display text-2xl font-bold text-[#4B0E36]">
+              <h3 className="font-display text-2xl font-bold italic text-[#5C164E]">
                 Soi Cận Từng Mũi Móc Len (1440×1440 HD)
               </h3>
-              <p className="text-xs text-[#8F7484]">
+              <p className="text-xs text-[#5C164E]/80">
                 {selectedPaper.name} • {placedStems.length} nhành hoa len •{" "}
                 {formatVND(pricing.unitTotal)}
               </p>
@@ -1846,15 +2021,15 @@ export function BouquetBuilderStudio({
               autoFocus
               onClick={() => setPreviewOpen(false)}
               aria-label="Đóng cửa sổ xem lớn"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#EAE0D6] bg-[#FFFDFB] text-[#4B0E36] hover:border-[#4B0E36]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/65 bg-white/45 text-[#5C164E]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-2xl border border-[#EAE0D6] bg-[#FBF6F0]">
+          <div className="mt-4 overflow-hidden rounded-2xl border border-white/65 bg-white/40">
             {isRenderingPreview ? (
-              <div className="flex aspect-square items-center justify-center text-sm font-medium text-[#8F7484]">
+              <div className="flex aspect-square items-center justify-center text-sm font-medium text-[#5C164E]/80">
                 Đang kết xuất ảnh bó hoa HD 1440×1440px...
               </div>
             ) : previewPngUrl ? (
@@ -1870,7 +2045,7 @@ export function BouquetBuilderStudio({
             <button
               type="button"
               onClick={handleDownloadPng}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C9B3BF] bg-[#FFFDFB] px-4 py-2.5 text-xs font-semibold text-[#4B0E36] hover:border-[#4B0E36]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/75 bg-white/45 px-4 py-2.5 text-xs font-semibold text-[#5C164E] hover:bg-white/75"
             >
               <Download className="h-4 w-4" />
               <span>Tải ảnh PNG 1440×1440</span>

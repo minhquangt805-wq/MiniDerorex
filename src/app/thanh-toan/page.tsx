@@ -27,7 +27,7 @@ function CheckoutYarnSwirl() {
     >
       <path
         d="M4 33C46 28 84 22 108 16C128 11 118 4 106 11C95 18 112 31 154 24C194 17 228 18 258 31"
-        stroke="#E3AA38"
+        stroke="#DFAA3B"
         strokeWidth="1.65"
         strokeLinecap="round"
       />
@@ -153,37 +153,29 @@ function CheckoutContent() {
   };
 
   return (
-    <div
-      style={{ backgroundImage: "url('/images/scenic/bg-dat-hang.jpg')" }}
-      className="relative min-h-dvh bg-cover bg-center bg-no-repeat pt-[88px] pb-16"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-white/10"
-      />
-
+    <div className="relative min-h-dvh pt-[88px] pb-16">
       <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8">
         {completedOrder ? (
           <div className="liquid-glass-card mx-auto mt-6 max-w-[680px] p-7 text-center sm:p-10">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#6F8267]/20 text-[#4B0E36]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#6F8267]/20 text-[#5C164E]">
               <CheckCircle2 className="h-9 w-9" />
             </div>
-            <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-[#4B0E36]/75">
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-[#5C164E]/75">
               Đặt hàng thành công
             </p>
-            <h1 className="font-display mt-1 text-4xl font-bold italic text-[#4B0E36]">
+            <h1 className="font-display mt-1 text-4xl font-bold italic text-[#5C164E]">
               Cảm ơn {completedOrder.customerName} thật nhiều!
             </h1>
-            <p className="mt-2 text-sm text-[#4B0E36]/85">
+            <p className="mt-2 text-sm text-[#5C164E]/85">
               Mã đơn hàng của bạn là{" "}
-              <strong className="text-[#4B0E36]">
+              <strong className="text-[#5C164E]">
                 #{completedOrder.orderCode}
               </strong>
               . DecoreX sẽ nhắn Zalo xác nhận đơn và chụp ảnh thành phẩm trước
               khi gửi nhé.
             </p>
 
-            <div className="liquid-glass-subcard mt-6 p-5 text-left text-xs text-[#4B0E36]">
+            <div className="liquid-glass-subcard mt-6 p-5 text-left text-xs text-[#5C164E]">
               <div className="grid gap-2 sm:grid-cols-2">
                 <p>
                   <strong>Người nhận:</strong> {completedOrder.customerName}
@@ -215,7 +207,7 @@ function CheckoutContent() {
               )}
               <Link
                 href="/san-pham"
-                className="rounded-xl border border-[#4B0E36]/45 bg-white/55 px-6 py-3 text-xs font-semibold text-[#4B0E36] hover:bg-white/80"
+                className="rounded-xl border border-[#5C164E]/45 bg-white/55 px-6 py-3 text-xs font-semibold text-[#5C164E] hover:bg-white/80"
               >
                 Tiếp tục khám phá đồ len
               </Link>
@@ -223,10 +215,10 @@ function CheckoutContent() {
           </div>
         ) : cart.length === 0 ? (
           <div className="liquid-glass-card mx-auto mt-10 max-w-[540px] px-6 py-12 text-center">
-            <h1 className="font-display text-4xl font-bold italic text-[#4B0E36]">
+            <h1 className="font-display text-4xl font-bold italic text-[#5C164E]">
               Chưa có sản phẩm để đặt hàng
             </h1>
-            <p className="mt-2 text-sm text-[#4B0E36]/80">
+            <p className="mt-2 text-sm text-[#5C164E]/80">
               Hãy chọn mẫu hoa len hoặc móc khóa bạn yêu thích trước khi thanh
               toán nhé.
             </p>
@@ -243,7 +235,7 @@ function CheckoutContent() {
             {/* Top-Left Italic Serif "Đặt hàng" + Golden Curling Yarn Thread */}
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="flex items-center gap-4">
-                <h1 className="font-display text-[46px] font-bold italic leading-none tracking-[-0.02em] text-[#4B0E36] sm:text-[56px]">
+                <h1 className="font-display text-[46px] font-bold italic leading-none tracking-[-0.02em] text-[#5C164E] sm:text-[56px]">
                   Đặt hàng
                 </h1>
                 <CheckoutYarnSwirl />
@@ -253,7 +245,7 @@ function CheckoutContent() {
               {user ? (
                 <Link
                   href="/tai-khoan"
-                  className="liquid-glass-nav-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#4B0E36]"
+                  className="liquid-glass-nav-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#5C164E]"
                 >
                   <UserCheck className="h-3.5 w-3.5" />
                   <span>{user.name}</span>
@@ -263,7 +255,7 @@ function CheckoutContent() {
                   type="button"
                   disabled={quickSigningIn}
                   onClick={handleQuickCustomerLogin}
-                  className="liquid-glass-nav-pill px-3.5 py-1.5 text-xs font-semibold text-[#4B0E36] hover:bg-white/65"
+                  className="liquid-glass-nav-pill px-3.5 py-1.5 text-xs font-semibold text-[#5C164E] hover:bg-white/65"
                 >
                   {quickSigningIn
                     ? "Đang điền..."
@@ -292,8 +284,8 @@ function CheckoutContent() {
               {/* LEFT CARD: Thông tin giao hàng + Thanh toán */}
               <section className="liquid-glass-card p-6 sm:p-7">
                 <div className="flex items-center gap-2.5">
-                  <Truck strokeWidth={1.8} className="h-6 w-6 text-[#4B0E36]" />
-                  <h2 className="font-display text-[25px] font-bold text-[#4B0E36]">
+                  <Truck strokeWidth={1.8} className="h-6 w-6 text-[#5C164E]" />
+                  <h2 className="font-display text-[25px] font-bold text-[#5C164E]">
                     Thông tin giao hàng
                   </h2>
                 </div>
@@ -302,7 +294,7 @@ function CheckoutContent() {
                   <div>
                     <label
                       htmlFor="checkout-fullname"
-                      className="mb-1.5 block text-[13.5px] font-semibold text-[#4B0E36]"
+                      className="mb-1.5 block text-[13.5px] font-semibold text-[#5C164E]"
                     >
                       Họ và tên *
                     </label>
@@ -324,7 +316,7 @@ function CheckoutContent() {
                   <div>
                     <label
                       htmlFor="checkout-phone"
-                      className="mb-1.5 block text-[13.5px] font-semibold text-[#4B0E36]"
+                      className="mb-1.5 block text-[13.5px] font-semibold text-[#5C164E]"
                     >
                       Số điện thoại *
                     </label>
@@ -348,7 +340,7 @@ function CheckoutContent() {
                   <div>
                     <label
                       htmlFor="checkout-address"
-                      className="mb-1.5 block text-[13.5px] font-semibold text-[#4B0E36]"
+                      className="mb-1.5 block text-[13.5px] font-semibold text-[#5C164E]"
                     >
                       Địa chỉ giao hàng *
                     </label>
@@ -368,7 +360,7 @@ function CheckoutContent() {
                   <div>
                     <label
                       htmlFor="checkout-notes"
-                      className="mb-1.5 block text-[13.5px] font-semibold text-[#4B0E36]"
+                      className="mb-1.5 block text-[13.5px] font-semibold text-[#5C164E]"
                     >
                       Ghi chú
                     </label>
@@ -390,9 +382,9 @@ function CheckoutContent() {
                     <div className="flex items-center gap-2.5">
                       <Wallet
                         strokeWidth={1.8}
-                        className="h-5 w-5 text-[#4B0E36]"
+                        className="h-5 w-5 text-[#5C164E]"
                       />
-                      <h2 className="font-display text-[25px] font-bold text-[#4B0E36]">
+                      <h2 className="font-display text-[25px] font-bold text-[#5C164E]">
                         Thanh toán
                       </h2>
                     </div>
@@ -400,14 +392,14 @@ function CheckoutContent() {
                     <button
                       type="button"
                       onClick={() => setShowOtherPayment((v) => !v)}
-                      className="text-xs font-medium text-[#4B0E36]/75 underline decoration-[#4B0E36]/40 underline-offset-3 hover:text-[#4B0E36]"
+                      className="text-xs font-medium text-[#5C164E]/75 underline decoration-[#5C164E]/40 underline-offset-3 hover:text-[#5C164E]"
                     >
                       {showOtherPayment ? "Thu gọn" : "Đổi sang VietQR"}
                     </button>
                   </div>
 
                   <div className="mt-3 space-y-2">
-                    <label className="liquid-glass-subcard flex cursor-pointer items-center gap-3 px-4 py-3 text-[14px] font-medium text-[#4B0E36]">
+                    <label className="liquid-glass-subcard flex cursor-pointer items-center gap-3 px-4 py-3 text-[14px] font-medium text-[#5C164E]">
                       <input
                         type="radio"
                         name="payment"
@@ -417,19 +409,19 @@ function CheckoutContent() {
                       />
                       <span
                         aria-hidden="true"
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.8px] border-[#560D3D] ${
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.8px] border-[#5C164E] ${
                           paymentMethod === "cod" ? "bg-white/70" : ""
                         }`}
                       >
                         {paymentMethod === "cod" && (
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#560D3D]" />
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#5C164E]" />
                         )}
                       </span>
                       <span>Thanh toán khi nhận hàng (COD)</span>
                     </label>
 
                     {(showOtherPayment || paymentMethod === "vietqr") && (
-                      <label className="liquid-glass-subcard flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-[14px] font-medium text-[#4B0E36]">
+                      <label className="liquid-glass-subcard flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-[14px] font-medium text-[#5C164E]">
                         <span className="flex items-center gap-3">
                           <input
                             type="radio"
@@ -440,15 +432,15 @@ function CheckoutContent() {
                           />
                           <span
                             aria-hidden="true"
-                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.8px] border-[#560D3D] bg-white/70"
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.8px] border-[#5C164E] bg-white/70"
                           >
                             {paymentMethod === "vietqr" && (
-                              <span className="h-2.5 w-2.5 rounded-full bg-[#560D3D]" />
+                              <span className="h-2.5 w-2.5 rounded-full bg-[#5C164E]" />
                             )}
                           </span>
                           <span>Chuyển khoản ngân hàng (VietQR 24/7)</span>
                         </span>
-                        <QrCode className="h-4 w-4 text-[#4B0E36]" />
+                        <QrCode className="h-4 w-4 text-[#5C164E]" />
                       </label>
                     )}
                   </div>
@@ -460,9 +452,9 @@ function CheckoutContent() {
                 <div className="flex items-center gap-2.5">
                   <ShoppingCart
                     strokeWidth={1.8}
-                    className="h-6 w-6 text-[#4B0E36]"
+                    className="h-6 w-6 text-[#5C164E]"
                   />
-                  <h2 className="font-display text-[25px] font-bold text-[#4B0E36]">
+                  <h2 className="font-display text-[25px] font-bold text-[#5C164E]">
                     Đơn hàng của bạn
                   </h2>
                 </div>
@@ -483,22 +475,22 @@ function CheckoutContent() {
                               className="h-[76px] w-[104px] shrink-0 rounded-[12px] border border-white/85 bg-white/65 object-cover shadow-xs"
                             />
                           ) : (
-                            <div className="flex h-[76px] w-[104px] shrink-0 items-center justify-center rounded-[12px] border border-white/85 bg-white/65 px-2 text-center text-[10px] font-medium text-[#4B0E36]/70">
+                            <div className="flex h-[76px] w-[104px] shrink-0 items-center justify-center rounded-[12px] border border-white/85 bg-white/65 px-2 text-center text-[10px] font-medium text-[#5C164E]/70">
                               Chưa ảnh
                             </div>
                           )}
 
                           <div className="min-w-0">
-                            <p className="font-display line-clamp-2 text-[19px] font-bold leading-snug text-[#4B0E36]">
+                            <p className="font-display line-clamp-2 text-[19px] font-bold leading-snug text-[#5C164E]">
                               {item.name}
                             </p>
-                            <p className="mt-1 text-[16px] font-bold text-[#4B0E36]">
+                            <p className="mt-1 text-[16px] font-bold text-[#5C164E]">
                               {formatVND(unitTotal)}
                             </p>
                           </div>
                         </div>
 
-                        <span className="shrink-0 text-[15px] font-semibold text-[#4B0E36]">
+                        <span className="shrink-0 text-[15px] font-semibold text-[#5C164E]">
                           × {item.quantity}
                         </span>
                       </li>
@@ -506,7 +498,7 @@ function CheckoutContent() {
                   })}
                 </ul>
 
-                <div className="mt-4 space-y-2.5 border-t border-white/65 pt-4 text-[15.5px] text-[#4B0E36]">
+                <div className="mt-4 space-y-2.5 border-t border-white/65 pt-4 text-[15.5px] text-[#5C164E]">
                   <div className="flex items-center justify-between">
                     <span>Tạm tính</span>
                     <span className="font-bold">{formatVND(cartSubtotal)}</span>
@@ -527,10 +519,10 @@ function CheckoutContent() {
                   </div>
 
                   <div className="flex items-baseline justify-between border-t border-white/65 pt-3.5">
-                    <span className="font-display text-[24px] font-bold text-[#4B0E36]">
+                    <span className="font-display text-[24px] font-bold text-[#5C164E]">
                       Tổng cộng
                     </span>
-                    <span className="text-[26px] font-bold tracking-tight text-[#4B0E36]">
+                    <span className="text-[26px] font-bold tracking-tight text-[#5C164E]">
                       {formatVND(total)}
                     </span>
                   </div>
@@ -559,7 +551,7 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center text-sm text-[#4B0E36]">
+        <div className="flex min-h-dvh items-center justify-center text-sm text-[#5C164E]">
           Đang tải trang đặt hàng DecoreX...
         </div>
       }

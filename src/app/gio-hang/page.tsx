@@ -5,26 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag, Tag } from "lucide-react";
 import { COUPONS, formatVND } from "@/data/catalog";
 import { useStore } from "@/context/StoreContext";
-
-function SymmetricalYarnFlourish({ flip = false }: { flip?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 210 42"
-      fill="none"
-      aria-hidden="true"
-      className={`hidden h-9 w-[150px] sm:block md:w-[195px] ${
-        flip ? "-scale-x-100" : ""
-      }`}
-    >
-      <path
-        d="M6 31C38 14 78 16 124 27C154 34 192 31 188 18C184 7 166 10 165 20C164 31 186 35 205 29"
-        stroke="#E3AA38"
-        strokeWidth="1.65"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+import { GoldenBrushFlourish } from "@/components/GoldenBrushFlourish";
 
 export default function CartPage() {
   const { cart, cartSubtotal, updateQuantity, removeFromCart, showToast } =
@@ -52,34 +33,26 @@ export default function CartPage() {
   };
 
   return (
-    <div
-      style={{ backgroundImage: "url('/images/scenic/bg-gio-hang.jpg')" }}
-      className="relative min-h-dvh bg-cover bg-center bg-no-repeat pt-[92px] pb-16"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-white/10"
-      />
-
-      <div className="relative mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-        {/* Centered Italic Serif "Giỏ hàng" Flanked by Symmetrical Golden Curling Yarn Threads */}
+    <div className="relative min-h-dvh pt-[92px] pb-14">
+      <div className="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
+        {/* Centered Italic Playfair Display "Giỏ hàng" Flanked by Golden Brush Swirls */}
         <div className="flex items-center justify-center gap-3 sm:gap-5">
-          <SymmetricalYarnFlourish />
-          <h1 className="font-display text-[48px] font-bold italic leading-none tracking-[-0.02em] text-[#4B0E36] sm:text-[58px]">
+          <GoldenBrushFlourish variant="side-left" className="hidden sm:block" />
+          <h1 className="font-display text-[44px] font-bold italic leading-none tracking-[-0.02em] text-[#5C164E] sm:text-[56px]">
             Giỏ hàng
           </h1>
-          <SymmetricalYarnFlourish flip />
+          <GoldenBrushFlourish variant="side-right" className="hidden sm:block" />
         </div>
 
         {cart.length === 0 ? (
-          <div className="liquid-glass-card mx-auto mt-8 max-w-[540px] px-6 py-12 text-center sm:px-10">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-white/80 bg-white/45 text-[#4B0E36]">
+          <div className="glass-card mx-auto mt-8 max-w-[540px] px-6 py-12 text-center sm:px-10">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-white/75 bg-white/40 text-[#5C164E]">
               <ShoppingBag className="h-7 w-7" />
             </div>
-            <h2 className="font-display mt-4 text-3xl font-bold italic text-[#4B0E36]">
+            <h2 className="font-display mt-4 text-3xl font-bold italic text-[#5C164E]">
               Giỏ hàng đang trống
             </h2>
-            <p className="mt-2 text-sm text-[#4B0E36]/80">
+            <p className="mt-2 text-sm text-[#5C164E]/80">
               Ghé cửa hàng chọn một bó hoa len không tàn hoặc tự tay mix bó hoa
               riêng tại xưởng DecoreX nhé!
             </p>
@@ -92,28 +65,25 @@ export default function CartPage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/dat-theo-yeu-cau"
-                className="rounded-xl border border-[#4B0E36]/45 bg-white/45 px-5 py-3 text-sm font-semibold text-[#4B0E36] hover:bg-white/75"
+                href="/tu-mix-hoa"
+                className="rounded-xl border border-white/75 bg-white/40 px-5 py-3 text-sm font-semibold text-[#5C164E] hover:bg-white/70"
               >
                 Tự mix bó hoa
               </Link>
             </div>
           </div>
         ) : (
-          <div className="mt-7 grid items-start gap-7 lg:grid-cols-12">
-            {/* ============================================================
-                LEFT LIQUID-GLASS CART TABLE (Matches Reference Screen 3 100%)
-                ============================================================ */}
-            <section className="liquid-glass-card p-5 sm:p-7 lg:col-span-8">
-              {/* Column Headers */}
-              <div className="hidden border-b border-white/65 pb-3.5 text-[14px] font-semibold text-[#4B0E36] sm:grid sm:grid-cols-12">
+          /* Exact Side-by-Side 2-Column Grid from md: (768px+) */
+          <div className="mt-7 grid grid-cols-1 items-start gap-6 md:grid-cols-[1.6fr_1fr]">
+            {/* LEFT LIQUID-GLASS CART TABLE */}
+            <section className="glass-card p-5 sm:p-6 lg:p-7">
+              <div className="hidden border-b border-white/60 pb-3.5 text-[14px] font-semibold text-[#5C164E] sm:grid sm:grid-cols-12">
                 <span className="sm:col-span-7">Sản phẩm</span>
                 <span className="text-center sm:col-span-3">Số lượng</span>
                 <span className="text-right sm:col-span-2">Thành tiền</span>
               </div>
 
-              {/* Item Rows */}
-              <div className="divide-y divide-white/60">
+              <div className="divide-y divide-white/55">
                 {cart.map((item) => {
                   const unitTotal = item.basePrice + item.extraPrice;
                   const variantNote =
@@ -126,15 +96,14 @@ export default function CartPage() {
                       key={item.key}
                       className="grid items-center gap-4 py-5 first:pt-4 last:pb-1 sm:grid-cols-12"
                     >
-                      {/* Product Photo + Title + Unit Price + Underlined "Xóa" */}
-                      <div className="flex items-center gap-4 sm:col-span-7">
+                      <div className="flex items-center gap-3.5 sm:col-span-7">
                         <Link
                           href={
                             item.productId === "custom-bouquet"
-                              ? "/dat-theo-yeu-cau"
+                              ? "/tu-mix-hoa"
                               : `/san-pham/${item.slug}`
                           }
-                          className="h-[94px] w-[128px] shrink-0 overflow-hidden rounded-[12px] border border-white/85 bg-white/65 shadow-xs sm:h-[104px] sm:w-[148px]"
+                          className="h-[88px] w-[116px] shrink-0 overflow-hidden rounded-[12px] border border-white/80 bg-white/55 shadow-xs lg:h-[100px] lg:w-[138px]"
                         >
                           {item.image ? (
                             <img
@@ -143,7 +112,7 @@ export default function CartPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center px-2 text-center text-[11px] font-medium text-[#4B0E36]/70">
+                            <div className="flex h-full w-full items-center justify-center px-2 text-center text-[11px] font-medium text-[#5C164E]/70">
                               Chưa ảnh gốc
                             </div>
                           )}
@@ -153,46 +122,45 @@ export default function CartPage() {
                           <Link
                             href={
                               item.productId === "custom-bouquet"
-                                ? "/dat-theo-yeu-cau"
+                                ? "/tu-mix-hoa"
                                 : `/san-pham/${item.slug}`
                             }
-                            className="font-display line-clamp-2 text-[20px] font-bold leading-snug text-[#4B0E36] hover:underline sm:text-[21px]"
+                            className="font-display line-clamp-2 text-[18px] font-bold leading-snug text-[#5C164E] hover:underline lg:text-[20px]"
                           >
                             {item.name}
                             {variantNote}
                           </Link>
 
-                          <p className="mt-1 text-[16px] font-bold text-[#4B0E36]">
+                          <p className="mt-1 text-[15.5px] font-bold text-[#5C164E]">
                             {formatVND(unitTotal)}
                           </p>
 
                           <button
                             type="button"
                             onClick={() => removeFromCart(item.key)}
-                            className="mt-1.5 inline-block text-[13.5px] font-medium text-[#4B0E36] underline decoration-[#4B0E36]/75 underline-offset-3 hover:text-[#991B1B]"
+                            className="mt-1 inline-block text-[13px] font-medium text-[#5C164E] underline decoration-[#5C164E]/75 underline-offset-3 hover:text-[#991B1B]"
                           >
                             Xóa
                           </button>
                         </div>
                       </div>
 
-                      {/* Quantity Pill Stepper */}
                       <div className="flex items-center justify-between sm:col-span-3 sm:justify-center">
-                        <span className="text-xs font-semibold text-[#4B0E36]/75 sm:hidden">
+                        <span className="text-xs font-semibold text-[#5C164E]/75 sm:hidden">
                           Số lượng:
                         </span>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/32 px-2.5 py-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)]">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/30 px-2 py-1">
                           <button
                             type="button"
                             onClick={() =>
                               updateQuantity(item.key, item.quantity - 1)
                             }
                             aria-label={`Giảm số lượng ${item.name}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/55"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5C164E] hover:bg-white/55"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="min-w-5 text-center text-[14.5px] font-bold text-[#4B0E36]">
+                          <span className="min-w-5 text-center text-[14px] font-bold text-[#5C164E]">
                             {item.quantity}
                           </span>
                           <button
@@ -201,19 +169,18 @@ export default function CartPage() {
                               updateQuantity(item.key, item.quantity + 1)
                             }
                             aria-label={`Tăng số lượng ${item.name}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#4B0E36] hover:bg-white/55"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5C164E] hover:bg-white/55"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
 
-                      {/* Line Total */}
                       <div className="flex items-center justify-between sm:col-span-2 sm:justify-end">
-                        <span className="text-xs font-semibold text-[#4B0E36]/75 sm:hidden">
+                        <span className="text-xs font-semibold text-[#5C164E]/75 sm:hidden">
                           Thành tiền:
                         </span>
-                        <span className="text-[16.5px] font-bold text-[#4B0E36]">
+                        <span className="text-[16px] font-bold text-[#5C164E]">
                           {formatVND(unitTotal * item.quantity)}
                         </span>
                       </div>
@@ -223,20 +190,18 @@ export default function CartPage() {
               </div>
             </section>
 
-            {/* ============================================================
-                RIGHT LIQUID-GLASS ORDER SUMMARY CARD
-                ============================================================ */}
-            <aside className="liquid-glass-card p-6 sm:p-7 lg:col-span-4">
-              <h2 className="font-display border-b border-white/65 pb-4 text-[26px] font-bold leading-tight text-[#4B0E36]">
+            {/* RIGHT LIQUID-GLASS ORDER SUMMARY CARD */}
+            <aside className="glass-card p-6 sm:p-7">
+              <h2 className="font-display border-b border-white/60 pb-4 text-[25px] font-bold leading-tight text-[#5C164E]">
                 Tóm tắt đơn hàng
               </h2>
 
-              <div className="border-b border-white/65 py-5">
+              <div className="border-b border-white/60 py-5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[16px] font-medium text-[#4B0E36]">
+                  <span className="text-[16px] font-medium text-[#5C164E]">
                     Tạm tính
                   </span>
-                  <span className="text-[22px] font-bold tracking-tight text-[#4B0E36]">
+                  <span className="text-[22px] font-bold tracking-tight text-[#5C164E]">
                     {formatVND(displayedSubtotal)}
                   </span>
                 </div>
@@ -248,13 +213,12 @@ export default function CartPage() {
                 )}
               </div>
 
-              {/* Optional discreet coupon disclosure */}
               <div className="mt-3.5">
                 {!showCouponBox ? (
                   <button
                     type="button"
                     onClick={() => setShowCouponBox(true)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B0E36]/80 underline decoration-[#4B0E36]/45 underline-offset-3 hover:text-[#4B0E36]"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C164E]/80 underline decoration-[#5C164E]/45 underline-offset-3 hover:text-[#5C164E]"
                   >
                     <Tag className="h-3 w-3" />
                     <span>Nhập mã ưu đãi (nếu có)</span>
@@ -270,7 +234,7 @@ export default function CartPage() {
                     />
                     <button
                       type="submit"
-                      className="shrink-0 rounded-xl border border-[#4B0E36]/45 bg-white/55 px-3.5 py-2 text-xs font-semibold text-[#4B0E36] hover:bg-white/80"
+                      className="shrink-0 rounded-xl border border-white/75 bg-white/45 px-3.5 py-2 text-xs font-semibold text-[#5C164E] hover:bg-white/75"
                     >
                       Áp dụng
                     </button>
@@ -280,7 +244,7 @@ export default function CartPage() {
 
               <Link
                 href={`/thanh-toan${appliedCode ? `?ma=${appliedCode}` : ""}`}
-                className="btn-plum-solid mt-5 flex w-full items-center justify-center gap-2.5 py-3.5 text-[16px] font-semibold"
+                className="btn-plum-solid mt-5 flex w-full items-center justify-center gap-2.5 py-3.5 text-[15.5px] font-semibold"
               >
                 <span>Tiến hành đặt hàng</span>
                 <ArrowRight className="h-4 w-4" />

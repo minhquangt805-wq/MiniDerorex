@@ -8,6 +8,7 @@
  */
 
 import rawDecorexProducts from "./decorexProducts.json";
+import { hasValidProductImage } from "@/lib/productImages";
 
 export interface SiteConfig {
   brandName: string;
@@ -67,6 +68,7 @@ export interface ProductVariant {
   name: string;
   price: number;
   stock: number;
+  image?: string;
 }
 
 export interface Product {
@@ -97,6 +99,8 @@ export interface Product {
   imageQuality?: "hd" | "high" | "enhanced" | "thumbnail" | "missing";
   imageWidth?: number;
   imageHeight?: number;
+  nativeImageWidth?: number;
+  nativeImageHeight?: number;
   shortDescription: string;
   material: string;
   careTips: string[];
@@ -154,13 +158,20 @@ export const PRODUCTS: Product[] = (
   careTips: DEFAULT_CARE_TIPS,
 }));
 
-export const TOTAL_VARIANTS: number = PRODUCTS.reduce(
+/**
+ * Storefront-visible products with verified valid images.
+ * Products missing a photo are temporarily hidden from Home / Shop / Search and
+ * automatically re-appear at top priority as soon as their Studio HD image is generated.
+ */
+export const VISIBLE_PRODUCTS: Product[] = PRODUCTS.filter(hasValidProductImage);
+
+export const TOTAL_VARIANTS: number = VISIBLE_PRODUCTS.reduce(
   (sum, p) => sum + p.variants.length,
   0
 );
 
 export const SUPPLIERS: string[] = Array.from(
-  new Set(PRODUCTS.map((p) => p.supplier))
+  new Set(VISIBLE_PRODUCTS.map((p) => p.supplier))
 );
 
 /**
@@ -249,17 +260,24 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-// Pick 4 real featured DecoreX spotlight items prioritizing verified HD 1024px photos
-const spotlightBouquet =
-  PRODUCTS.find((p) => p.code === "DX-LND-001") || PRODUCTS[0];
-const spotlightGrad =
-  PRODUCTS.find((p) => p.categoryId === "grad" && p.hasRealImage) || PRODUCTS[1];
-const spotlightKey =
-  PRODUCTS.find((p) => p.categoryId === "key" && p.hasRealImage) || PRODUCTS[2];
-const spotlightGift =
-  PRODUCTS.find((p) => p.slug === "hop-qua-len-bon-mon") ||
-  PRODUCTS.find((p) => p.categoryId === "gifts" && p.hasRealImage) ||
-  PRODUCTS[3];
+export const VISIBLE_CATEGORIES: Category[] = CATEGORIES.filter((cat) =>
+  VISIBLE_PRODUCTS.some((p) => p.categoryId === cat.id)
+);
+
+// Pick 4 real featured DecoreX spotlight items, preferring Studio HD covers first
+const pickSpotlight = (categoryId: string, fallbackIndex: number): Product =>
+  VISIBLE_PRODUCTS.find(
+    (p) =>
+      p.categoryId === categoryId && p.image.includes("/images/decorex/hd/")
+  ) ||
+  VISIBLE_PRODUCTS.find((p) => p.categoryId === categoryId) ||
+  VISIBLE_PRODUCTS[fallbackIndex] ||
+  PRODUCTS[fallbackIndex];
+
+const spotlightBouquet = pickSpotlight("bouquet", 0);
+const spotlightGrad = pickSpotlight("grad", 1);
+const spotlightKey = pickSpotlight("key", 2);
+const spotlightGift = pickSpotlight("gifts", 3);
 
 /**
  * 4 SLIDE BANNER TRƯỢT ĐẦU TRANG DECOREX
@@ -269,19 +287,18 @@ export const HERO_SLIDES: HeroSlide[] = [
     id: "slide-decorex-bouquet",
     number: "01",
     watermark: "DecoreX",
-    badge: "240 Mẫu Hoa Len & Quà Tặng Thật",
+    badge: `${VISIBLE_PRODUCTS.length} Mẫu Hoa Len & Quà Tặng Thủ Công`,
     title: "Những Đóa Hoa Len Không Bao Giờ Tàn",
-    subtitle:
-      "Đầy đủ 240 mẫu hoa len thủ công, móc khóa len và hộp quà tặng cùng 2.807 phân loại tại DecoreX — tỉ mỉ từng mũi sợi, tặng kèm thiệp viết tay.",
+    subtitle: `Tuyển tập ${VISIBLE_PRODUCTS.length} mẫu hoa len thủ công, móc khóa len và hộp quà tặng cùng ${TOTAL_VARIANTS.toLocaleString("vi-VN")} phân loại màu sắc & kích cỡ tại DecoreX — tỉ mỉ từng mũi sợi, tặng kèm thiệp viết tay.`,
     image: "/images/hero/slide-1-tulip-bouquet.jpg",
     imageAlt: "Bộ sưu tập bó hoa tulip và hoa hồng len thủ công DecoreX",
-    ctaLabel: "Khám phá 240 sản phẩm",
+    ctaLabel: `Khám phá ${VISIBLE_PRODUCTS.length} sản phẩm`,
     ctaHref: "/san-pham",
     secondaryLabel: "Tự mix bó hoa",
-    secondaryHref: "/dat-theo-yeu-cau",
+    secondaryHref: "/tu-mix-hoa",
     spotlightProductId: spotlightBouquet.id,
     tabTitle: "Bó Hoa Len DecoreX",
-    tabSubtitle: "99+ mẫu bó hoa thủ công",
+    tabSubtitle: "Đan móc tỉ mỉ • 90+ mẫu",
     accentNote: "Bộ sưu tập bán chạy nhất",
   },
   {

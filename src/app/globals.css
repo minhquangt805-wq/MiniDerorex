@@ -1,50 +1,39 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-lora), Georgia, "Times New Roman", serif;
 
-  /* Editorial Mulberry Plum × Warm Sunlit Ivory Palette */
-  --color-canvas: #FBF6F0;
-  --color-surface: #F4ECE4;
-  --color-oatmeal: #EFE5DC;
-  --color-lavender: #F2EBF5;
-  --color-elevated: #FFFDFB;
-  --color-border-subtle: #EAE0D6;
-  --color-border-strong: #D6C4B8;
-  --color-espresso: #4A193C;
-  --color-espresso-hover: #36102B;
-  --color-ink-secondary: #6A495F;
-  --color-ink-muted: #8F7484;
+  /* Locked DecoreX Liquid-Glass × Deep Mulberry Palette */
+  --color-plum: #5C164E;
+  --color-plum-hover: #440F3A;
+  --color-plum-ink: #3E0D34;
+  --color-plum-muted: #6E3963;
+  --color-gold: #DFAA3B;
+  --color-sage: #5E7357;
   --color-terracotta: #B65A42;
-  --color-gold: #DDA53E;
-  --color-sage: #6F8267;
-  --color-cocoa: #7A3B63;
 }
 
 :root {
   --in-oklab: ;
   --in-oklch: ;
 
-  --bg-canvas: #FBF6F0;
-  --bg-surface: #F4ECE4;
-  --bg-oatmeal: #EFE5DC;
-  --bg-lavender: #F2EBF5;
-  --bg-elevated: #FFFDFB;
-  --border-subtle: #EAE0D6;
-  --border-strong: #D6C4B8;
+  --color-plum: #5C164E;
+  --color-plum-hover: #440F3A;
+  --color-plum-ink: #3E0D34;
+  --color-plum-muted: #6E3963;
+  --color-gold: #DFAA3B;
+  --color-sage: #5E7357;
+  --color-terracotta: #B65A42;
 
-  --text-primary: #4B0E36;
-  --text-secondary: #6A495F;
-  --text-muted: #8F7484;
+  --glass-bg: rgba(255, 255, 255, 0.25);
+  --glass-bg-strong: rgba(255, 252, 254, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 8px 32px rgba(92, 22, 78, 0.12);
 
-  --btn-primary-bg: #560D3D;
-  --btn-primary-hover: #3B0729;
-  --accent-terracotta: #B65A42;
-  --accent-gold: #E3AA38;
-  --accent-plum: #7A3B63;
-  --accent-sage: #6F8267;
-  --badge-hot: #560D3D;
+  --text-primary: #5C164E;
+  --text-secondary: #58234C;
+  --text-muted: #6E3963;
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -56,24 +45,262 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  background-color: #E7D4DC;
+  color: var(--color-plum);
 }
 
 body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  background-color: transparent;
+  color: var(--color-plum);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 
-/* Editorial serif heading helper */
 .font-display {
   font-family: var(--font-serif);
 }
 
-/* Modern Web Guidance: prevent-page-scroll-under-modal-dialog */
+/* =====================================================================
+   LIQUID-GLASS DESIGN SYSTEM (blur 16px, rgba(255,255,255,0.25), 22px)
+   ===================================================================== */
+
+.glass-card,
+.liquid-glass-card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background:
+    radial-gradient(
+      circle at 6% 6%,
+      rgba(255, 255, 255, 0.48) 0%,
+      rgba(255, 255, 255, 0) 42%
+    ),
+    radial-gradient(
+      circle at 96% 96%,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0) 38%
+    ),
+    rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(16px) saturate(132%);
+  backdrop-filter: blur(16px) saturate(132%);
+  box-shadow:
+    0 8px 32px rgba(92, 22, 78, 0.12),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.86),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.28);
+}
+
+/* Top specular light edge along the upper glass rim */
+.glass-card::before,
+.liquid-glass-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 20px;
+  top: 0;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg var(--in-oklab),
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.94) 30%,
+    rgba(255, 255, 255, 0.94) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+@supports not (backdrop-filter: blur(16px)) {
+  .glass-card,
+  .liquid-glass-card {
+    background: rgba(255, 248, 252, 0.9);
+  }
+}
+
+/* Rounded Pill Glass Navbar & Badges */
+.liquid-glass-nav-pill {
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  background:
+    radial-gradient(
+      circle at 12% 10%,
+      rgba(255, 255, 255, 0.52) 0%,
+      rgba(255, 255, 255, 0) 48%
+    ),
+    rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(16px) saturate(138%);
+  backdrop-filter: blur(16px) saturate(138%);
+  box-shadow:
+    0 8px 28px rgba(92, 22, 78, 0.12),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.32);
+}
+
+/* Nested Glass Tile / Option Row */
+.liquid-glass-subcard {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.78),
+    0 4px 14px rgba(92, 22, 78, 0.06);
+}
+
+/* Frosted Glass Toast Notification */
+.glass-toast {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  background:
+    radial-gradient(
+      circle at 8% 10%,
+      rgba(255, 255, 255, 0.58) 0%,
+      rgba(255, 255, 255, 0) 50%
+    ),
+    rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow:
+    0 12px 34px rgba(92, 22, 78, 0.18),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.92);
+  animation: toast-rise 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toast-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Unified Liquid-Glass Form Input (WCAG >= 4.5:1 contrast with #5C164E text) */
+.liquid-glass-input,
+.form-control {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(92, 22, 78, 0.34);
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  padding: 0.7rem 0.95rem;
+  font-size: 0.92rem;
+  color: #5C164E;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.72);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.liquid-glass-input::placeholder,
+.form-control::placeholder {
+  color: rgba(92, 22, 78, 0.65);
+}
+
+.liquid-glass-input:hover,
+.form-control:hover {
+  border-color: rgba(92, 22, 78, 0.56);
+  background: rgba(255, 255, 255, 0.44);
+}
+
+.liquid-glass-input:focus,
+.form-control:focus {
+  outline: none;
+  border-color: #5C164E;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 0 0 3px rgba(92, 22, 78, 0.16),
+    inset 0 1px 2px rgba(255, 255, 255, 0.88);
+}
+
+/* Locked #5C164E Primary Action Button */
+.btn-plum-solid {
+  border-radius: 12px;
+  background-color: #5C164E;
+  color: #FFFDFB;
+  box-shadow:
+    0 8px 24px rgba(92, 22, 78, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.btn-plum-solid:hover:not(:disabled) {
+  background-color: #440F3A;
+  box-shadow:
+    0 12px 28px rgba(68, 15, 58, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Secondary Translucent Glass CTA Button */
+.btn-plum-glass-secondary {
+  border-radius: 12px;
+  border: 1px solid rgba(92, 22, 78, 0.45);
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(118, 44, 102, 0.56) 0%,
+    rgba(92, 22, 78, 0.66) 100%
+  );
+  color: #FFFDFB;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.52);
+}
+
+.btn-plum-glass-secondary:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(92, 22, 78, 0.78) 0%,
+    rgba(68, 15, 58, 0.86) 100%
+  );
+}
+
+/* Natural Interactions Feedback */
+:where(button, .btn-tactile) {
+  transition:
+    box-shadow 160ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    scale 140ms ease-out;
+}
+
+:where(button:not(:disabled), .btn-tactile):active {
+  scale: 0.98;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #5C164E;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-lift,
+  .glass-hover-lift {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.22s ease,
+      background-color 0.22s ease;
+  }
+
+  .card-lift:hover,
+  .glass-hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 16px 40px rgba(92, 22, 78, 0.18),
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.94);
+    border-color: rgba(255, 255, 255, 0.78);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Native Modal & Drawer Glass Backdrop */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -81,11 +308,11 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(54, 16, 43, 0.42);
-  backdrop-filter: blur(3px);
+  background-color: rgba(54, 14, 46, 0.36);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
-/* Smooth modal/drawer entrance */
 dialog[open] {
   animation: dialog-fade-in 0.22s ease-out;
 }
@@ -99,40 +326,15 @@ dialog[open] {
   }
 }
 
-/* Modern Web Guidance: navbar active page underline (high-contrast non-color-only indicator) */
-.site-nav-link {
-  position: relative;
-  color: var(--text-secondary);
-  transition: color 0.2s ease;
-}
-
-.site-nav-link:hover {
-  color: var(--text-primary);
-}
-
-.site-nav-link[aria-current="page"] {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.site-nav-link[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: -4px;
-  border-block-end: 2px solid currentColor;
-}
-
-/* Modern Web Guidance: anchor-positioning-tab-underline + static fallback */
+/* Editorial Underline Tablist (CSS Anchor Positioning + Fallback) */
 .editorial-tablist {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.5rem;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: inline proximity;
-  border-block-end: 1px solid var(--border-subtle);
 }
 
 .editorial-tablist > li {
@@ -151,7 +353,7 @@ dialog[open] {
   inset-block-start: calc(anchor(self-end) - 2.5px);
   inset-inline-start: anchor(self-start);
   inset-inline-end: anchor(self-end);
-  border-block-end: 2.5px solid var(--text-primary);
+  border-block-end: 2.5px solid #5C164E;
   pointer-events: none;
 }
 
@@ -167,29 +369,11 @@ dialog[open] {
   }
 
   .editorial-tablist > li.is-active {
-    border-block-end: 2.5px solid var(--text-primary);
+    border-block-end: 2.5px solid #5C164E;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .card-lift {
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.25s ease;
-  }
-
-  .card-lift:hover {
-    transform: translateY(-3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-/* Modern Web Guidance: card (container query + stretched primary link + independent actions) */
+/* Product Card Stretched Link & Independent Buttons */
 .product-card {
   container-type: inline-size;
   position: relative;
@@ -207,9 +391,9 @@ dialog[open] {
 }
 
 .product-card:has(a.card-link:focus-visible) {
-  outline: 2px solid var(--text-primary);
+  outline: 2px solid #5C164E;
   outline-offset: 4px;
-  border-radius: 14px;
+  border-radius: 22px;
 }
 
 .product-card:has(a.card-link) a:not(.card-link),
@@ -218,10 +402,10 @@ dialog[open] {
   z-index: 2;
 }
 
-/* Modern Web Guidance: validate-input-after-interaction */
+/* Form Validation After Interaction */
 .field-hint {
   display: block;
-  color: var(--text-muted);
+  color: rgba(92, 22, 78, 0.72);
   font-size: 0.78rem;
   margin-bottom: 0.35rem;
 }
@@ -230,31 +414,14 @@ dialog[open] {
   display: none;
   align-items: center;
   gap: 0.35rem;
-  color: #b43c2e;
+  color: #991B1B;
   font-size: 0.8rem;
   margin-top: 0.35rem;
 }
 
-.form-control {
-  width: 100%;
-  border-radius: 0.5rem;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-elevated);
-  padding: 0.65rem 0.9rem;
-  font-size: 0.92rem;
-  color: var(--text-primary);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.form-control:focus {
-  outline: none;
-  border-color: var(--text-primary);
-  box-shadow: 0 0 0 3px rgba(74, 25, 60, 0.12);
-}
-
 .form-control:is(:user-invalid, .user-invalid-fallback) {
-  border-color: #b43c2e;
-  background-color: #fdf2f0;
+  border-color: #B43C2E;
+  background-color: rgba(254, 242, 242, 0.78);
 }
 
 .form-control:is(:user-invalid, .user-invalid-fallback) + .error-msg {
@@ -262,10 +429,10 @@ dialog[open] {
 }
 
 .form-control:is(:user-valid, .user-valid-fallback) {
-  border-color: var(--accent-sage);
+  border-color: var(--color-sage);
 }
 
-/* Visually hidden utility for screen reader live regions */
+/* Visually hidden utility */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -278,14 +445,6 @@ dialog[open] {
   white-space: nowrap !important;
 }
 
-/* Subtle sunlit linen & soft lavender ambient backdrop */
-.sunlit-linen {
-  background-image:
-    radial-gradient(circle at 82% 18%, rgba(234, 218, 238, 0.52) 0%, transparent 48%),
-    radial-gradient(circle at 12% 88%, rgba(244, 232, 220, 0.55) 0%, transparent 45%);
-}
-
-/* Hide horizontal scrollbar on clean tab scrollers */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -294,7 +453,27 @@ dialog[open] {
   scrollbar-width: none;
 }
 
-/* Modern Web Guidance: drag (Safari -webkit-user-select fallback + touch-action) */
+/* Aesthetic thin plum scrollbar for frosted-glass lists (7 wrapping options) */
+.glass-thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(92, 22, 78, 0.36) rgba(255, 255, 255, 0.16);
+}
+.glass-thin-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.glass-thin-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+.glass-thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(92, 22, 78, 0.36);
+  border-radius: 999px;
+}
+.glass-thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(92, 22, 78, 0.58);
+}
+
+/* Drag & Bouquet Isolation */
 .stem-drag-handle {
   cursor: grab;
   touch-action: none;
@@ -306,31 +485,45 @@ dialog[open] {
   cursor: grabbing;
 }
 
-/* Modern Web Guidance: interactions-in-complex-layouts (isolate reflows during drag) */
-.builder-panel-isolated {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 320px auto 720px;
+/* Horizontal Swipeable Flower Stem Carousel */
+.stem-carousel-track {
+  display: flex;
+  gap: 0.55rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  padding-block: 2px 4px;
 }
 
-@supports not (content-visibility: auto) {
-  .builder-panel-isolated {
-    contain: layout style paint;
+.stem-carousel-track > [role="group"] {
+  flex: 0 0 calc((100% - 1.1rem) / 3);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stem-carousel-track {
+    scroll-behavior: smooth;
   }
 }
 
-/* Modern Web Guidance: responsive-table (sticky headers + @container stacked cards) */
+/* Glass Admin Responsive Table */
 .admin-table-wrapper {
   overflow: auto;
   max-inline-size: 100%;
   max-block-size: min(640px, 75dvh);
   container-type: inline-size;
-  border-radius: 16px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 32px rgba(92, 22, 78, 0.12);
 }
 
 .admin-table-wrapper:focus-visible {
-  outline: 2px solid var(--text-primary);
+  outline: 2px solid #5C164E;
   outline-offset: 2px;
 }
 
@@ -346,7 +539,9 @@ dialog[open] {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: #F5EDE5;
+  background: rgba(255, 250, 253, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .admin-table thead th {
@@ -355,8 +550,8 @@ dialog[open] {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--text-secondary);
-  border-block-end: 1px solid var(--border-subtle);
+  color: #5C164E;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.65);
   white-space: nowrap;
 }
 
@@ -364,25 +559,25 @@ dialog[open] {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  background: var(--bg-elevated);
+  background: rgba(255, 252, 254, 0.56);
   padding: 0.9rem 1rem;
   font-weight: 700;
-  color: var(--text-primary);
-  border-block-end: 1px solid var(--border-subtle);
+  color: #5C164E;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.45);
   vertical-align: top;
   white-space: nowrap;
 }
 
 .admin-table tbody td {
   padding: 0.9rem 1rem;
-  color: var(--text-secondary);
-  border-block-end: 1px solid var(--border-subtle);
+  color: #4D1842;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.45);
   vertical-align: top;
 }
 
 .admin-table tbody tr:hover th,
 .admin-table tbody tr:hover td {
-  background: #FBF6F0;
+  background: rgba(255, 255, 255, 0.42);
 }
 
 @container (width < 740px) {
@@ -401,18 +596,18 @@ dialog[open] {
 
   .admin-table tbody tr {
     margin: 0.75rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
     overflow: hidden;
-    background: var(--bg-elevated);
+    background: rgba(255, 255, 255, 0.32);
   }
 
   .admin-table tbody th {
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
-    background: #F5EDE5;
-    border-block-end: 1px solid var(--border-subtle);
+    background: rgba(255, 250, 253, 0.78);
+    border-block-end: 1px solid rgba(255, 255, 255, 0.6);
   }
 
   .admin-table tbody td {
@@ -428,7 +623,7 @@ dialog[open] {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--color-plum-muted);
   }
 
   .admin-table tbody td:nth-child(3)::before {
@@ -437,7 +632,7 @@ dialog[open] {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--color-plum-muted);
   }
 
   .admin-table tbody td:nth-child(4)::before {
@@ -446,7 +641,7 @@ dialog[open] {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--color-plum-muted);
   }
 
   .admin-table tbody td:nth-child(5)::before {
@@ -455,7 +650,7 @@ dialog[open] {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--color-plum-muted);
   }
 
   .admin-table tbody td:nth-child(6)::before {
@@ -464,191 +659,6 @@ dialog[open] {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
-  }
-}
-
-/* =====================================================================
-   LIQUID-GLASS EDITORIAL SYSTEM (Modern Web Guidance: visual-effects + natural-interactions + carousel)
-   ===================================================================== */
-
-/* Tactile button & link interaction feedback (natural-interactions) */
-:where(button, .btn-tactile) {
-  transition:
-    box-shadow 160ms ease-out,
-    background-color 160ms ease-out,
-    border-color 160ms ease-out,
-    color 160ms ease-out,
-    scale 140ms ease-out;
-}
-
-:where(button:not(:disabled), .btn-tactile):active {
-  scale: 0.98;
-}
-
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid #4B0E36;
-  outline-offset: 3px;
-}
-
-/* Primary Translucent Frosted Liquid-Glass Card */
-.liquid-glass-card {
-  position: relative;
-  border-radius: 24px;
-  border: 1.25px solid rgba(255, 255, 255, 0.84);
-  background: linear-gradient(
-    135deg var(--in-oklab),
-    rgba(255, 250, 253, 0.56) 0%,
-    rgba(247, 233, 243, 0.34) 55%,
-    rgba(255, 248, 252, 0.46) 100%
-  );
-  -webkit-backdrop-filter: blur(20px) saturate(138%);
-  backdrop-filter: blur(20px) saturate(138%);
-  box-shadow:
-    0 24px 56px rgba(62, 10, 44, 0.15),
-    0 4px 16px rgba(62, 10, 44, 0.06),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.45);
-}
-
-/* Top specular glint along the upper glass rim */
-.liquid-glass-card::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset-inline: 18px;
-  top: 0;
-  height: 1.5px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg var(--in-oklab),
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.98) 32%,
-    rgba(255, 255, 255, 0.98) 68%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
-/* Centered Floating Frosted-Glass Pill Navbar */
-.liquid-glass-nav-pill {
-  border-radius: 9999px;
-  border: 1.25px solid rgba(255, 255, 255, 0.88);
-  background: linear-gradient(
-    180deg var(--in-oklab),
-    rgba(255, 252, 254, 0.58) 0%,
-    rgba(248, 236, 245, 0.38) 100%
-  );
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-  box-shadow:
-    0 10px 30px rgba(64, 12, 46, 0.09),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.42);
-}
-
-/* Frosted Inner Tile / Option Row inside Liquid-Glass Cards */
-.liquid-glass-subcard {
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  background: linear-gradient(
-    135deg var(--in-oklab),
-    rgba(255, 252, 254, 0.42) 0%,
-    rgba(248, 235, 244, 0.22) 100%
-  );
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.82),
-    0 4px 12px rgba(64, 12, 46, 0.05);
-}
-
-/* Translucent Liquid-Glass Form Field (WCAG >= 4.5:1 text & placeholder contrast) */
-.liquid-glass-input {
-  width: 100%;
-  border-radius: 10px;
-  border: 1px solid rgba(75, 14, 54, 0.36);
-  background: rgba(255, 250, 253, 0.34);
-  padding: 0.72rem 0.95rem;
-  font-size: 0.92rem;
-  color: #4B0E36;
-  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.65);
-  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.liquid-glass-input::placeholder {
-  color: rgba(75, 14, 54, 0.66);
-}
-
-.liquid-glass-input:hover {
-  border-color: rgba(75, 14, 54, 0.56);
-  background: rgba(255, 252, 254, 0.44);
-}
-
-.liquid-glass-input:focus {
-  outline: none;
-  border-color: #4B0E36;
-  background: rgba(255, 252, 254, 0.58);
-  box-shadow:
-    0 0 0 3px rgba(86, 13, 61, 0.16),
-    inset 0 1px 2px rgba(255, 255, 255, 0.85);
-}
-
-/* Deep Mulberry Primary CTA Button */
-.btn-plum-solid {
-  border-radius: 11px;
-  background-color: #560D3D;
-  color: #FFFDFB;
-  box-shadow:
-    0 10px 24px rgba(86, 13, 61, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-
-.btn-plum-solid:hover:not(:disabled) {
-  background-color: #3E082B;
-  box-shadow:
-    0 12px 28px rgba(62, 8, 43, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
-}
-
-/* Secondary Translucent Glass CTA Button (with >= 4.5:1 contrast for ivory label) */
-.btn-plum-glass-secondary {
-  border-radius: 11px;
-  border: 1px solid rgba(75, 14, 54, 0.44);
-  background: linear-gradient(
-    180deg var(--in-oklab),
-    rgba(116, 48, 92, 0.54) 0%,
-    rgba(88, 28, 67, 0.62) 100%
-  );
-  color: #FFFDFB;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.52);
-}
-
-.btn-plum-glass-secondary:hover:not(:disabled) {
-  background: linear-gradient(
-    180deg var(--in-oklab),
-    rgba(96, 30, 74, 0.72) 0%,
-    rgba(75, 14, 54, 0.80) 100%
-  );
-  border-color: rgba(75, 14, 54, 0.68);
-}
-
-/* Horizontal Swipeable Flower Stem Carousel (modern-web-guidance: carousel + natural-interactions) */
-.stem-carousel-track {
-  display: flex;
-  gap: 0.65rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  touch-action: manipulation;
-  padding-block: 2px 4px;
-}
-
-.stem-carousel-track > [role="group"] {
-  flex: 0 0 calc((100% - 1.3rem) / 3);
-  min-width: 0;
-  scroll-snap-align: start;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .stem-carousel-track {
-    scroll-behavior: smooth;
+    color: var(--color-plum-muted);
   }
 }

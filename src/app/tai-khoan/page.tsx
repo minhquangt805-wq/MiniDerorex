@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useStore } from "@/context/StoreContext";
-import { formatVND } from "@/data/catalog";
+import { VISIBLE_PRODUCTS, formatVND } from "@/data/catalog";
 import type { OrderStatus, ServerOrder } from "@/lib/serverStore";
 
 const STATUS_BADGE: Record<
@@ -34,7 +34,7 @@ const STATUS_BADGE: Record<
   },
   crafting: {
     label: "Đang móc & gói",
-    badgeClass: "bg-[#F2EBF5] text-[#4A193C] border-[#D8C2DF]",
+    badgeClass: "bg-white/40 text-[#5C164E] border-[#D8C2DF]",
     step: 2,
   },
   shipping: {
@@ -117,7 +117,7 @@ export default function CustomerAccountPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1160px] px-4 py-20 text-center text-sm text-[#8F7484]">
+      <div className="mx-auto max-w-[1160px] px-4 pt-[110px] pb-20 text-center text-sm text-[#6E3963]">
         Đang kiểm tra phiên đăng nhập...
       </div>
     );
@@ -125,21 +125,21 @@ export default function CustomerAccountPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-[580px] px-4 py-16 text-center">
-        <div className="rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] p-8 shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F2EBF5] text-[#4A193C]">
+      <div className="mx-auto max-w-[580px] px-4 pt-[110px] pb-16 text-center">
+        <div className="glass-card p-8 shadow-sm">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/40 text-[#5C164E]">
             <User className="h-7 w-7" />
           </div>
-          <h1 className="font-display mt-4 text-3xl font-bold italic text-[#4A193C]">
+          <h1 className="font-display mt-4 text-3xl font-bold italic text-[#5C164E]">
             Đăng Nhập Để Xem Đơn Hàng
           </h1>
-          <p className="mt-2 text-sm text-[#6A495F]">
+          <p className="mt-2 text-sm text-[#5C164E]">
             Vui lòng đăng nhập tài khoản Khách hàng hoặc Quản trị để xem lịch sử
             đặt hàng và theo dõi tiến độ giao hoa len.
           </p>
           <Link
             href="/dang-nhap?next=/tai-khoan"
-            className="mt-6 inline-flex items-center gap-2 rounded-[5px] bg-[#4A193C] px-7 py-3 text-sm font-semibold text-[#FBF6F0] hover:bg-[#36102B]"
+            className="mt-6 inline-flex items-center gap-2 rounded-[5px] bg-[#5C164E] px-7 py-3 text-sm font-semibold text-[#FBF6F0] hover:bg-[#440F3A]"
           >
             <span>Đi tới trang Đăng nhập</span>
           </Link>
@@ -149,23 +149,23 @@ export default function CustomerAccountPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1180px] px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1180px] px-4 pt-[92px] pb-12 sm:px-6 lg:px-8">
       {/* Top Profile Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] p-6 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 glass-card p-6 shadow-2xs">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#4A193C] font-display text-2xl font-bold text-[#FBF6F0]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#5C164E] font-display text-2xl font-bold text-[#FBF6F0]">
             {user.name.charAt(0).toUpperCase()}
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-3xl font-bold text-[#4A193C]">
+              <h1 className="font-display text-3xl font-bold text-[#5C164E]">
                 {user.name}
               </h1>
               <span
                 className={`inline-flex items-center gap-1 rounded px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
                   user.role === "admin"
-                    ? "bg-[#4A193C] text-[#F6D58E]"
-                    : "bg-[#F2EBF5] text-[#4A193C]"
+                    ? "bg-[#5C164E] text-[#F6D58E]"
+                    : "bg-white/40 text-[#5C164E]"
                 }`}
               >
                 {user.role === "admin" ? (
@@ -181,7 +181,7 @@ export default function CustomerAccountPage() {
                 )}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[#6A495F]">
+            <p className="mt-1 text-xs text-[#5C164E]">
               {user.email}
               {user.phone ? ` • ${user.phone}` : ""}
             </p>
@@ -192,7 +192,7 @@ export default function CustomerAccountPage() {
           {user.role === "admin" && (
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-[5px] bg-[#DDA53E] px-4 py-2 text-xs font-bold text-[#36102B] hover:bg-[#E7B657]"
+              className="inline-flex items-center gap-1.5 rounded-[5px] bg-[#DFAA3B] px-4 py-2 text-xs font-bold text-[#440F3A] hover:bg-[#E7B657]"
             >
               <ShieldCheck className="h-4 w-4" />
               <span>Mở trang Quản trị Admin</span>
@@ -200,15 +200,15 @@ export default function CustomerAccountPage() {
           )}
           <Link
             href="/dat-theo-yeu-cau"
-            className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#EAE0D6] bg-[#FBF6F0] px-4 py-2 text-xs font-semibold text-[#4A193C] hover:border-[#4A193C]"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-white/55 bg-white/35 px-4 py-2 text-xs font-semibold text-[#5C164E] hover:border-[#5C164E]"
           >
-            <Wand2 className="h-3.5 w-3.5 text-[#DDA53E]" />
+            <Wand2 className="h-3.5 w-3.5 text-[#DFAA3B]" />
             <span>Tự mix bó hoa</span>
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#EAE0D6] px-4 py-2 text-xs font-semibold text-[#991B1B] hover:bg-[#FEF2F2]"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-white/55 px-4 py-2 text-xs font-semibold text-[#991B1B] hover:bg-[#FEF2F2]"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Đăng xuất</span>
@@ -220,38 +220,38 @@ export default function CustomerAccountPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         {/* Left: Saved Profile Info */}
         <aside className="space-y-4 lg:col-span-4">
-          <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-5">
-            <h2 className="font-display text-2xl font-bold text-[#4A193C]">
+          <div className="glass-card p-5">
+            <h2 className="font-display text-2xl font-bold text-[#5C164E]">
               Thông Tin Giao Hàng
             </h2>
-            <ul className="mt-4 space-y-3 text-xs text-[#6A495F]">
+            <ul className="mt-4 space-y-3 text-xs text-[#5C164E]">
               <li className="flex items-start gap-2.5">
-                <User className="mt-0.5 h-4 w-4 shrink-0 text-[#7A3B63]" />
+                <User className="mt-0.5 h-4 w-4 shrink-0 text-[#5C164E]" />
                 <div>
-                  <p className="text-[11px] text-[#8F7484]">Họ tên</p>
-                  <p className="font-semibold text-[#4A193C]">{user.name}</p>
+                  <p className="text-[11px] text-[#6E3963]">Họ tên</p>
+                  <p className="font-semibold text-[#5C164E]">{user.name}</p>
                 </div>
               </li>
               <li className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#7A3B63]" />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#5C164E]" />
                 <div>
-                  <p className="text-[11px] text-[#8F7484]">Số điện thoại</p>
-                  <p className="font-semibold text-[#4A193C]">
+                  <p className="text-[11px] text-[#6E3963]">Số điện thoại</p>
+                  <p className="font-semibold text-[#5C164E]">
                     {user.phone || "Chưa cập nhật"}
                   </p>
                 </div>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#7A3B63]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#5C164E]" />
                 <div>
-                  <p className="text-[11px] text-[#8F7484]">Địa chỉ mặc định</p>
-                  <p className="font-semibold text-[#4A193C]">
+                  <p className="text-[11px] text-[#6E3963]">Địa chỉ mặc định</p>
+                  <p className="font-semibold text-[#5C164E]">
                     {user.address || "Nhập trực tiếp khi đặt hàng"}
                   </p>
                 </div>
               </li>
             </ul>
-            <p className="mt-4 rounded-xl bg-[#F4ECE4] p-3 text-[11px] text-[#6A495F]">
+            <p className="mt-4 liquid-glass-subcard p-3 text-[11px] text-[#5C164E]">
               Thông tin này sẽ được tự động điền sẵn mỗi khi bạn đặt hàng tại
               trang <strong>Thanh toán</strong>.
             </p>
@@ -262,12 +262,12 @@ export default function CustomerAccountPage() {
         <section className="lg:col-span-8">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-3xl font-bold text-[#4A193C]">
+              <h2 className="font-display text-3xl font-bold text-[#5C164E]">
                 {user.role === "admin"
                   ? `Tất Cả Đơn Hàng (${orders.length})`
                   : `Đơn Hàng Của Bạn (${orders.length})`}
               </h2>
-              <p className="text-xs text-[#8F7484]">
+              <p className="text-xs text-[#6E3963]">
                 Trạng thái cập nhật trực tiếp từ xưởng DecoreX
               </p>
             </div>
@@ -275,7 +275,7 @@ export default function CustomerAccountPage() {
               type="button"
               onClick={loadOrders}
               disabled={fetching}
-              className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#EAE0D6] bg-[#FFFDFB] px-3.5 py-2 text-xs font-semibold text-[#4A193C] hover:border-[#4A193C]"
+              className="inline-flex items-center gap-1.5 rounded-[5px] border border-white/55 bg-white/35 px-3.5 py-2 text-xs font-semibold text-[#5C164E] hover:border-[#5C164E]"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${fetching ? "animate-spin" : ""}`}
@@ -285,25 +285,25 @@ export default function CustomerAccountPage() {
           </div>
 
           {orders.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[#D6C4B8] bg-[#FFFDFB] p-10 text-center">
-              <ShoppingBag className="mx-auto h-10 w-10 text-[#8F7484]" />
-              <p className="font-display mt-3 text-2xl font-bold text-[#4A193C]">
+            <div className="glass-card p-10 text-center">
+              <ShoppingBag className="mx-auto h-10 w-10 text-[#6E3963]" />
+              <p className="font-display mt-3 text-2xl font-bold text-[#5C164E]">
                 Bạn chưa có đơn hàng nào
               </p>
-              <p className="mt-1 text-xs text-[#6A495F]">
-                Khám phá 240 mẫu hoa len có sẵn hoặc tự tay mix bó hoa len tặng
+              <p className="mt-1 text-xs text-[#5C164E]">
+                Khám phá {VISIBLE_PRODUCTS.length} mẫu hoa len có sẵn hoặc tự tay mix bó hoa len tặng
                 người thương nhé!
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/san-pham"
-                  className="rounded-[5px] bg-[#4A193C] px-6 py-2.5 text-xs font-semibold text-[#FBF6F0] hover:bg-[#36102B]"
+                  className="rounded-[5px] bg-[#5C164E] px-6 py-2.5 text-xs font-semibold text-[#FBF6F0] hover:bg-[#440F3A]"
                 >
                   Xem cửa hàng
                 </Link>
                 <Link
                   href="/dat-theo-yeu-cau"
-                  className="rounded-[5px] border border-[#4A193C] px-6 py-2.5 text-xs font-semibold text-[#4A193C] hover:bg-[#F2EBF5]"
+                  className="rounded-[5px] border border-[#5C164E] px-6 py-2.5 text-xs font-semibold text-[#5C164E] hover:bg-white/40"
                 >
                   Tự mix bó hoa
                 </Link>
@@ -317,14 +317,14 @@ export default function CustomerAccountPage() {
                 return (
                   <article
                     key={order.orderCode}
-                    className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-5 shadow-2xs"
+                    className="glass-card p-5 shadow-2xs"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE0D6] pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/55 pb-3">
                       <div>
-                        <span className="font-mono text-sm font-bold text-[#4A193C]">
+                        <span className="font-mono text-sm font-bold text-[#5C164E]">
                           #{order.orderCode}
                         </span>
-                        <span className="ml-2 text-xs text-[#8F7484]">
+                        <span className="ml-2 text-xs text-[#6E3963]">
                           {new Date(order.createdAt).toLocaleString("vi-VN")}
                         </span>
                       </div>
@@ -346,8 +346,8 @@ export default function CustomerAccountPage() {
                               key={st.key}
                               className={`flex flex-col items-center rounded-xl p-2 text-center ${
                                 reached
-                                  ? "bg-[#F2EBF5] text-[#4A193C]"
-                                  : "bg-[#FBF6F0] text-[#A892A0]"
+                                  ? "bg-white/40 text-[#5C164E]"
+                                  : "bg-white/35 text-[#A892A0]"
                               }`}
                             >
                               <Icon className="h-4 w-4" />
@@ -365,7 +365,7 @@ export default function CustomerAccountPage() {
                       {order.items.map((it) => (
                         <li
                           key={it.key}
-                          className="flex items-start gap-3 rounded-xl bg-[#FBF6F0] p-2.5"
+                          className="flex items-start gap-3 liquid-glass-subcard p-2.5"
                         >
                           {it.image && (
                             <img
@@ -375,22 +375,22 @@ export default function CustomerAccountPage() {
                             />
                           )}
                           <div className="min-w-0 flex-1 text-xs">
-                            <p className="font-semibold text-[#4A193C]">
+                            <p className="font-semibold text-[#5C164E]">
                               {it.name} × {it.quantity}
                             </p>
-                            <p className="text-[11px] text-[#6A495F]">
+                            <p className="text-[11px] text-[#5C164E]">
                               {it.colorName}
                               {it.packagingLabel
                                 ? ` • ${it.packagingLabel}`
                                 : ""}
                             </p>
                             {it.cardMessage && (
-                              <p className="mt-0.5 italic text-[#7A3B63]">
+                              <p className="mt-0.5 italic text-[#5C164E]">
                                 Thiệp: &ldquo;{it.cardMessage}&rdquo;
                               </p>
                             )}
                           </div>
-                          <span className="shrink-0 text-xs font-bold text-[#4A193C]">
+                          <span className="shrink-0 text-xs font-bold text-[#5C164E]">
                             {formatVND(
                               (it.basePrice + it.extraPrice) * it.quantity
                             )}
@@ -400,14 +400,14 @@ export default function CustomerAccountPage() {
                     </ul>
 
                     {order.adminNote && (
-                      <div className="mt-3 rounded-xl border border-[#DDD0D8] bg-[#F2EBF5]/60 px-3.5 py-2 text-xs text-[#4A193C]">
+                      <div className="mt-3 rounded-xl border border-white/60 bg-white/40/60 px-3.5 py-2 text-xs text-[#5C164E]">
                         <strong>Phản hồi từ xưởng DecoreX:</strong>{" "}
                         {order.adminNote}
                       </div>
                     )}
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE0D6] pt-3 text-xs">
-                      <div className="text-[#6A495F]">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/55 pt-3 text-xs">
+                      <div className="text-[#5C164E]">
                         <span>{order.paymentMethod}</span> •{" "}
                         <span>{order.address}</span>
                       </div>
@@ -423,7 +423,7 @@ export default function CustomerAccountPage() {
                             <span>Hủy đơn</span>
                           </button>
                         )}
-                        <span className="text-sm font-bold text-[#4A193C]">
+                        <span className="text-sm font-bold text-[#5C164E]">
                           Tổng: {formatVND(order.total)}
                         </span>
                       </div>

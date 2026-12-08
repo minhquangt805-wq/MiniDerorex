@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Cormorant_Garamond } from "next/font/google";
+import { Lora, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { DynamicBackground } from "@/components/DynamicBackground";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -10,27 +11,27 @@ import { QuickViewModal } from "@/components/QuickViewModal";
 import { SearchModal } from "@/components/SearchModal";
 import { Toast } from "@/components/Toast";
 import { FormValidationBridge } from "@/components/FormValidationBridge";
-import { SITE_CONFIG } from "@/data/catalog";
+import { SITE_CONFIG, TOTAL_VARIANTS, VISIBLE_PRODUCTS } from "@/data/catalog";
 
-const cormorant = Cormorant_Garamond({
+const playfair = Playfair_Display({
   subsets: ["latin", "vietnamese"],
   weight: ["500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-playfair",
   display: "swap",
 });
 
-const beVietnam = Be_Vietnam_Pro({
+const lora = Lora({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-be-vietnam",
+  style: ["normal", "italic"],
+  variable: "--font-lora",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: `${SITE_CONFIG.brandName} — Hoa Len Thủ Công & Xưởng Tự Mix Bó Hoa`,
-  description:
-    "DecoreX: Đầy đủ 240 mẫu hoa len handmade & 2.807 phân loại, bó hoa tai thỏ Bunny, hoa hướng dương tốt nghiệp, móc khóa len, chậu hoa để bàn và Xưởng Tự Mix Bó Hoa Thật.",
+  description: `DecoreX: Đầy đủ ${VISIBLE_PRODUCTS.length} mẫu hoa len handmade & ${TOTAL_VARIANTS.toLocaleString("vi-VN")} phân loại, bó hoa tai thỏ Bunny, hoa hướng dương tốt nghiệp, móc khóa len, chậu hoa để bàn và Xưởng Tự Mix Bó Hoa Thật.`,
 };
 
 export default function RootLayout({
@@ -41,14 +42,15 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${cormorant.variable} ${beVietnam.variable}`}
+      className={`${playfair.variable} ${lora.variable}`}
     >
-      <body className="min-h-dvh flex flex-col bg-[#FBF6F0] text-[#4A193C] antialiased">
+      <body className="min-h-dvh flex flex-col bg-transparent text-[#5C164E] antialiased">
         <AuthProvider>
           <StoreProvider>
+            <DynamicBackground />
             <FormValidationBridge />
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="relative z-10 flex-1">{children}</main>
             <Footer />
             <CartDrawer />
             <QuickViewModal />

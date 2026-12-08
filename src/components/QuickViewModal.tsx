@@ -2,8 +2,19 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ImageOff, Minus, Plus, ShoppingBag, Star, X } from "lucide-react";
-import { formatVND } from "@/data/catalog";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Star,
+  X,
+} from "lucide-react";
+import { ProductVariant, formatVND } from "@/data/catalog";
+import { FALLBACK_STUDIO_IMAGE } from "@/lib/productImages";
 import { useStore } from "@/context/StoreContext";
 import { ModalDialog } from "./ModalDialog";
 
@@ -14,6 +25,34 @@ export function QuickViewModal() {
   const [cardMessage, setCardMessage] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [photoIdx, setPhotoIdx] = useState(0);
+  const [variantPhotoOverride, setVariantPhotoOverride] = useState<string | null>(
+    null
+  );
+  const [failedPhotoSrc, setFailedPhotoSrc] = useState<string | null>(null);
+
+  const rawGallery =
+    quickViewProduct?.gallery && quickViewProduct.gallery.length > 0
+      ? quickViewProduct.gallery.filter(Boolean)
+      : quickViewProduct?.image
+        ? [quickViewProduct.image]
+        : [];
+  const hdOnly = rawGallery.filter((u) => u.includes("/images/decorex/hd/"));
+  const isHdProduct = hdOnly.length > 0;
+  const resolveVariantImage = (v: ProductVariant | undefined): string | null => {
+    if (!v?.image) return null;
+    if (isHdProduct && !v.image.includes("/images/decorex/hd/")) return null;
+    return v.image;
+  };
+
+  const gallery = [...(isHdProduct ? hdOnly : rawGallery)];
+  if (quickViewProduct) {
+    for (const v of quickViewProduct.variants) {
+      const vImg = resolveVariantImage(v);
+      if (vImg && !gallery.includes(vImg)) {
+        gallery.push(vImg);
+      }
+    }
+  }
 
   useEffect(() => {
     if (!quickViewProduct) return;
@@ -21,20 +60,76 @@ export function QuickViewModal() {
     setSelectedPkgIndex(0);
     setCardMessage("");
     setQuantity(1);
-    setPhotoIdx(0);
+    setVariantPhotoOverride(null);
+    setFailedPhotoSrc(null);
+    const firstVarImg = quickViewProduct.variants[0]?.image;
+    const rawGal =
+      quickViewProduct.gallery && quickViewProduct.gallery.length > 0
+        ? quickViewProduct.gallery.filter(Boolean)
+        : quickViewProduct.image
+          ? [quickViewProduct.image]
+          : [];
+    const hdGal = rawGal.filter((u) => u.includes("/images/decorex/hd/"));
+    const isHd = hdGal.length > 0;
+    const initGal = [...(isHd ? hdGal : rawGal)];
+    for (const v of quickViewProduct.variants) {
+      if (
+        v.image &&
+        (!isHd || v.image.includes("/images/decorex/hd/")) &&
+        !initGal.includes(v.image)
+      ) {
+        initGal.push(v.image);
+      }
+    }
+    const validFirstVarImg =
+      firstVarImg && (!isHd || firstVarImg.includes("/images/decorex/hd/"))
+        ? firstVarImg
+        : null;
+    const matchIdx = validFirstVarImg ? initGal.indexOf(validFirstVarImg) : -1;
+    setPhotoIdx(matchIdx >= 0 ? matchIdx : 0);
   }, [quickViewProduct]);
 
-  const gallery =
-    quickViewProduct?.gallery && quickViewProduct.gallery.length > 0
-      ? quickViewProduct.gallery
-      : quickViewProduct
-        ? [quickViewProduct.image]
-        : [];
-  const activeImg = gallery[Math.min(photoIdx, Math.max(0, gallery.length - 1))] || quickViewProduct?.image || "";
+  const primaryCover = gallery[0] || quickViewProduct?.image || "";
+  const uniqueVariantImages = new Set(
+    (quickViewProduct?.variants || [])
+      .map((v) => resolveVariantImage(v) || primaryCover)
+      .filter(Boolean)
+  );
+  const hasDistinctVariantImages = uniqueVariantImages.size > 1;
+  const isSingleSharedImageMultiVariant =
+    (quickViewProduct?.variants.length || 0) > 1 && !hasDistinctVariantImages;
+
+  const activeImg =
+    variantPhotoOverride ||
+    gallery[Math.min(photoIdx, Math.max(0, gallery.length - 1))] ||
+    quickViewProduct?.image ||
+    "";
+  const displayImg =
+    activeImg && failedPhotoSrc !== activeImg
+      ? activeImg
+      : FALLBACK_STUDIO_IMAGE;
 
   const activeVariant =
     quickViewProduct?.variants[selectedVariantIdx] ||
     quickViewProduct?.variants[0];
+
+  const handleSelectVariant = (idx: number) => {
+    setSelectedVariantIdx(idx);
+    setFailedPhotoSrc(null);
+    const chosen = quickViewProduct?.variants[idx];
+    const vImg = resolveVariantImage(chosen);
+    if (vImg) {
+      const matchIdx = gallery.indexOf(vImg);
+      if (matchIdx >= 0) {
+        setPhotoIdx(matchIdx);
+        setVariantPhotoOverride(null);
+      } else {
+        setVariantPhotoOverride(vImg);
+      }
+    } else {
+      setVariantPhotoOverride(null);
+    }
+  };
   const pkg =
     quickViewProduct?.packagingOptions[selectedPkgIndex] ||
     quickViewProduct?.packagingOptions[0];
@@ -53,77 +148,84 @@ export function QuickViewModal() {
       variant="center"
     >
       {quickViewProduct && (
-        <div className="relative grid gap-6 p-5 sm:p-7 md:grid-cols-2">
+        <div className="relative grid gap-6 p-5 text-[#5C164E] sm:p-7 md:grid-cols-2">
           <button
             type="button"
             autoFocus
             onClick={closeQuickView}
             aria-label="Đóng cửa sổ xem nhanh"
-            className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#EAE0D6] bg-[#FFFDFB] text-[#6A495F] hover:text-[#4A193C]"
+            className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/70 bg-white/45 text-[#5C164E] hover:bg-white/75"
           >
             <X className="h-4 w-4" />
           </button>
 
-          {/* Image + Multi-Photo Mini Strip */}
           <div className="space-y-2.5">
-            <div className="aspect-square overflow-hidden rounded-2xl bg-[#F4ECE4] ring-1 ring-inset ring-[#4A193C]/6">
-              {activeImg ? (
-                <img
-                  src={activeImg}
-                  alt={quickViewProduct.name}
-                  width={quickViewProduct.imageWidth || 800}
-                  height={quickViewProduct.imageHeight || 800}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center text-[#8F7484]">
-                  <ImageOff className="h-8 w-8 text-[#7A3B63]/60" />
-                  <span className="text-xs font-semibold text-[#6A495F]">
-                    Chưa có ảnh gốc
+            <div className="relative aspect-square overflow-hidden rounded-[18px] border border-white/65 bg-white/35">
+              <img
+                key={displayImg}
+                src={displayImg}
+                alt={`${quickViewProduct.name}${activeVariant ? ` — ${activeVariant.name}` : ""}`}
+                width={quickViewProduct.imageWidth || 800}
+                height={quickViewProduct.imageHeight || 800}
+                onError={() => {
+                  if (activeImg) setFailedPhotoSrc(activeImg);
+                }}
+                className="h-full w-full object-cover"
+              />
+              {activeImg && activeVariant && (
+                <div className="pointer-events-none absolute bottom-2.5 left-2.5 max-w-[85%]">
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/75 bg-white/82 px-2.5 py-1 text-[10.5px] font-semibold text-[#5C164E] shadow-xs backdrop-blur-md">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B65A42]" />
+                    <span className="truncate">{activeVariant.name}</span>
                   </span>
-                  <span className="text-[11px]">{quickViewProduct.code}</span>
                 </div>
               )}
-            </div>
-            {gallery.length > 1 && (
-              <div className="flex gap-1.5 overflow-x-auto pb-1">
-                {gallery.map((src, idx) => (
+              {gallery.length > 1 && (
+                <>
                   <button
-                    key={`${src}-${idx}`}
                     type="button"
-                    onClick={() => setPhotoIdx(idx)}
-                    aria-label={`Xem ảnh ${idx + 1}`}
-                    className={`h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-[#F4ECE4] ${
-                      idx === photoIdx
-                        ? "border-[#7A3B63]"
-                        : "border-transparent opacity-70 hover:opacity-100"
-                    }`}
+                    onClick={() => {
+                      setVariantPhotoOverride(null);
+                      setFailedPhotoSrc(null);
+                      setPhotoIdx(
+                        (i) => (i - 1 + gallery.length) % gallery.length
+                      );
+                    }}
+                    aria-label="Ảnh trước"
+                    className="absolute left-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-white/70 text-[#5C164E] backdrop-blur-md hover:bg-white"
                   >
-                    <img
-                      src={src}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
+                    <ChevronLeft className="h-4 w-4" />
                   </button>
-                ))}
-              </div>
-            )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVariantPhotoOverride(null);
+                      setFailedPhotoSrc(null);
+                      setPhotoIdx((i) => (i + 1) % gallery.length);
+                    }}
+                    aria-label="Ảnh tiếp theo"
+                    className="absolute right-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-white/70 text-[#5C164E] backdrop-blur-md hover:bg-white"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Info */}
           <div className="flex flex-col justify-between">
             <div>
-              <span className="inline-block rounded-full bg-[#F2EBF5] px-3 py-1 text-[11px] font-medium text-[#7A3B63]">
+              <span className="inline-block rounded-full border border-white/65 bg-white/35 px-3 py-1 text-[11px] font-semibold text-[#5C164E]">
                 Mã {quickViewProduct.code} • {quickViewProduct.supplier}
               </span>
-              <h2 className="font-display mt-2.5 pr-8 text-3xl font-bold leading-tight text-[#4A193C]">
+              <h2 className="font-display mt-2.5 pr-8 text-3xl font-bold italic leading-tight text-[#5C164E]">
                 {quickViewProduct.name}
               </h2>
 
-              <div className="mt-2 flex items-center gap-2 text-xs text-[#6A495F]">
-                <div className="flex items-center gap-0.5 text-[#DDA53E]">
+              <div className="mt-2 flex items-center gap-2 text-xs text-[#5C164E]/80">
+                <div className="flex items-center gap-0.5 text-[#DFAA3B]">
                   <Star className="h-3.5 w-3.5 fill-current" />
-                  <span className="font-semibold text-[#4A193C]">
+                  <span className="font-semibold text-[#5C164E]">
                     {quickViewProduct.rating.toFixed(1)}
                   </span>
                 </div>
@@ -133,45 +235,71 @@ export function QuickViewModal() {
               </div>
 
               <div className="mt-3 flex items-baseline gap-2.5">
-                <span className="text-2xl font-bold text-[#4A193C]">
+                <span className="text-2xl font-bold text-[#5C164E]">
                   {formatVND(finalPrice)}
                 </span>
                 {activeVariant && (
-                  <span className="text-xs text-[#7D8C75]">
+                  <span className="text-xs font-medium text-[#3D5A35]">
                     (Kho còn {activeVariant.stock || "sẵn"} mẫu)
                   </span>
                 )}
               </div>
 
-              {/* Real DecoreX Variants Selector */}
               <div className="mt-4">
-                <p className="text-xs font-semibold text-[#4A193C]">
+                <p className="text-xs font-semibold text-[#5C164E]">
                   Chọn phân loại ({quickViewProduct.variants.length}):{" "}
-                  <span className="font-normal text-[#7A3B63]">
+                  <span className="font-normal text-[#5C164E]/80">
                     {activeVariant?.name}
                   </span>
                 </p>
-                <div className="mt-2 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto pr-1">
-                  {quickViewProduct.variants.map((variant, idx) => (
-                    <button
-                      key={`${variant.id}-${idx}`}
-                      type="button"
-                      onClick={() => setSelectedVariantIdx(idx)}
-                      className={`rounded-xl border px-2.5 py-1.5 text-[11.5px] transition-colors ${
-                        selectedVariantIdx === idx
-                          ? "border-[#4A193C] bg-[#4A193C] font-semibold text-[#FBF6F0]"
-                          : "border-[#EAE0D6] bg-[#FFFDFB] text-[#6A495F] hover:border-[#7A3B63]"
-                      }`}
-                    >
-                      {variant.name} • {formatVND(variant.price)}
-                    </button>
-                  ))}
+                {isSingleSharedImageMultiVariant && (
+                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] leading-snug text-[#5C164E]/75">
+                    <Info className="h-3 w-3 shrink-0 text-[#B65A42]" />
+                    <span>
+                      Ảnh minh họa kiểu dáng chung — chọn phân loại để xem giá
+                      &amp; quy cách
+                    </span>
+                  </p>
+                )}
+                <div className="mt-2 flex max-h-36 flex-wrap gap-1.5 overflow-y-auto pr-1">
+                  {quickViewProduct.variants.map((variant, idx) => {
+                    const active = selectedVariantIdx === idx;
+                    const thumb = hasDistinctVariantImages
+                      ? resolveVariantImage(variant)
+                      : null;
+                    return (
+                      <button
+                        key={`${variant.id}-${idx}`}
+                        type="button"
+                        onClick={() => handleSelectVariant(idx)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11.5px] transition-colors ${
+                          active
+                            ? "border-[#5C164E] bg-[#5C164E] font-semibold text-white"
+                            : "border-white/65 bg-white/35 text-[#5C164E] hover:bg-white/60"
+                        }`}
+                      >
+                        {thumb ? (
+                          <img
+                            src={thumb}
+                            alt={variant.name}
+                            width={20}
+                            height={20}
+                            className="h-5 w-5 shrink-0 rounded object-cover"
+                          />
+                        ) : (
+                          active && <Check className="h-3 w-3 shrink-0" />
+                        )}
+                        <span>
+                          {variant.name} • {formatVND(variant.price)}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Packaging Option */}
               <div className="mt-4">
-                <p className="text-xs font-semibold text-[#4A193C]">
+                <p className="text-xs font-semibold text-[#5C164E]">
                   Gói quà &amp; phụ kiện kèm theo:
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -182,8 +310,8 @@ export function QuickViewModal() {
                       onClick={() => setSelectedPkgIndex(idx)}
                       className={`rounded-full border px-3 py-1 text-[11.5px] transition-colors ${
                         selectedPkgIndex === idx
-                          ? "border-[#4A193C] bg-[#F2EBF5] font-semibold text-[#4A193C]"
-                          : "border-[#EAE0D6] bg-[#FFFDFB] text-[#6A495F] hover:border-[#C9B3BF]"
+                          ? "border-[#5C164E] bg-[#5C164E] font-semibold text-white"
+                          : "border-white/65 bg-white/35 text-[#5C164E] hover:bg-white/60"
                       }`}
                     >
                       {opt.label}
@@ -195,11 +323,10 @@ export function QuickViewModal() {
                 </div>
               </div>
 
-              {/* Card message */}
               <div className="mt-3.5">
                 <label
                   htmlFor="qv-card-note"
-                  className="text-xs font-semibold text-[#4A193C]"
+                  className="text-xs font-semibold text-[#5C164E]"
                 >
                   Lời nhắn viết thiệp miễn phí (tùy chọn)
                 </label>
@@ -210,29 +337,29 @@ export function QuickViewModal() {
                   value={cardMessage}
                   onChange={(e) => setCardMessage(e.target.value)}
                   placeholder="Chúc mừng sinh nhật bạn nhé..."
-                  className="mt-1 w-full rounded-xl border border-[#EAE0D6] bg-[#FFFDFB] px-3 py-2 text-xs text-[#4A193C] focus:border-[#7A3B63] focus:outline-none"
+                  className="liquid-glass-input mt-1 !py-2 !text-xs"
                 />
               </div>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center rounded-full border border-[#EAE0D6] bg-[#FFFDFB]">
+              <div className="inline-flex items-center rounded-full border border-white/75 bg-white/40">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Giảm số lượng"
-                  className="flex h-10 w-10 items-center justify-center text-[#6A495F]"
+                  className="flex h-10 w-10 items-center justify-center text-[#5C164E]"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="min-w-7 text-center text-sm font-semibold">
+                <span className="min-w-7 text-center text-sm font-bold">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
                   aria-label="Tăng số lượng"
-                  className="flex h-10 w-10 items-center justify-center text-[#6A495F]"
+                  className="flex h-10 w-10 items-center justify-center text-[#5C164E]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -253,7 +380,7 @@ export function QuickViewModal() {
                   });
                   closeQuickView();
                 }}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#4A193C] px-5 py-3 text-xs font-semibold text-[#FBF6F0] hover:bg-[#36102B]"
+                className="btn-plum-solid flex flex-1 items-center justify-center gap-2 px-5 py-3 text-xs font-semibold"
               >
                 <ShoppingBag className="h-4 w-4" />
                 <span>Thêm vào giỏ hàng</span>
@@ -263,7 +390,7 @@ export function QuickViewModal() {
             <Link
               href={`/san-pham/${quickViewProduct.slug}`}
               onClick={closeQuickView}
-              className="mt-3 text-center text-xs font-medium text-[#7A3B63] underline underline-offset-4 hover:text-[#4A193C]"
+              className="mt-3 text-center text-xs font-semibold text-[#5C164E] underline underline-offset-4 hover:opacity-80"
             >
               Xem trang chi tiết đầy đủ →
             </Link>

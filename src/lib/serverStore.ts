@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { cookies } from "next/headers";
 import { PRODUCTS } from "@/data/catalog";
@@ -82,8 +83,14 @@ interface DecoreXDatabase {
 }
 
 export const SESSION_COOKIE_NAME = "decorex_session";
-const DB_DIR = path.join(process.cwd(), "data-store");
+const IS_SERVERLESS_ENV = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DB_DIR = IS_SERVERLESS_ENV
+  ? path.join(os.tmpdir(), "decorex-data-store")
+  : path.join(process.cwd(), "data-store");
 const DB_FILE = path.join(DB_DIR, "decorex-db.json");
+let memoryFallbackDb: DecoreXDatabase | null = null;
 const SESSION_SECRET =
   process.env.DECOREX_SESSION_SECRET ||
   "decorex_local_rbac_hmac_secret_2026_v1";
@@ -235,8 +242,9 @@ export function readDb(): DecoreXDatabase {
   try {
     if (!fs.existsSync(DB_FILE)) {
       fs.mkdirSync(DB_DIR, { recursive: true });
-      const seed = buildSeedDatabase();
+      const seed = memoryFallbackDb || buildSeedDatabase();
       fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2), "utf-8");
+      memoryFallbackDb = seed;
       return seed;
     }
     const raw = fs.readFileSync(DB_FILE, "utf-8");
@@ -244,20 +252,31 @@ export function readDb(): DecoreXDatabase {
     if (!Array.isArray(parsed.users) || !Array.isArray(parsed.orders)) {
       throw new Error("Invalid DB schema");
     }
+    memoryFallbackDb = parsed;
     return parsed;
   } catch {
-    fs.mkdirSync(DB_DIR, { recursive: true });
-    const seed = buildSeedDatabase();
-    fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2), "utf-8");
+    const seed = memoryFallbackDb || buildSeedDatabase();
+    memoryFallbackDb = seed;
+    try {
+      fs.mkdirSync(DB_DIR, { recursive: true });
+      fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2), "utf-8");
+    } catch {
+      // Read-only filesystem fallback: keep database in memory cleanly
+    }
     return seed;
   }
 }
 
 export function writeDb(db: DecoreXDatabase): void {
-  fs.mkdirSync(DB_DIR, { recursive: true });
-  const tmpFile = `${DB_FILE}.${process.pid}.${Date.now()}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), "utf-8");
-  fs.renameSync(tmpFile, DB_FILE);
+  memoryFallbackDb = db;
+  try {
+    fs.mkdirSync(DB_DIR, { recursive: true });
+    const tmpFile = `${DB_FILE}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), "utf-8");
+    fs.renameSync(tmpFile, DB_FILE);
+  } catch {
+    // Keep updated state in memory if filesystem is non-writable
+  }
 }
 
 interface SessionPayload {

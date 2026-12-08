@@ -1,0 +1,11 @@
+# Exclude heavy local-only dev archives and build artifacts from Vercel upload
+# (100% of public/backgrounds/ and public/images/decorex/ are preserved!)
+node_modules
+.next
+data-import
+mockups
+_design-refs
+data-store
+*.log
+.DS_Store
+Thumbs.db

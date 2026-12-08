@@ -41,7 +41,7 @@ const STATUS_OPTIONS: { value: OrderStatus; label: string; pill: string }[] = [
   {
     value: "crafting",
     label: "Đang móc & gói",
-    pill: "bg-[#F2EBF5] text-[#4A193C] border-[#D8C2DF]",
+    pill: "bg-white/40 text-[#5C164E] border-[#D8C2DF]",
   },
   {
     value: "shipping",
@@ -159,7 +159,7 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1200px] px-4 py-20 text-center text-sm text-[#8F7484]">
+      <div className="mx-auto max-w-[1200px] px-4 pt-[110px] pb-20 text-center text-sm text-[#6E3963]">
         Đang kiểm tra quyền truy cập Quản trị viên...
       </div>
     );
@@ -168,23 +168,23 @@ export default function AdminDashboardPage() {
   // RBAC Guard 1: Guest -> must sign in as Admin
   if (!user) {
     return (
-      <div className="mx-auto max-w-[560px] px-4 py-16 text-center">
-        <div className="rounded-3xl border border-[#EAE0D6] bg-[#FFFDFB] p-8 shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#4A193C] text-[#F6D58E]">
+      <div className="mx-auto max-w-[560px] px-4 pt-[110px] pb-16 text-center">
+        <div className="glass-card p-8 shadow-sm">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#5C164E] text-[#F6D58E]">
             <Lock className="h-7 w-7" />
           </div>
-          <h1 className="font-display mt-4 text-3xl font-bold italic text-[#4A193C]">
+          <h1 className="font-display mt-4 text-3xl font-bold italic text-[#5C164E]">
             Khu Vực Quản Trị DecoreX
           </h1>
-          <p className="mt-2 text-sm text-[#6A495F]">
+          <p className="mt-2 text-sm text-[#5C164E]">
             Bạn cần đăng nhập bằng tài khoản <strong>Admin</strong> để truy cập
             bảng điều khiển đơn hàng và đối soát xưởng.
           </p>
           <Link
             href="/dang-nhap?next=/admin"
-            className="mt-6 inline-flex items-center gap-2 rounded-[5px] bg-[#4A193C] px-7 py-3 text-sm font-semibold text-[#FBF6F0] hover:bg-[#36102B]"
+            className="mt-6 inline-flex items-center gap-2 rounded-[5px] bg-[#5C164E] px-7 py-3 text-sm font-semibold text-[#FBF6F0] hover:bg-[#440F3A]"
           >
-            <ShieldCheck className="h-4 w-4 text-[#DDA53E]" />
+            <ShieldCheck className="h-4 w-4 text-[#DFAA3B]" />
             <span>Đăng nhập tài khoản Admin</span>
           </Link>
         </div>
@@ -195,18 +195,18 @@ export default function AdminDashboardPage() {
   // RBAC Guard 2: Customer logged in -> explicit 403 Forbidden screen
   if (user.role !== "admin") {
     return (
-      <div className="mx-auto max-w-[600px] px-4 py-16 text-center">
-        <div className="rounded-3xl border border-[#FCA5A5] bg-[#FFFDFB] p-8 shadow-sm">
+      <div className="mx-auto max-w-[600px] px-4 pt-[110px] pb-16 text-center">
+        <div className="glass-card border-[#FCA5A5] p-8 shadow-sm">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FEE2E2] text-[#991B1B]">
             <ShieldAlert className="h-7 w-7" />
           </div>
           <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-[#991B1B]">
             403 — Không có quyền truy cập
           </p>
-          <h1 className="font-display mt-1 text-3xl font-bold text-[#4A193C]">
+          <h1 className="font-display mt-1 text-3xl font-bold text-[#5C164E]">
             Trang này chỉ dành cho Admin
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6A495F]">
+          <p className="mt-2 text-sm leading-relaxed text-[#5C164E]">
             Bạn đang đăng nhập bằng tài khoản <strong>Khách hàng</strong> (
             <code>{user.email}</code>). Tài khoản Khách hàng chỉ được phép đặt
             hàng và xem đơn của chính mình tại <strong>/tai-khoan</strong>.
@@ -214,14 +214,14 @@ export default function AdminDashboardPage() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/tai-khoan"
-              className="rounded-[5px] bg-[#4A193C] px-6 py-2.5 text-xs font-semibold text-[#FBF6F0] hover:bg-[#36102B]"
+              className="rounded-[5px] bg-[#5C164E] px-6 py-2.5 text-xs font-semibold text-[#FBF6F0] hover:bg-[#440F3A]"
             >
               Về trang đơn hàng của tôi
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-[5px] border border-[#4A193C] px-6 py-2.5 text-xs font-semibold text-[#4A193C] hover:bg-[#F2EBF5]"
+              className="rounded-[5px] border border-[#5C164E] px-6 py-2.5 text-xs font-semibold text-[#5C164E] hover:bg-white/40"
             >
               Đổi sang tài khoản Admin
             </button>
@@ -232,18 +232,18 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
-      {/* Top Admin Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#6E345A]/30 bg-gradient-to-r from-[#4A193C] to-[#36102B] p-6 text-[#FBF6F0] shadow-[0_18px_42px_rgba(74,25,60,0.18)]">
+    <div className="mx-auto max-w-[1280px] px-4 pt-[92px] pb-12 sm:px-6 lg:px-8">
+      {/* Top Admin Glass Header Bar */}
+      <div className="glass-card flex flex-wrap items-center justify-between gap-4 p-6 text-[#5C164E]">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded bg-[#DDA53E] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#36102B]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#5C164E] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#F6D58E]">
             <ShieldCheck className="h-3.5 w-3.5" />
             Admin — Vận hành DecoreX
           </span>
-          <h1 className="font-display mt-2 text-3xl font-bold italic sm:text-4xl">
+          <h1 className="font-display mt-2 text-3xl font-bold italic text-[#5C164E] sm:text-4xl">
             Quản Lý Đơn Hàng &amp; Kho 3 Xưởng
           </h1>
-          <p className="mt-1 text-xs text-[#E6D1DF]">
+          <p className="mt-1 text-xs text-[#5C164E]/80">
             Đăng nhập bởi <strong>{user.name}</strong> ({user.email}) • Đồng bộ{" "}
             {PRODUCTS.length} sản phẩm &amp;{" "}
             {TOTAL_VARIANTS.toLocaleString("vi-VN")} phân loại
@@ -255,7 +255,7 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={loadAdminOrders}
             disabled={fetching}
-            className="inline-flex items-center gap-1.5 rounded-[5px] border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-[#FBF6F0] hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/70 bg-white/40 px-4 py-2 text-xs font-semibold text-[#5C164E] hover:bg-white/65"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${fetching ? "animate-spin" : ""}`}
@@ -265,7 +265,7 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-[5px] bg-[#FBF6F0] px-4 py-2 text-xs font-bold text-[#4A193C] hover:bg-[#F2EBF5]"
+            className="btn-plum-solid inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Đăng xuất</span>
@@ -275,61 +275,61 @@ export default function AdminDashboardPage() {
 
       {/* KPI Metrics Row */}
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#8F7484]">
+        <div className="glass-card p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
             <span>Tổng đơn hàng</span>
-            <ClipboardList className="h-4 w-4 text-[#7A3B63]" />
+            <ClipboardList className="h-4 w-4 text-[#5C164E]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#4A193C]">
+          <p className="mt-2 text-2xl font-bold text-[#5C164E]">
             {stats?.totalOrders ?? orders.length}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6A495F]">
+          <p className="mt-0.5 text-[11px] text-[#5C164E]">
             {stats?.customerCount ?? 1} tài khoản khách hàng
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#8F7484]">
+        <div className="glass-card p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
             <span>Đơn chờ xác nhận</span>
-            <Clock className="h-4 w-4 text-[#DDA53E]" />
+            <Clock className="h-4 w-4 text-[#DFAA3B]" />
           </div>
           <p className="mt-2 text-2xl font-bold text-[#92400E]">
             {stats?.pendingCount ?? 0}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6A495F]">
+          <p className="mt-0.5 text-[11px] text-[#5C164E]">
             Cần duyệt &amp; báo xưởng móc
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#EAE0D6] bg-[#FFFDFB] p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#8F7484]">
+        <div className="glass-card p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
             <span>Doanh thu đơn hợp lệ</span>
             <TrendingUp className="h-4 w-4 text-[#6F8267]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#4A193C]">
+          <p className="mt-2 text-2xl font-bold text-[#5C164E]">
             {formatVND(stats?.totalRevenue ?? 0)}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6A495F]">
+          <p className="mt-0.5 text-[11px] text-[#5C164E]">
             Không tính đơn đã hủy
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#EAE0D6] bg-[#F2EBF5]/70 p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#6A495F]">
+        <div className="rounded-2xl border border-white/55 bg-white/40/70 p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#5C164E]">
             <span>Hoa hồng DecoreX (25%)</span>
-            <CheckCircle2 className="h-4 w-4 text-[#4A193C]" />
+            <CheckCircle2 className="h-4 w-4 text-[#5C164E]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#4A193C]">
+          <p className="mt-2 text-2xl font-bold text-[#5C164E]">
             {formatVND(stats?.totalCommission25 ?? 0)}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6A495F]">
+          <p className="mt-0.5 text-[11px] text-[#5C164E]">
             Trả xưởng 75%: {formatVND(stats?.totalSupplierPayout75 ?? 0)}
           </p>
         </div>
       </div>
 
       {/* Main Underline Tabs */}
-      <div className="mt-8 border-b border-[#EAE0D6]">
+      <div className="mt-8 border-b border-white/55">
         <div
           role="tablist"
           aria-label="Khu vực quản trị"
@@ -342,8 +342,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("orders")}
             className={`inline-flex items-center gap-2 border-b-2 pb-3 text-sm font-semibold transition-colors ${
               activeTab === "orders"
-                ? "border-[#4A193C] text-[#4A193C]"
-                : "border-transparent text-[#8F7484] hover:text-[#4A193C]"
+                ? "border-[#5C164E] text-[#5C164E]"
+                : "border-transparent text-[#6E3963] hover:text-[#5C164E]"
             }`}
           >
             <Package className="h-4 w-4" />
@@ -356,8 +356,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("catalog")}
             className={`inline-flex items-center gap-2 border-b-2 pb-3 text-sm font-semibold transition-colors ${
               activeTab === "catalog"
-                ? "border-[#4A193C] text-[#4A193C]"
-                : "border-transparent text-[#8F7484] hover:text-[#4A193C]"
+                ? "border-[#5C164E] text-[#5C164E]"
+                : "border-transparent text-[#6E3963] hover:text-[#5C164E]"
             }`}
           >
             <Store className="h-4 w-4" />
@@ -375,8 +375,8 @@ export default function AdminDashboardPage() {
               onClick={() => setStatusFilter("all")}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 statusFilter === "all"
-                  ? "bg-[#4A193C] text-[#FBF6F0]"
-                  : "border border-[#EAE0D6] bg-[#FFFDFB] text-[#6A495F] hover:border-[#4A193C]"
+                  ? "bg-[#5C164E] text-[#FBF6F0]"
+                  : "border border-white/55 bg-white/35 text-[#5C164E] hover:border-[#5C164E]"
               }`}
             >
               Tất cả ({orders.length})
@@ -390,8 +390,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setStatusFilter(opt.value)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     statusFilter === opt.value
-                      ? "bg-[#4A193C] text-[#FBF6F0]"
-                      : "border border-[#EAE0D6] bg-[#FFFDFB] text-[#6A495F] hover:border-[#4A193C]"
+                      ? "bg-[#5C164E] text-[#FBF6F0]"
+                      : "border border-white/55 bg-white/35 text-[#5C164E] hover:border-[#5C164E]"
                   }`}
                 >
                   {opt.label} ({cnt})
@@ -438,7 +438,7 @@ export default function AdminDashboardPage() {
                   <tr>
                     <td
                       colSpan={6}
-                      className="py-10 text-center text-sm text-[#8F7484]"
+                      className="py-10 text-center text-sm text-[#6E3963]"
                     >
                       Chưa có đơn hàng nào ở trạng thái này.
                     </td>
@@ -454,16 +454,16 @@ export default function AdminDashboardPage() {
                           <span className="font-mono text-sm">
                             #{order.orderCode}
                           </span>
-                          <span className="mt-1 block text-[11px] font-normal text-[#8F7484]">
+                          <span className="mt-1 block text-[11px] font-normal text-[#6E3963]">
                             {new Date(order.createdAt).toLocaleString("vi-VN")}
                           </span>
                         </th>
                         <td>
-                          <p className="font-semibold text-[#4A193C]">
+                          <p className="font-semibold text-[#5C164E]">
                             {order.customerName}
                           </p>
                           <p className="text-xs">{order.phone}</p>
-                          <p className="text-[11px] text-[#8F7484]">
+                          <p className="text-[11px] text-[#6E3963]">
                             {order.userEmail}
                           </p>
                           <p className="mt-1 max-w-[230px] text-[11px]">
@@ -474,14 +474,14 @@ export default function AdminDashboardPage() {
                           <ul className="space-y-1.5">
                             {order.items.map((it) => (
                               <li key={it.key} className="text-xs">
-                                <span className="font-semibold text-[#4A193C]">
+                                <span className="font-semibold text-[#5C164E]">
                                   {it.quantity}× {it.name}
                                 </span>
-                                <span className="block text-[11px] text-[#8F7484]">
+                                <span className="block text-[11px] text-[#6E3963]">
                                   {it.colorName} • {it.supplier}
                                 </span>
                                 {it.cardMessage && (
-                                  <span className="block italic text-[#7A3B63]">
+                                  <span className="block italic text-[#5C164E]">
                                     Thiệp: &ldquo;{it.cardMessage}&rdquo;
                                   </span>
                                 )}
@@ -490,10 +490,10 @@ export default function AdminDashboardPage() {
                           </ul>
                         </td>
                         <td>
-                          <p className="font-bold text-[#4A193C]">
+                          <p className="font-bold text-[#5C164E]">
                             {formatVND(order.total)}
                           </p>
-                          <p className="text-[11px] text-[#6A495F]">
+                          <p className="text-[11px] text-[#5C164E]">
                             {order.paymentMethod}
                           </p>
                           <p className="mt-1 text-[11px] font-medium text-[#6F8267]">
@@ -518,7 +518,7 @@ export default function AdminDashboardPage() {
                                 status: e.target.value as OrderStatus,
                               })
                             }
-                            className="block w-full min-w-[148px] rounded-lg border border-[#D6C4B8] bg-[#FBF6F0] px-2.5 py-1.5 text-xs font-semibold text-[#4A193C] focus:border-[#4A193C] focus:outline-none"
+                            className="block w-full min-w-[148px] rounded-lg border border-[#D6C4B8] bg-white/35 px-2.5 py-1.5 text-xs font-semibold text-[#5C164E] focus:border-[#5C164E] focus:outline-none"
                           >
                             {STATUS_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>
@@ -539,7 +539,7 @@ export default function AdminDashboardPage() {
                                 }))
                               }
                               placeholder="VD: Đã gửi ảnh bó hoa qua Zalo"
-                              className="rounded-lg border border-[#EAE0D6] bg-[#FBF6F0] px-2.5 py-1.5 text-xs text-[#4A193C] focus:border-[#4A193C] focus:outline-none"
+                              className="rounded-lg border border-white/55 bg-white/35 px-2.5 py-1.5 text-xs text-[#5C164E] focus:border-[#5C164E] focus:outline-none"
                             />
                             <button
                               type="button"
@@ -549,7 +549,7 @@ export default function AdminDashboardPage() {
                                   adminNote: noteDrafts[order.orderCode] ?? "",
                                 })
                               }
-                              className="self-start rounded-[5px] bg-[#4A193C] px-3 py-1 text-[11px] font-semibold text-[#FBF6F0] hover:bg-[#36102B] disabled:opacity-50"
+                              className="self-start rounded-[5px] bg-[#5C164E] px-3 py-1 text-[11px] font-semibold text-[#FBF6F0] hover:bg-[#440F3A] disabled:opacity-50"
                             >
                               Lưu ghi chú
                             </button>
@@ -583,19 +583,19 @@ export default function AdminDashboardPage() {
                   }
                   className={`rounded-2xl border p-4 text-left transition-colors ${
                     supplierFilter === sup
-                      ? "border-[#4A193C] bg-[#F2EBF5]"
-                      : "border-[#EAE0D6] bg-[#FFFDFB] hover:border-[#C9B3BF]"
+                      ? "border-[#5C164E] bg-white/40"
+                      : "border-white/55 bg-white/35 hover:border-[#C9B3BF]"
                   }`}
                 >
-                  <p className="font-display text-2xl font-bold text-[#4A193C]">
+                  <p className="font-display text-2xl font-bold text-[#5C164E]">
                     {sup}
                   </p>
-                  <p className="mt-1 text-xs text-[#6A495F]">
+                  <p className="mt-1 text-xs text-[#5C164E]">
                     <strong>{supProds.length}</strong> sản phẩm •{" "}
                     <strong>{supVariants.toLocaleString("vi-VN")}</strong> phân
                     loại
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#8F7484]">
+                  <p className="mt-0.5 text-[11px] text-[#6E3963]">
                     {withImg}/{supProds.length} SP có ảnh thật
                   </p>
                 </button>
@@ -605,7 +605,7 @@ export default function AdminDashboardPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[240px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8F7484]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E3963]" />
               <input
                 type="search"
                 value={catalogSearch}
@@ -618,7 +618,7 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSupplierFilter("all")}
-                className="rounded-[5px] border border-[#4A193C] px-3.5 py-2 text-xs font-semibold text-[#4A193C]"
+                className="rounded-[5px] border border-[#5C164E] px-3.5 py-2 text-xs font-semibold text-[#5C164E]"
               >
                 Bỏ lọc: {supplierFilter}
               </button>
@@ -663,13 +663,13 @@ export default function AdminDashboardPage() {
                     <td>
                       <Link
                         href={`/san-pham/${p.slug}`}
-                        className="font-semibold text-[#4A193C] hover:underline"
+                        className="font-semibold text-[#5C164E] hover:underline"
                       >
                         {p.name}
                       </Link>
                     </td>
                     <td>{p.supplier}</td>
-                    <td className="font-semibold text-[#4A193C]">
+                    <td className="font-semibold text-[#5C164E]">
                       {formatVND(p.price)}
                       {p.maxPrice > p.price
                         ? ` – ${formatVND(p.maxPrice)}`
@@ -683,7 +683,7 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-[#8F7484]">
+          <p className="text-xs text-[#6E3963]">
             Đang hiển thị tối đa 50 mẫu đầu khớp bộ lọc (Tổng danh mục:{" "}
             {PRODUCTS.length} sản phẩm / {TOTAL_VARIANTS.toLocaleString("vi-VN")}{" "}
             phân loại).

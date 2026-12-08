@@ -12,8 +12,8 @@ interface ModalDialogProps {
 }
 
 /**
- * Accessible native <dialog> using showModal(), closedby="any" for light-dismiss,
- * Safari bounding-box click-outside fallback, and pure CSS overscroll containment.
+ * Accessible native <dialog> styled with DecoreX Liquid-Glass surface
+ * (rgba(255,255,255,0.42), blur(18px), 22px radius, bright 1px border).
  */
 export function ModalDialog({
   open,
@@ -46,7 +46,6 @@ export function ModalDialog({
 
     dialog.addEventListener("close", handleClose);
 
-    // Fallback for browsers without closedby support (e.g. Safari)
     const supportsClosedBy =
       typeof HTMLDialogElement !== "undefined" &&
       "closedBy" in HTMLDialogElement.prototype;
@@ -77,19 +76,22 @@ export function ModalDialog({
     };
   }, [onClose]);
 
+  const glassSurface =
+    "bg-white/55 backdrop-blur-xl text-[#5C164E] shadow-[0_16px_48px_rgba(92,22,78,0.22)]";
+
   const variantClasses =
     variant === "drawer-right"
-      ? "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(430px,92vw)] max-w-none rounded-none border-l border-[#E4DACE] bg-[#FAF7F2] p-0 shadow-2xl"
+      ? `fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(430px,92vw)] max-w-none rounded-l-[22px] border-l border-white/65 p-0 ${glassSurface}`
       : variant === "drawer-left"
-        ? "fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(340px,86vw)] max-w-none rounded-none border-r border-[#E4DACE] bg-[#FAF7F2] p-0 shadow-2xl"
-        : "m-auto w-[min(920px,94vw)] max-h-[90dvh] rounded-2xl border border-[#E4DACE] bg-[#FAF7F2] p-0 shadow-2xl overflow-y-auto";
+        ? `fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(340px,86vw)] max-w-none rounded-r-[22px] border-r border-white/65 p-0 ${glassSurface}`
+        : `m-auto w-[min(920px,94vw)] max-h-[90dvh] rounded-[22px] border border-white/65 p-0 overflow-y-auto ${glassSurface}`;
 
   return (
     <dialog
       ref={dialogRef}
       aria-label={ariaLabel}
       {...({ closedby: "any" } as Record<string, string>)}
-      className={`${variantClasses} text-[#2C241E] ${className}`}
+      className={`${variantClasses} ${className}`}
     >
       {open ? children : null}
     </dialog>
