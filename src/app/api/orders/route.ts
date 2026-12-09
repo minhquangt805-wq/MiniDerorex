@@ -1,169 +1,345 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
+import {
+  BOUQUET_ADDONS,
+  FLOWER_STEMS,
+  WRAPPING_PAPERS,
+} from "@/data/bouquetBuilder";
+import {
+  COUPONS,
+  SITE_CONFIG,
+  getProductById,
+} from "@/data/catalog";
 import {
   ServerOrder,
   ServerOrderItem,
+  createOrder,
+  getAdminOrderStats,
   getCurrentSessionUser,
-  readDb,
-  resolveSupplierForProduct,
-  writeDb,
+  getVisitorStats,
+  listOrders,
+  normalizePhone,
 } from "@/lib/serverStore";
 
-export async function GET() {
-  const user = await getCurrentSessionUser();
-  if (!user) {
-    return NextResponse.json(
-      { error: "Vui lòng đăng nhập để xem đơn hàng." },
-      { status: 401 }
-    );
+function text(value: unknown, maxLength: number) {
+  return String(value || "").trim().slice(0, maxLength);
+}
+
+function safeImage(value: unknown) {
+  const image = String(value || "");
+  if (image.startsWith("data:image/") && image.length > 350000) {
+    return "/images/hero/slide-1-tulip-bouquet.jpg";
+  }
+  if (image.startsWith("/")) return image.slice(0, 500);
+  if (/^https:\/\//i.test(image)) return image.slice(0, 1000);
+  if (image.startsWith("data:image/")) return image;
+  return "";
+}
+
+function calculateCustomBouquet(item: Record<string, unknown>) {
+  const selection = item.customBouquet as
+    | {
+        paperId?: unknown;
+        stems?: unknown;
+        addonIds?: unknown;
+      }
+    | undefined;
+  if (!selection || !Array.isArray(selection.stems) || !Array.isArray(selection.addonIds)) {
+    throw new Error("Giỏ hàng có bó tự mix thiếu chi tiết cấu hình. Hãy tạo lại bó hoa.");
+  }
+  const paper = WRAPPING_PAPERS.find((entry) => entry.id === String(selection.paperId || ""));
+  if (!paper) throw new Error("Mẫu giấy gói không còn tồn tại. Hãy tạo lại bó hoa.");
+
+  const stems: Array<{ id: string; quantity: number }> = [];
+  let stemsCost = 0;
+  for (const raw of selection.stems) {
+    if (!raw || typeof raw !== "object") throw new Error("Cấu hình cành hoa không hợp lệ.");
+    const row = raw as Record<string, unknown>;
+    const id = String(row.id || "");
+    const quantity = Number(row.quantity);
+    const definition = FLOWER_STEMS.find((entry) => entry.id === id);
+    if (!definition || !Number.isInteger(quantity) || quantity < 1 || quantity > 30) {
+      throw new Error("Có cành hoa trong bó không hợp lệ. Hãy tạo lại bó hoa.");
+    }
+    stems.push({ id, quantity });
+    stemsCost += definition.price * quantity;
+  }
+  if (stems.length === 0) throw new Error("Bó tự mix cần có ít nhất một cành hoa.");
+
+  const addonIds = [...new Set(selection.addonIds.map((value) => String(value)))];
+  const addons = addonIds.map((id) => BOUQUET_ADDONS.find((entry) => entry.id === id));
+  if (addons.some((entry) => !entry)) {
+    throw new Error("Có phụ kiện trong bó không hợp lệ. Hãy tạo lại bó hoa.");
+  }
+  const addonsCost = addons.reduce((sum, entry) => sum + (entry?.price || 0), 0);
+  const customBouquet = { paperId: paper.id, stems, addonIds };
+  const recipe = [
+    ...stems.map(({ id, quantity }) => {
+      const stem = FLOWER_STEMS.find((entry) => entry.id === id)!;
+      return `${quantity}× ${stem.shortName}`;
+    }),
+    ...addons.map((entry) => entry!.name),
+  ].join(" • ");
+
+  return {
+    customBouquet,
+    paperName: paper.name,
+    recipe,
+    unitPrice: paper.price + stemsCost + addonsCost,
+  };
+}
+
+function validateItems(rawItems: unknown): ServerOrderItem[] {
+  if (!Array.isArray(rawItems) || rawItems.length === 0 || rawItems.length > 50) {
+    throw new Error("Giỏ hàng trống hoặc có quá nhiều dòng sản phẩm.");
   }
 
-  const db = readDb();
-  const sorted = [...db.orders].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+  return rawItems.map((raw, index) => {
+    if (!raw || typeof raw !== "object") throw new Error("Sản phẩm trong giỏ không hợp lệ.");
+    const item = raw as Record<string, unknown>;
+    const productId = text(item.productId, 100);
+    const quantity = Number(item.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+      throw new Error("Số lượng sản phẩm không hợp lệ.");
+    }
+    const key = text(item.key, 180) || `${productId}_${index}`;
+    const cardMessage = text(item.cardMessage, 500);
 
-  if (user.role === "admin") {
-    const activeOrders = sorted.filter((o) => o.status !== "cancelled");
-    const totalRevenue = activeOrders.reduce((s, o) => s + o.total, 0);
-    const totalSubtotal = activeOrders.reduce((s, o) => s + o.subtotal, 0);
-    const totalCommission25 = activeOrders.reduce(
-      (s, o) => s + o.platformCommission25,
-      0
+    if (productId === "custom-bouquet") {
+      const custom = calculateCustomBouquet(item);
+      return {
+        key,
+        productId,
+        name: text(item.name, 120) || "Bó Hoa Len Tự Thiết Kế DecoreX",
+        slug: "custom-bouquet",
+        image: safeImage(item.image),
+        basePrice: custom.unitPrice,
+        extraPrice: 0,
+        packagingLabel: custom.recipe,
+        colorName: custom.paperName,
+        cardMessage,
+        quantity,
+        supplier: "Xưởng Tự Mix DecoreX",
+        customBouquet: custom.customBouquet,
+      };
+    }
+
+    const product = getProductById(productId);
+    if (!product) throw new Error("Có sản phẩm không còn trong danh mục. Hãy tải lại giỏ hàng.");
+    const chosenVariantName = text(item.colorName, 120);
+    const variant =
+      product.variants.find((entry) => entry.name === chosenVariantName) ||
+      (product.variants.length === 1 ? product.variants[0] : undefined);
+    if (!variant) throw new Error(`Không tìm thấy phân loại của “${product.name}”. Hãy chọn lại mẫu.`);
+    const packagingLabel = text(item.packagingLabel, 180);
+    const packaging = product.packagingOptions.find((entry) => entry.label === packagingLabel);
+    if (!packaging) throw new Error(`Quy cách gói của “${product.name}” không còn hợp lệ. Hãy chọn lại.`);
+
+    return {
+      key,
+      productId,
+      name: product.name,
+      slug: product.slug,
+      image: safeImage(variant.image || product.image),
+      basePrice: variant.price,
+      extraPrice: packaging.extraPrice,
+      packagingLabel: packaging.label,
+      colorName: variant.name,
+      cardMessage,
+      quantity,
+      supplier: product.supplier,
+    };
+  });
+}
+
+export async function GET(request: Request) {
+  try {
+    const user = await getCurrentSessionUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Vui lòng đăng nhập để xem đơn hàng." },
+        { status: 401 }
+      );
+    }
+
+    const url = new URL(request.url);
+    const rawLimit = Number(url.searchParams.get("limit") || 100);
+    const rawOffset = Number(url.searchParams.get("offset") || 0);
+    const limit = Math.max(
+      1,
+      Math.min(100, Number.isFinite(rawLimit) ? Math.floor(rawLimit) : 100)
     );
-    const totalSupplierPayout75 = activeOrders.reduce(
-      (s, o) => s + o.supplierPayout75,
-      0
+    const offset = Math.max(
+      0,
+      Math.min(100000, Number.isFinite(rawOffset) ? Math.floor(rawOffset) : 0)
     );
-    const pendingCount = sorted.filter((o) => o.status === "pending").length;
-    const customerCount = db.users.filter((u) => u.role === "customer").length;
+    const sorted = await listOrders({
+      limit: user.role === "admin" ? limit : 1000,
+      offset: user.role === "admin" ? offset : 0,
+      userId: user.role === "customer" ? user.id : undefined,
+    });
+    if (user.role === "admin") {
+      const [stats, visitorStats] = await Promise.all([
+        getAdminOrderStats(),
+        getVisitorStats(),
+      ]);
+      return NextResponse.json(
+        {
+          role: "admin",
+          orders: sorted,
+          stats: {
+            ...stats,
+            uniqueVisitors: visitorStats.uniqueVisitors,
+            pageViews: visitorStats.pageViews,
+          },
+          hasMore: offset + sorted.length < stats.totalOrders,
+        },
+        { status: 200 }
+      );
+    }
 
     return NextResponse.json(
-      {
-        role: "admin",
-        orders: sorted,
-        stats: {
-          totalOrders: sorted.length,
-          pendingCount,
-          customerCount,
-          totalRevenue,
-          totalSubtotal,
-          totalCommission25,
-          totalSupplierPayout75,
-        },
-      },
+      { role: "customer", orders: sorted, hasMore: false },
       { status: 200 }
     );
+  } catch {
+    return NextResponse.json(
+      { error: "Không thể tải đơn hàng lúc này. Vui lòng thử lại." },
+      { status: 503 }
+    );
   }
-
-  // Strict customer isolation: return ONLY orders belonging to the authenticated customer
-  const myOrders = sorted.filter((o) => o.userId === user.id);
-  return NextResponse.json(
-    {
-      role: "customer",
-      orders: myOrders,
-    },
-    { status: 200 }
-  );
 }
 
 export async function POST(request: Request) {
-  const user = await getCurrentSessionUser();
-
   try {
+    const user = await getCurrentSessionUser();
     const body = await request.json();
-    const customerName = String(body.customerName || "").trim();
-    const phone = String(body.phone || "").trim();
-    const email = String(
-      body.email || user?.email || "khachhang-nhanh@decorex.vn"
-    ).trim();
-    const address = String(body.address || "").trim();
-    const shippingMethod = String(body.shippingMethod || "").trim();
-    const paymentMethod = String(body.paymentMethod || "").trim();
-    const isGiftHidePrice = Boolean(body.isGiftHidePrice);
-    const deliveryDate = String(body.deliveryDate || "Sớm nhất có thể").trim();
-    const rawItems = Array.isArray(body.items) ? body.items : [];
-
-    if (!customerName || !phone || !address || rawItems.length === 0) {
+    const customerName = text(body.customerName, 120);
+    const phone = normalizePhone(text(body.phone, 40));
+    const email = text(body.email || user?.email, 254).toLowerCase();
+    const address = text(body.address, 500);
+    if (!customerName || !/^0[35789]\d{8}$/.test(phone) || !address) {
       return NextResponse.json(
-        { error: "Thiếu thông tin người nhận hoặc giỏ hàng đang trống." },
+        { error: "Vui lòng kiểm tra họ tên, số điện thoại và địa chỉ nhận hàng." },
         { status: 400 }
       );
     }
 
-    const items: ServerOrderItem[] = rawItems.map(
-      (item: Record<string, unknown>) => {
-        const productId = String(item.productId || "");
-        const rawImage = String(item.image || "");
-        // Keep base64 thumbnails capped so JSON store stays lean
-        const safeImage =
-          rawImage.startsWith("data:image/") && rawImage.length > 350000
-            ? "/images/hero/slide-1-tulip-bouquet.jpg"
-            : rawImage;
-        return {
-          key: String(item.key || `${productId}_${Date.now()}`),
-          productId,
-          name: String(item.name || "Sản phẩm DecoreX"),
-          slug: String(item.slug || ""),
-          image: safeImage,
-          basePrice: Math.max(0, Number(item.basePrice) || 0),
-          extraPrice: Math.max(0, Number(item.extraPrice) || 0),
-          packagingLabel: String(item.packagingLabel || ""),
-          colorName: String(item.colorName || ""),
-          cardMessage: String(item.cardMessage || ""),
-          quantity: Math.max(1, Math.min(99, Number(item.quantity) || 1)),
-          supplier: resolveSupplierForProduct(productId),
-        };
-      }
-    );
-
+    const items = validateItems(body.items);
     const subtotal = items.reduce(
-      (s, it) => s + (it.basePrice + it.extraPrice) * it.quantity,
+      (sum, item) => sum + (item.basePrice + item.extraPrice) * item.quantity,
       0
     );
-    const discount = Math.max(0, Math.min(subtotal, Number(body.discount) || 0));
-    const shippingFee = Math.max(0, Number(body.shippingFee) || 0);
+    const couponCode = text(body.couponCode, 40).toUpperCase();
+    const coupon = couponCode ? COUPONS[couponCode] : undefined;
+    if (couponCode && !coupon) {
+      return NextResponse.json({ error: "Mã ưu đãi không hợp lệ." }, { status: 400 });
+    }
+    const discount =
+      coupon?.type === "percent"
+        ? Math.min(subtotal, Math.round((subtotal * coupon.value) / 100))
+        : 0;
+    const shippingFee =
+      subtotal >= SITE_CONFIG.freeShippingThreshold || coupon?.type === "freeship"
+        ? 0
+        : SITE_CONFIG.standardShippingFee;
     const total = Math.max(0, subtotal - discount + shippingFee);
-    const netMerchandise = Math.max(0, subtotal - discount);
-    const platformCommission25 = Math.round(netMerchandise * 0.25);
-    const supplierPayout75 = netMerchandise - platformCommission25;
+    const merchandiseAfterDiscount = Math.max(0, subtotal - discount);
+    const hasCustomBouquet = items.some((item) => item.productId === "custom-bouquet");
+    const customMerchandise = items
+      .filter((item) => item.productId === "custom-bouquet")
+      .reduce(
+        (sum, item) => sum + (item.basePrice + item.extraPrice) * item.quantity,
+        0
+      );
+    const customDiscount =
+      subtotal > 0 ? Math.round((discount * customMerchandise) / subtotal) : 0;
+    const requestedPayment = text(body.paymentMethod, 40);
+    if (hasCustomBouquet && !["deposit_vietqr", "vietqr"].includes(requestedPayment)) {
+      return NextResponse.json(
+        { error: "Bó đặt làm/tự mix cần thanh toán cọc qua VietQR trước khi xưởng nhận làm." },
+        { status: 400 }
+      );
+    }
+    if (!hasCustomBouquet && !["cod", "vietqr"].includes(requestedPayment)) {
+      return NextResponse.json({ error: "Phương thức thanh toán không hợp lệ." }, { status: 400 });
+    }
 
-    const db = readDb();
-    const orderCode = `DX-${Math.floor(10000 + Math.random() * 89999)}`;
-    const nowIso = new Date().toISOString();
+    const depositAmount = hasCustomBouquet
+      ? Math.round(
+          (Math.max(0, customMerchandise - customDiscount) *
+            SITE_CONFIG.customBouquetDepositPercent) /
+            100
+        )
+      : 0;
+    const paymentDueNow =
+      requestedPayment === "deposit_vietqr"
+        ? depositAmount
+        : requestedPayment === "vietqr"
+          ? total
+          : 0;
+    const paymentDueOnDelivery = Math.max(0, total - paymentDueNow);
+    const paymentMethod =
+      requestedPayment === "deposit_vietqr"
+        ? `Đặt cọc ${SITE_CONFIG.customBouquetDepositPercent}% qua VietQR, phần còn lại thanh toán khi nhận hàng`
+        : requestedPayment === "vietqr"
+          ? "Chuyển khoản toàn bộ qua VietQR"
+          : "Tiền mặt khi nhận hàng (COD)";
+    const paymentStatus =
+      requestedPayment === "deposit_vietqr"
+        ? "awaiting_deposit"
+        : requestedPayment === "vietqr"
+          ? "awaiting_transfer"
+          : "cod_due";
 
-    const newOrder: ServerOrder = {
-      orderCode,
-      userId: user ? user.id : "guest",
-      userEmail: user ? user.email : email,
+    const now = new Date().toISOString();
+    const idempotencyKey = text(body.idempotencyKey, 100) || crypto.randomUUID();
+    const order: ServerOrder = {
+      orderCode: `DX-${Date.now().toString().slice(-7)}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`,
+      idempotencyKey,
+      userId: user?.id || "guest",
+      userEmail: user?.email || email,
       status: "pending",
-      createdAt: nowIso,
-      updatedAt: nowIso,
+      paymentStatus,
+      createdAt: now,
+      updatedAt: now,
       customerName,
       phone,
       email,
       address,
-      shippingMethod: shippingMethod || "Giao tiêu chuẩn toàn quốc (2–4 ngày)",
-      paymentMethod: paymentMethod || "Thanh toán khi nhận hàng (COD)",
-      isGiftHidePrice,
-      deliveryDate,
+      shippingMethod: "Giao tiêu chuẩn toàn quốc (2–4 ngày)",
+      paymentMethod,
+      isGiftHidePrice: Boolean(body.isGiftHidePrice),
+      deliveryDate: text(body.deliveryDate, 500) || "Sớm nhất có thể",
       subtotal,
       discount,
       shippingFee,
       total,
-      platformCommission25,
-      supplierPayout75,
+      depositRequired: hasCustomBouquet,
+      depositAmount,
+      paymentDueNow,
+      paymentDueOnDelivery,
+      platformCommission25: Math.round(merchandiseAfterDiscount * 0.25),
+      supplierPayout75:
+        merchandiseAfterDiscount - Math.round(merchandiseAfterDiscount * 0.25),
       adminNote: "",
       items,
     };
 
-    db.orders.unshift(newOrder);
-    writeDb(db);
-
-    return NextResponse.json({ order: newOrder }, { status: 201 });
-  } catch {
+    const savedOrder = await createOrder(order);
+    return NextResponse.json({ order: savedOrder }, { status: 201 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const storageUnavailable =
+      /cơ sở dữ liệu|cấu hình|máy chủ|tài khoản quản trị|khóa phiên|xác nhận lưu đơn hàng|duplicate key|unique constraint|fetch failed/i.test(
+        message
+      );
+    if (message && !storageUnavailable) {
+      return NextResponse.json({ error: message }, { status: 400 });
+    }
     return NextResponse.json(
-      { error: "Không thể tạo đơn hàng lúc này. Vui lòng thử lại." },
-      { status: 400 }
+      { error: "Chưa thể lưu đơn hàng an toàn lúc này. Vui lòng thử lại sau ít phút." },
+      { status: 503 }
     );
   }
 }

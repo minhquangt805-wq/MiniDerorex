@@ -37,7 +37,7 @@ interface RegisterPayload {
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<LoginResult>;
+  login: (identifier: string, password: string) => Promise<LoginResult>;
   register: (payload: RegisterPayload) => Promise<LoginResult>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -70,12 +70,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshUser]);
 
   const login = useCallback(
-    async (email: string, password: string): Promise<LoginResult> => {
+    async (identifier: string, password: string): Promise<LoginResult> => {
       try {
         const res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ identifier, password }),
         });
         const data = await res.json();
         if (!res.ok) {

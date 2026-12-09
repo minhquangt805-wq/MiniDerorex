@@ -49,7 +49,7 @@ import {
   getPaperById,
   getStemById,
 } from "@/data/bouquetBuilder";
-import { formatVND } from "@/data/catalog";
+import { SITE_CONFIG, formatVND } from "@/data/catalog";
 import { useStore } from "@/context/StoreContext";
 import { ModalDialog } from "./ModalDialog";
 import { GoldenBrushFlourish } from "./GoldenBrushFlourish";
@@ -991,6 +991,14 @@ export function BouquetBuilderStudio({
       paperName: selectedPaper.name,
       paperColorHex: selectedPaper.outerColor,
       recipeSummary,
+      customBouquet: {
+        paperId: selectedPaper.id,
+        stems: Object.entries(stemCounts).map(([id, quantity]) => ({
+          id,
+          quantity,
+        })),
+        addonIds,
+      },
       cardMessage,
       quantity: bouquetQty,
       openDrawer: true,
@@ -1983,6 +1991,11 @@ export function BouquetBuilderStudio({
                 {formatVND(pricing.grandTotal)}
               </span>
             </div>
+
+            <p className="mt-2 rounded-xl border border-[#DFAA3B]/45 bg-[#FFF8E8]/75 px-3 py-2 text-[11px] leading-relaxed text-[#5C164E]">
+              Bó tự mix là sản phẩm đặt làm riêng: cần cọc {SITE_CONFIG.customBouquetDepositPercent}% (
+              {formatVND(Math.round(pricing.grandTotal * SITE_CONFIG.customBouquetDepositPercent / 100))}) qua VietQR để xưởng nhận làm. Phần còn lại và phí giao hàng thanh toán khi nhận.
+            </p>
 
             {/* Primary #5C164E Add-to-Cart Button */}
             <button

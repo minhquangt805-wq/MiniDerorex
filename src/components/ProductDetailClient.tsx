@@ -55,9 +55,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
     u.includes("/images/decorex/hd/")
   );
   const isHdProduct = hdOnlyImages.length > 0;
+  const isApprovedVariantPhoto = (image: string) =>
+    image.includes("/images/decorex/hd/") ||
+    image.includes("/images/decorex/partner-originals/") ||
+    image.includes("/images/decorex/enhanced/detail/originals_hd_and_album/");
   const resolveVariantImage = (v: ProductVariant | undefined): string | null => {
     if (!v?.image) return null;
-    if (isHdProduct && !v.image.includes("/images/decorex/hd/")) return null;
+    if (isHdProduct && !isApprovedVariantPhoto(v.image)) return null;
     return v.image;
   };
 
@@ -149,6 +153,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
       }
     } else {
       setVariantPhotoOverride(null);
+      setActivePhotoIdx(0);
     }
   };
 

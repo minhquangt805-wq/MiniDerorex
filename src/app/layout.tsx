@@ -11,6 +11,7 @@ import { QuickViewModal } from "@/components/QuickViewModal";
 import { SearchModal } from "@/components/SearchModal";
 import { Toast } from "@/components/Toast";
 import { FormValidationBridge } from "@/components/FormValidationBridge";
+import { VisitorTracker } from "@/components/VisitorTracker";
 import { SITE_CONFIG, TOTAL_VARIANTS, VISIBLE_PRODUCTS } from "@/data/catalog";
 
 const playfair = Playfair_Display({
@@ -49,6 +50,7 @@ export default function RootLayout({
           <StoreProvider>
             <DynamicBackground />
             <FormValidationBridge />
+            <VisitorTracker />
             <Header />
             <main className="relative z-10 flex-1">{children}</main>
             <Footer />

@@ -38,9 +38,13 @@ export function QuickViewModal() {
         : [];
   const hdOnly = rawGallery.filter((u) => u.includes("/images/decorex/hd/"));
   const isHdProduct = hdOnly.length > 0;
+  const isApprovedVariantPhoto = (image: string) =>
+    image.includes("/images/decorex/hd/") ||
+    image.includes("/images/decorex/partner-originals/") ||
+    image.includes("/images/decorex/enhanced/detail/originals_hd_and_album/");
   const resolveVariantImage = (v: ProductVariant | undefined): string | null => {
     if (!v?.image) return null;
-    if (isHdProduct && !v.image.includes("/images/decorex/hd/")) return null;
+    if (isHdProduct && !isApprovedVariantPhoto(v.image)) return null;
     return v.image;
   };
 
@@ -75,14 +79,14 @@ export function QuickViewModal() {
     for (const v of quickViewProduct.variants) {
       if (
         v.image &&
-        (!isHd || v.image.includes("/images/decorex/hd/")) &&
+        (!isHd || isApprovedVariantPhoto(v.image)) &&
         !initGal.includes(v.image)
       ) {
         initGal.push(v.image);
       }
     }
     const validFirstVarImg =
-      firstVarImg && (!isHd || firstVarImg.includes("/images/decorex/hd/"))
+      firstVarImg && (!isHd || isApprovedVariantPhoto(firstVarImg))
         ? firstVarImg
         : null;
     const matchIdx = validFirstVarImg ? initGal.indexOf(validFirstVarImg) : -1;
@@ -128,6 +132,7 @@ export function QuickViewModal() {
       }
     } else {
       setVariantPhotoOverride(null);
+      setPhotoIdx(0);
     }
   };
   const pkg =

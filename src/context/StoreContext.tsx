@@ -24,6 +24,11 @@ export interface CartItem {
   colorHex: string;
   cardMessage: string;
   quantity: number;
+  customBouquet?: {
+    paperId: string;
+    stems: Array<{ id: string; quantity: number }>;
+    addonIds: string[];
+  };
 }
 
 export interface SavedOrder {
@@ -34,6 +39,11 @@ export interface SavedOrder {
   address: string;
   shippingMethod: string;
   paymentMethod: string;
+  paymentStatus: "awaiting_deposit" | "awaiting_transfer" | "cod_due" | "paid";
+  depositRequired: boolean;
+  depositAmount: number;
+  paymentDueNow: number;
+  paymentDueOnDelivery: number;
   isGiftHidePrice: boolean;
   deliveryDate: string;
   subtotal: number;
@@ -62,6 +72,7 @@ interface AddCustomBouquetPayload {
   paperName: string;
   paperColorHex: string;
   recipeSummary: string;
+  customBouquet: NonNullable<CartItem["customBouquet"]>;
   cardMessage?: string;
   quantity?: number;
   openDrawer?: boolean;
@@ -237,6 +248,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       paperName,
       paperColorHex,
       recipeSummary,
+      customBouquet,
       cardMessage = "",
       quantity = 1,
       openDrawer = true,
@@ -262,6 +274,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           colorHex: paperColorHex,
           cardMessage: cleanMessage,
           quantity: safeQty,
+          customBouquet,
         },
       ]);
 

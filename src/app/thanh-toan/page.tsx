@@ -38,7 +38,7 @@ function CheckoutYarnSwirl() {
 function CheckoutContent() {
   const searchParams = useSearchParams();
   const { cart, cartSubtotal, clearCart, saveOrder, showToast } = useStore();
-  const { user, login } = useAuth();
+  const { user } = useAuth();
 
   const initialCoupon = (searchParams.get("ma") || "").toUpperCase();
   const appliedCoupon = COUPONS[initialCoupon] || null;
@@ -47,13 +47,13 @@ function CheckoutContent() {
   const [phone, setPhone] = useState("");
   const [fullAddress, setFullAddress] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "vietqr">("cod");
-  const [showOtherPayment, setShowOtherPayment] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "vietqr" | "deposit">("cod");
+  const [idempotencyKey, setIdempotencyKey] = useState("");
 
   const [completedOrder, setCompletedOrder] = useState<SavedOrder | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [quickSigningIn, setQuickSigningIn] = useState(false);
+  const hasCustomBouquet = cart.some((item) => item.productId === "custom-bouquet");
 
   // Auto-fill recipient details when signed in
   useEffect(() => {
@@ -63,14 +63,21 @@ function CheckoutContent() {
     setFullAddress((prev) => prev || user.address || "");
   }, [user]);
 
-  const handleQuickCustomerLogin = async () => {
-    setQuickSigningIn(true);
-    const res = await login("khachhang@decorex.vn", "Customer@2026");
-    setQuickSigningIn(false);
-    if (res.user) {
-      showToast(`Đã điền sẵn thông tin của ${res.user.name}`);
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("decorex_pending_order_key");
+      const key = stored || crypto.randomUUID();
+      if (!stored) localStorage.setItem("decorex_pending_order_key", key);
+      setIdempotencyKey(key);
+    } catch {
+      setIdempotencyKey(crypto.randomUUID());
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (hasCustomBouquet && paymentMethod === "cod") setPaymentMethod("deposit");
+    if (!hasCustomBouquet && paymentMethod === "deposit") setPaymentMethod("cod");
+  }, [hasCustomBouquet, paymentMethod]);
 
   const discount =
     appliedCoupon?.type === "percent"
@@ -82,6 +89,25 @@ function CheckoutContent() {
       ? 0
       : SITE_CONFIG.standardShippingFee;
   const total = Math.max(0, cartSubtotal - discount + shippingFee);
+  const customMerchandise = cart
+    .filter((item) => item.productId === "custom-bouquet")
+    .reduce(
+      (sum, item) => sum + (item.basePrice + item.extraPrice) * item.quantity,
+      0
+    );
+  const customDiscount =
+    cartSubtotal > 0 ? Math.round((discount * customMerchandise) / cartSubtotal) : 0;
+  const depositAmount = Math.round(
+    (Math.max(0, customMerchandise - customDiscount) *
+      SITE_CONFIG.customBouquetDepositPercent) /
+      100
+  );
+  const paymentDueNow =
+    paymentMethod === "deposit"
+      ? depositAmount
+      : paymentMethod === "vietqr"
+        ? total
+        : 0;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -93,10 +119,7 @@ function CheckoutContent() {
       return;
     }
 
-    const paymentLabel =
-      paymentMethod === "cod"
-        ? "Thanh toán khi nhận hàng (COD)"
-        : "Chuyển khoản ngân hàng (VietQR)";
+    const requestIdempotencyKey = idempotencyKey || crypto.randomUUID();
 
     setSubmitting(true);
     try {
@@ -109,13 +132,18 @@ function CheckoutContent() {
           email: user?.email || "",
           address: fullAddress.trim(),
           shippingMethod: "Giao tiêu chuẩn toàn quốc (2–4 ngày)",
-          paymentMethod: paymentLabel,
+          paymentMethod:
+            paymentMethod === "deposit"
+              ? "deposit_vietqr"
+              : paymentMethod === "vietqr"
+                ? "vietqr"
+                : "cod",
           isGiftHidePrice: false,
           deliveryDate: orderNotes.trim()
             ? `Ghi chú: ${orderNotes.trim()}`
             : "Sớm nhất có thể",
-          discount,
-          shippingFee,
+          couponCode: appliedCoupon ? initialCoupon : "",
+          idempotencyKey: requestIdempotencyKey,
           items: cart,
         }),
       });
@@ -133,6 +161,11 @@ function CheckoutContent() {
         address: data.order.address,
         shippingMethod: data.order.shippingMethod,
         paymentMethod: data.order.paymentMethod,
+        paymentStatus: data.order.paymentStatus,
+        depositRequired: data.order.depositRequired,
+        depositAmount: data.order.depositAmount,
+        paymentDueNow: data.order.paymentDueNow,
+        paymentDueOnDelivery: data.order.paymentDueOnDelivery,
         isGiftHidePrice: data.order.isGiftHidePrice,
         deliveryDate: data.order.deliveryDate,
         subtotal: data.order.subtotal,
@@ -145,6 +178,13 @@ function CheckoutContent() {
       saveOrder(newOrder);
       clearCart();
       setCompletedOrder(newOrder);
+      const nextKey = crypto.randomUUID();
+      setIdempotencyKey(nextKey);
+      try {
+        localStorage.setItem("decorex_pending_order_key", nextKey);
+      } catch {
+        // Cart and order are already saved on the server.
+      }
     } catch {
       setSubmitError("Mất kết nối tới máy chủ. Vui lòng thử lại.");
     } finally {
@@ -189,12 +229,47 @@ function CheckoutContent() {
                 <p className="sm:col-span-2">
                   <strong>Thanh toán:</strong> {completedOrder.paymentMethod}
                 </p>
+                {completedOrder.paymentDueNow > 0 && (
+                  <p className="sm:col-span-2">
+                    <strong>Cần chuyển trước:</strong>{" "}
+                    {formatVND(completedOrder.paymentDueNow)}
+                  </p>
+                )}
+                {completedOrder.paymentDueOnDelivery > 0 && (
+                  <p className="sm:col-span-2">
+                    <strong>Còn thanh toán khi nhận:</strong>{" "}
+                    {formatVND(completedOrder.paymentDueOnDelivery)}
+                  </p>
+                )}
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-white/65 pt-3 text-base font-bold">
                 <span>Tổng cộng</span>
                 <span>{formatVND(completedOrder.total)}</span>
               </div>
             </div>
+
+            {completedOrder.paymentDueNow > 0 ? (
+              <div className="liquid-glass-subcard mt-4 grid gap-4 p-4 text-left sm:grid-cols-[180px_1fr] sm:items-center">
+                <img
+                  src="/images/payment/vietqr-receiver.png"
+                  alt="Mã VietQR nhận tiền của Hoàng Trần Đình Bách"
+                  className="mx-auto w-full max-w-[180px] rounded-xl border border-white/80 bg-white p-2"
+                />
+                <div className="text-xs leading-relaxed text-[#5C164E]">
+                  <p className="font-bold">Quét mã để chuyển khoản</p>
+                  <p className="mt-1">Người nhận: HOANG TRAN DINH BACH</p>
+                  <p>Số tiền: <strong>{formatVND(completedOrder.paymentDueNow)}</strong></p>
+                  <p>Nội dung: <strong>DECOREX {completedOrder.orderCode}</strong></p>
+                  <p className="mt-2 text-[#6E3963]">
+                    Shop sẽ kiểm tra giao dịch và xác nhận thủ công. Đơn đặt làm chỉ được chuyển cho xưởng sau khi shop xác nhận tiền cọc.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-3 rounded-xl bg-white/45 px-4 py-3 text-left text-xs leading-relaxed text-[#5C164E]">
+                Đơn hàng thanh toán bằng tiền mặt khi nhận. Phí giao hàng khách thanh toán theo mức phí hiển thị trong đơn; shop cảm ơn bạn đã thông cảm.
+              </p>
+            )}
 
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               {user && (
@@ -251,16 +326,12 @@ function CheckoutContent() {
                   <span>{user.name}</span>
                 </Link>
               ) : (
-                <button
-                  type="button"
-                  disabled={quickSigningIn}
-                  onClick={handleQuickCustomerLogin}
+                <Link
+                  href="/dang-nhap?next=/thanh-toan"
                   className="liquid-glass-nav-pill px-3.5 py-1.5 text-xs font-semibold text-[#5C164E] hover:bg-white/65"
                 >
-                  {quickSigningIn
-                    ? "Đang điền..."
-                    : "Đã có tài khoản? Điền nhanh thông tin →"}
-                </button>
+                  Đã có tài khoản? Đăng nhập →
+                </Link>
               )}
             </div>
 
@@ -378,72 +449,83 @@ function CheckoutContent() {
 
                 {/* Payment Method Section */}
                 <div className="mt-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <Wallet
-                        strokeWidth={1.8}
-                        className="h-5 w-5 text-[#5C164E]"
-                      />
-                      <h2 className="font-display text-[25px] font-bold text-[#5C164E]">
-                        Thanh toán
-                      </h2>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowOtherPayment((v) => !v)}
-                      className="text-xs font-medium text-[#5C164E]/75 underline decoration-[#5C164E]/40 underline-offset-3 hover:text-[#5C164E]"
-                    >
-                      {showOtherPayment ? "Thu gọn" : "Đổi sang VietQR"}
-                    </button>
+                  <div className="flex items-center gap-2.5">
+                    <Wallet strokeWidth={1.8} className="h-5 w-5 text-[#5C164E]" />
+                    <h2 className="font-display text-[25px] font-bold text-[#5C164E]">
+                      Thanh toán
+                    </h2>
                   </div>
 
                   <div className="mt-3 space-y-2">
-                    <label className="liquid-glass-subcard flex cursor-pointer items-center gap-3 px-4 py-3 text-[14px] font-medium text-[#5C164E]">
+                    {hasCustomBouquet ? (
+                      <label className="liquid-glass-subcard flex cursor-pointer items-start gap-3 px-4 py-3 text-[14px] font-medium text-[#5C164E]">
+                        <input
+                          type="radio"
+                          name="payment"
+                          checked={paymentMethod === "deposit"}
+                          onChange={() => setPaymentMethod("deposit")}
+                          className="mt-1 accent-[#5C164E]"
+                        />
+                        <span>
+                          <strong className="block">
+                            Đặt cọc {SITE_CONFIG.customBouquetDepositPercent}% qua VietQR (bắt buộc)
+                          </strong>
+                          <span className="mt-1 block text-xs leading-relaxed text-[#6E3963]">
+                            Xưởng chỉ nhận làm sau khi shop xác nhận tiền cọc. Phần còn lại và phí giao hàng thanh toán khi nhận.
+                          </span>
+                        </span>
+                      </label>
+                    ) : (
+                      <label className="liquid-glass-subcard flex cursor-pointer items-center gap-3 px-4 py-3 text-[14px] font-medium text-[#5C164E]">
+                        <input
+                          type="radio"
+                          name="payment"
+                          checked={paymentMethod === "cod"}
+                          onChange={() => setPaymentMethod("cod")}
+                          className="accent-[#5C164E]"
+                        />
+                        <span>Tiền mặt khi nhận hàng (COD)</span>
+                      </label>
+                    )}
+
+                    <label className="liquid-glass-subcard flex cursor-pointer items-start gap-3 px-4 py-3 text-[14px] font-medium text-[#5C164E]">
                       <input
                         type="radio"
                         name="payment"
-                        checked={paymentMethod === "cod"}
-                        onChange={() => setPaymentMethod("cod")}
-                        className="sr-only"
+                        checked={paymentMethod === "vietqr"}
+                        onChange={() => setPaymentMethod("vietqr")}
+                        className="mt-1 accent-[#5C164E]"
                       />
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.8px] border-[#5C164E] ${
-                          paymentMethod === "cod" ? "bg-white/70" : ""
-                        }`}
-                      >
-                        {paymentMethod === "cod" && (
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#5C164E]" />
-                        )}
-                      </span>
-                      <span>Thanh toán khi nhận hàng (COD)</span>
-                    </label>
-
-                    {(showOtherPayment || paymentMethod === "vietqr") && (
-                      <label className="liquid-glass-subcard flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-[14px] font-medium text-[#5C164E]">
-                        <span className="flex items-center gap-3">
-                          <input
-                            type="radio"
-                            name="payment"
-                            checked={paymentMethod === "vietqr"}
-                            onChange={() => setPaymentMethod("vietqr")}
-                            className="sr-only"
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.8px] border-[#5C164E] bg-white/70"
-                          >
-                            {paymentMethod === "vietqr" && (
-                              <span className="h-2.5 w-2.5 rounded-full bg-[#5C164E]" />
-                            )}
-                          </span>
-                          <span>Chuyển khoản ngân hàng (VietQR 24/7)</span>
+                      <span>
+                        <strong className="block">Chuyển khoản toàn bộ qua VietQR</strong>
+                        <span className="mt-1 block text-xs text-[#6E3963]">
+                          Shop xác nhận thủ công sau khi nhận tiền.
                         </span>
-                        <QrCode className="h-4 w-4 text-[#5C164E]" />
-                      </label>
-                    )}
+                      </span>
+                      <QrCode className="ml-auto mt-0.5 h-4 w-4 shrink-0 text-[#5C164E]" />
+                    </label>
                   </div>
+
+                  {(paymentMethod === "deposit" || paymentMethod === "vietqr") && (
+                    <div className="liquid-glass-subcard mt-3 grid gap-3 p-3 sm:grid-cols-[140px_1fr] sm:items-center">
+                      <img
+                        src="/images/payment/vietqr-receiver.png"
+                        alt="Mã VietQR nhận tiền của Hoàng Trần Đình Bách"
+                        className="mx-auto w-full max-w-[140px] rounded-lg border border-white/80 bg-white p-1.5"
+                      />
+                      <div className="text-xs leading-relaxed text-[#5C164E]">
+                        <p className="font-bold">HOANG TRAN DINH BACH</p>
+                        <p>Quét mã VietQR để thanh toán.</p>
+                        <p className="mt-1">
+                          Số tiền dự kiến: <strong>{formatVND(paymentDueNow)}</strong>
+                        </p>
+                        <p>Nội dung sau khi đặt đơn: <strong>DECOREX + mã đơn</strong></p>
+                        <p className="mt-1 text-[#6E3963]">
+                          Đây là mã nhận tiền cố định; vui lòng nhập đúng số tiền và nội dung chuyển khoản ở trên.
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -512,11 +594,16 @@ function CheckoutContent() {
                   )}
 
                   <div className="flex items-center justify-between">
-                    <span>Phí giao hàng</span>
+                    <span>Phí giao hàng khách thanh toán</span>
                     <span className="font-bold">
                       {shippingFee === 0 ? "0đ" : formatVND(shippingFee)}
                     </span>
                   </div>
+                  <p className="rounded-lg bg-white/40 px-3 py-2 text-[11px] leading-relaxed text-[#6E3963]">
+                    {shippingFee === 0
+                      ? "Đơn hàng được miễn phí giao hàng tiêu chuẩn. Shop cảm ơn bạn đã ủng hộ."
+                      : `Phí giao hàng tiêu chuẩn ${formatVND(shippingFee)} do khách thanh toán và đã cộng vào tổng đơn. Shop cảm ơn bạn đã thông cảm cho chi phí vận chuyển; đơn từ ${formatVND(SITE_CONFIG.freeShippingThreshold)} được miễn phí giao hàng tiêu chuẩn.`}
+                  </p>
 
                   <div className="flex items-baseline justify-between border-t border-white/65 pt-3.5">
                     <span className="font-display text-[24px] font-bold text-[#5C164E]">
@@ -526,6 +613,18 @@ function CheckoutContent() {
                       {formatVND(total)}
                     </span>
                   </div>
+                  {paymentMethod === "deposit" && (
+                    <div className="rounded-xl border border-[#DFAA3B]/45 bg-[#FFF8E8]/75 px-3 py-2.5 text-xs text-[#5C164E]">
+                      <div className="flex justify-between gap-3">
+                        <span>Cọc {SITE_CONFIG.customBouquetDepositPercent}% giá trị bó tự mix</span>
+                        <strong>{formatVND(depositAmount)}</strong>
+                      </div>
+                      <div className="mt-1 flex justify-between gap-3">
+                        <span>Còn thanh toán khi nhận (gồm phí giao hàng)</span>
+                        <strong>{formatVND(Math.max(0, total - depositAmount))}</strong>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <button
@@ -534,7 +633,13 @@ function CheckoutContent() {
                   className="btn-plum-solid mt-6 flex w-full items-center justify-center gap-2.5 py-3.5 text-[16.5px] font-semibold disabled:opacity-60"
                 >
                   <span>
-                    {submitting ? "Đang gửi đơn hàng..." : "Xác nhận đặt hàng"}
+                    {submitting
+                      ? "Đang gửi đơn hàng..."
+                      : paymentMethod === "deposit"
+                        ? "Tạo đơn & xem thông tin cọc"
+                        : paymentMethod === "vietqr"
+                          ? "Tạo đơn & chuyển khoản VietQR"
+                          : "Đặt hàng — trả tiền khi nhận"}
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </button>

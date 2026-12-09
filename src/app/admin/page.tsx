@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -9,6 +9,8 @@ import {
   Clock,
   Lock,
   LogOut,
+  Eye,
+  MousePointerClick,
   Package,
   RefreshCw,
   Search,
@@ -20,7 +22,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useStore } from "@/context/StoreContext";
 import { PRODUCTS, SUPPLIERS, TOTAL_VARIANTS, formatVND } from "@/data/catalog";
-import type { OrderStatus, ServerOrder } from "@/lib/serverStore";
+import type { OrderStatus, PaymentStatus, ServerOrder } from "@/lib/serverStore";
 
 interface AdminStats {
   totalOrders: number;
@@ -30,6 +32,8 @@ interface AdminStats {
   totalSubtotal: number;
   totalCommission25: number;
   totalSupplierPayout75: number;
+  uniqueVisitors: number;
+  pageViews: number;
 }
 
 const STATUS_OPTIONS: { value: OrderStatus; label: string; pill: string }[] = [
@@ -67,6 +71,8 @@ export default function AdminDashboardPage() {
 
   const [activeTab, setActiveTab] = useState<"orders" | "catalog">("orders");
   const [orders, setOrders] = useState<ServerOrder[]>([]);
+  const ordersRef = useRef<ServerOrder[]>([]);
+  const [hasMoreOrders, setHasMoreOrders] = useState(false);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [fetching, setFetching] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -75,17 +81,23 @@ export default function AdminDashboardPage() {
   const [catalogSearch, setCatalogSearch] = useState("");
   const [supplierFilter, setSupplierFilter] = useState<string>("all");
 
-  const loadAdminOrders = useCallback(async () => {
+  const loadAdminOrders = useCallback(async (append = false) => {
     if (!user || user.role !== "admin") return;
     setFetching(true);
     try {
-      const res = await fetch("/api/orders", { cache: "no-store" });
+      const offset = append ? ordersRef.current.length : 0;
+      const res = await fetch(`/api/orders?limit=100&offset=${offset}`, {
+        cache: "no-store",
+      });
       if (res.ok) {
         const data = await res.json();
         const list: ServerOrder[] = Array.isArray(data.orders)
           ? data.orders
           : [];
-        setOrders(list);
+        const nextOrders = append ? [...ordersRef.current, ...list] : list;
+        ordersRef.current = nextOrders;
+        setOrders(nextOrders);
+        setHasMoreOrders(Boolean(data.hasMore));
         setStats(data.stats || null);
         setNoteDrafts((prev) => {
           const next = { ...prev };
@@ -110,7 +122,11 @@ export default function AdminDashboardPage() {
 
   const handleUpdateOrder = async (
     orderCode: string,
-    payload: { status?: OrderStatus; adminNote?: string }
+    payload: {
+      status?: OrderStatus;
+      adminNote?: string;
+      paymentStatus?: PaymentStatus;
+    }
   ) => {
     setSavingCode(orderCode);
     try {
@@ -253,7 +269,7 @@ export default function AdminDashboardPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={loadAdminOrders}
+            onClick={() => loadAdminOrders()}
             disabled={fetching}
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/70 bg-white/40 px-4 py-2 text-xs font-semibold text-[#5C164E] hover:bg-white/65"
           >
@@ -274,7 +290,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* KPI Metrics Row */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <div className="glass-card p-5">
           <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
             <span>Tổng đơn hàng</span>
@@ -325,6 +341,28 @@ export default function AdminDashboardPage() {
           <p className="mt-0.5 text-[11px] text-[#5C164E]">
             Trả xưởng 75%: {formatVND(stats?.totalSupplierPayout75 ?? 0)}
           </p>
+        </div>
+
+        <div className="glass-card p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
+            <span>Trình duyệt ghé thăm</span>
+            <Eye className="h-4 w-4 text-[#5C164E]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-[#5C164E]">
+            {(stats?.uniqueVisitors ?? 0).toLocaleString("vi-VN")}
+          </p>
+          <p className="mt-0.5 text-[11px] text-[#5C164E]">Ước tính theo trình duyệt</p>
+        </div>
+
+        <div className="glass-card p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
+            <span>Lượt xem trang</span>
+            <MousePointerClick className="h-4 w-4 text-[#DFAA3B]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-[#5C164E]">
+            {(stats?.pageViews ?? 0).toLocaleString("vi-VN")}
+          </p>
+          <p className="mt-0.5 text-[11px] text-[#5C164E]">Tính trên các lần mở trang</p>
         </div>
       </div>
 
@@ -379,10 +417,9 @@ export default function AdminDashboardPage() {
                   : "border border-white/55 bg-white/35 text-[#5C164E] hover:border-[#5C164E]"
               }`}
             >
-              Tất cả ({orders.length})
+              Tất cả ({stats?.totalOrders ?? orders.length})
             </button>
             {STATUS_OPTIONS.map((opt) => {
-              const cnt = orders.filter((o) => o.status === opt.value).length;
               return (
                 <button
                   key={opt.value}
@@ -394,7 +431,7 @@ export default function AdminDashboardPage() {
                       : "border border-white/55 bg-white/35 text-[#5C164E] hover:border-[#5C164E]"
                   }`}
                 >
-                  {opt.label} ({cnt})
+                  {opt.label}
                 </button>
               );
             })}
@@ -496,6 +533,25 @@ export default function AdminDashboardPage() {
                           <p className="text-[11px] text-[#5C164E]">
                             {order.paymentMethod}
                           </p>
+                          {order.paymentDueNow > 0 && (
+                            <p className="mt-1 text-[11px]">
+                              Cần chuyển: {formatVND(order.paymentDueNow)}
+                            </p>
+                          )}
+                          {order.paymentDueOnDelivery > 0 && (
+                            <p className="text-[11px]">
+                              Còn khi giao: {formatVND(order.paymentDueOnDelivery)}
+                            </p>
+                          )}
+                          <p className="mt-1 text-[10px] font-semibold text-[#92400E]">
+                            {order.paymentStatus === "paid"
+                              ? "Đã xác nhận thanh toán"
+                              : order.paymentStatus === "awaiting_deposit"
+                                ? "Đang chờ xác nhận tiền cọc"
+                                : order.paymentStatus === "awaiting_transfer"
+                                  ? "Đang chờ xác nhận chuyển khoản"
+                                  : "Thu tiền mặt khi giao"}
+                          </p>
                           <p className="mt-1 text-[11px] font-medium text-[#6F8267]">
                             HH 25%: {formatVND(order.platformCommission25)}
                           </p>
@@ -526,6 +582,25 @@ export default function AdminDashboardPage() {
                               </option>
                             ))}
                           </select>
+                          <label className="mt-2 block">
+                            <span className="visually-hidden">Xác nhận thanh toán đơn {order.orderCode}</span>
+                            <select
+                              aria-label={`Trạng thái thanh toán đơn ${order.orderCode}`}
+                              value={order.paymentStatus}
+                              disabled={savingCode === order.orderCode}
+                              onChange={(e) =>
+                                handleUpdateOrder(order.orderCode, {
+                                  paymentStatus: e.target.value as PaymentStatus,
+                                })
+                              }
+                              className="block w-full min-w-[148px] rounded-lg border border-[#D6C4B8] bg-white/35 px-2.5 py-1.5 text-xs font-semibold text-[#5C164E] focus:border-[#5C164E] focus:outline-none"
+                            >
+                              <option value="awaiting_deposit">Chờ xác nhận tiền cọc</option>
+                              <option value="awaiting_transfer">Chờ xác nhận chuyển khoản</option>
+                              <option value="cod_due">Thu tiền khi giao</option>
+                              <option value="paid">Đã xác nhận thanh toán</option>
+                            </select>
+                          </label>
                         </td>
                         <td>
                           <div className="flex min-w-[190px] flex-col gap-1.5">
@@ -561,6 +636,22 @@ export default function AdminDashboardPage() {
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#6E3963]">
+            <p>
+              Đang hiển thị {orders.length.toLocaleString("vi-VN")} /{" "}
+              {(stats?.totalOrders ?? orders.length).toLocaleString("vi-VN")} đơn.
+            </p>
+            {hasMoreOrders && (
+              <button
+                type="button"
+                onClick={() => loadAdminOrders(true)}
+                disabled={fetching}
+                className="rounded-xl border border-white/70 bg-white/50 px-4 py-2 font-semibold text-[#5C164E] hover:bg-white/80 disabled:opacity-50"
+              >
+                {fetching ? "Đang tải..." : "Tải thêm 100 đơn"}
+              </button>
+            )}
           </div>
         </section>
       ) : (

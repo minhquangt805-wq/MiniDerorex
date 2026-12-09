@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  ShieldCheck,
   UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -24,7 +23,7 @@ function AuthPageContent() {
   const [mode, setMode] = useState<"login" | "register">("login");
 
   // Sign-in state
-  const [loginEmail, setLoginEmail] = useState("");
+  const [loginIdentifier, setLoginIdentifier] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPw, setShowLoginPw] = useState(false);
 
@@ -54,7 +53,7 @@ function AuthPageContent() {
     e.preventDefault();
     setErrorMsg(null);
     setSubmitting(true);
-    const res = await login(loginEmail, loginPassword);
+    const res = await login(loginIdentifier, loginPassword);
     setSubmitting(false);
     if (res.error || !res.user) {
       setErrorMsg(res.error || "Đăng nhập không thành công.");
@@ -64,26 +63,6 @@ function AuthPageContent() {
       res.user.role === "admin"
         ? `Xin chào Admin ${res.user.name}!`
         : `Chào mừng ${res.user.name} quay lại DecoreX!`
-    );
-    routeAfterAuth(res.user.role);
-  };
-
-  const handleQuickDemoLogin = async (email: string, password: string) => {
-    setMode("login");
-    setLoginEmail(email);
-    setLoginPassword(password);
-    setErrorMsg(null);
-    setSubmitting(true);
-    const res = await login(email, password);
-    setSubmitting(false);
-    if (res.error || !res.user) {
-      setErrorMsg(res.error || "Không thể đăng nhập nhanh.");
-      return;
-    }
-    showToast(
-      res.user.role === "admin"
-        ? "Đã đăng nhập tài khoản Quản trị (Admin)"
-        : "Đã đăng nhập tài khoản Khách hàng đặt hàng"
     );
     routeAfterAuth(res.user.role);
   };
@@ -132,21 +111,22 @@ function AuthPageContent() {
               <form onSubmit={handleSignIn} className="mt-6 space-y-4">
                 <div>
                   <label
-                    htmlFor="login-email"
+                    htmlFor="login-identifier"
                     className="mb-1.5 block text-[14px] font-semibold text-[#5C164E]"
                   >
-                    Email
+                    Email hoặc số điện thoại
                   </label>
                   <input
-                    id="login-email"
-                    name="email"
-                    type="email"
+                    id="login-identifier"
+                    name="identifier"
+                    type="text"
                     autoComplete="username"
                     spellCheck={false}
                     enterKeyHint="next"
                     required
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
+                    value={loginIdentifier}
+                    onChange={(e) => setLoginIdentifier(e.target.value)}
+                    placeholder="Email hoặc số điện thoại đã đăng ký"
                     className="liquid-glass-input"
                   />
                 </div>
@@ -190,7 +170,7 @@ function AuthPageContent() {
                       type="button"
                       onClick={() =>
                         showToast(
-                          "Chọn nhanh tài khoản mẫu Admin hoặc Khách hàng ở thanh bên dưới khung nhé!"
+                          "Hãy nhắn shop để được hỗ trợ đặt lại mật khẩu nhé."
                         )
                       }
                       className="text-[13px] font-medium text-[#5C164E] underline decoration-[#5C164E]/75 underline-offset-3 hover:opacity-80"
@@ -271,7 +251,7 @@ function AuthPageContent() {
                     htmlFor="reg-phone"
                     className="mb-1 block text-[13.5px] font-semibold text-[#5C164E]"
                   >
-                    Số điện thoại
+                    Số điện thoại *
                   </label>
                   <input
                     id="reg-phone"
@@ -279,11 +259,16 @@ function AuthPageContent() {
                     type="tel"
                     autoComplete="tel"
                     enterKeyHint="next"
+                    required
+                    pattern="^0[35789][0-9]{8}$"
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
                     placeholder="0938682419"
                     className="liquid-glass-input"
                   />
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#5C164E]/70">
+                    Mỗi email và số điện thoại chỉ đăng ký được một tài khoản.
+                  </p>
                 </div>
 
                 <div>
@@ -291,7 +276,7 @@ function AuthPageContent() {
                     htmlFor="new-password"
                     className="mb-1 block text-[13.5px] font-semibold text-[#5C164E]"
                   >
-                    Mật khẩu (tối thiểu 6 ký tự) *
+                    Mật khẩu (tối thiểu 8 ký tự) *
                   </label>
                   <div className="relative">
                     <input
@@ -299,7 +284,7 @@ function AuthPageContent() {
                       name="new-password"
                       type={showRegPw ? "text" : "password"}
                       autoComplete="new-password"
-                      minLength={6}
+                      minLength={8}
                       enterKeyHint="done"
                       required
                       value={regPassword}
@@ -346,56 +331,22 @@ function AuthPageContent() {
             )}
           </section>
 
-          {/* Discreet 1-Click RBAC Quick-Switch Bar Underneath Card (keeps mobile keyboard unobstructed) */}
-          <div className="liquid-glass-nav-pill mt-3.5 flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11.5px] text-[#5C164E]">
-            {user ? (
-              <>
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <UserCheck className="h-3.5 w-3.5 text-[#5C164E]" />
-                  <span>Đang đăng nhập: {user.name}</span>
-                </span>
-                <Link
-                  href={user.role === "admin" ? "/admin" : "/tai-khoan"}
-                  className="inline-flex items-center gap-1 font-bold underline underline-offset-3"
-                >
-                  <span>
-                    {user.role === "admin" ? "Vào Admin" : "Đơn của tôi"}
-                  </span>
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </>
-            ) : (
-              <>
-                <span className="font-semibold">Đăng nhập nhanh:</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() =>
-                      handleQuickDemoLogin("admin@decorex.vn", "Admin@2026")
-                    }
-                    className="inline-flex items-center gap-1 rounded-full bg-[#5C164E] px-2.5 py-1 font-semibold text-[#FFE8A3] hover:bg-[#440F3A]"
-                  >
-                    <ShieldCheck className="h-3 w-3" />
-                    <span>Admin</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() =>
-                      handleQuickDemoLogin(
-                        "khachhang@decorex.vn",
-                        "Customer@2026"
-                      )
-                    }
-                    className="rounded-full border border-[#5C164E]/45 bg-white/55 px-2.5 py-1 font-semibold text-[#5C164E] hover:bg-white/85"
-                  >
-                    Khách hàng
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+          {/* Account shortcut shown only after successful sign-in */}
+          {user && (
+            <div className="liquid-glass-nav-pill mt-3.5 flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11.5px] text-[#5C164E]">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <UserCheck className="h-3.5 w-3.5 text-[#5C164E]" />
+                <span>Đang đăng nhập: {user.name}</span>
+              </span>
+              <Link
+                href={user.role === "admin" ? "/admin" : "/tai-khoan"}
+                className="inline-flex items-center gap-1 font-bold underline underline-offset-3"
+              >
+                <span>{user.role === "admin" ? "Vào quản trị" : "Đơn của tôi"}</span>
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

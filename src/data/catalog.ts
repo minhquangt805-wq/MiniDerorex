@@ -19,6 +19,7 @@ export interface SiteConfig {
   address: string;
   workingHours: string;
   freeShippingThreshold: number;
+  customBouquetDepositPercent: number;
   standardShippingFee: number;
   expressShippingFee: number;
 }
@@ -78,6 +79,8 @@ export interface Product {
   slug: string;
   categoryId: string;
   supplier: string;
+  sourceItemId?: string;
+  sourceUrl?: string;
   price: number;
   maxPrice: number;
   originalPrice: number | null;
@@ -141,6 +144,7 @@ export const SITE_CONFIG: SiteConfig = {
   address: "42/8 Nguyễn Văn Đậu, Quận Bình Thạnh, TP. Hồ Chí Minh",
   workingHours: "08:30 – 21:30 (Tất cả các ngày trong tuần)",
   freeShippingThreshold: 299000,
+  customBouquetDepositPercent: 30,
   standardShippingFee: 25000,
   expressShippingFee: 45000,
 };
