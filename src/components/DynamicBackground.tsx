@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 export type BackgroundSceneId =
@@ -131,38 +131,18 @@ function DynamicBackgroundCanvas({
 }: {
   activeSceneId: BackgroundSceneId;
 }) {
-  const [preloadedIds, setPreloadedIds] = useState<Record<string, boolean>>({});
+  const previousSceneRef = useRef(activeSceneId);
+  const [previousSceneId, setPreviousSceneId] = useState<BackgroundSceneId | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    const images: HTMLImageElement[] = [];
-
-    BACKGROUND_SCENES.forEach((scene) => {
-      const img = new window.Image();
-      img.decoding = "async";
-      const markReady = () => {
-        if (cancelled) return;
-        setPreloadedIds((prev) =>
-          prev[scene.id] ? prev : { ...prev, [scene.id]: true }
-        );
-      };
-      img.onload = markReady;
-      img.onerror = markReady;
-      img.src = scene.src;
-      if (img.complete) {
-        markReady();
-      }
-      images.push(img);
-    });
-
+    if (previousSceneRef.current === activeSceneId) return;
+    setPreviousSceneId(previousSceneRef.current);
+    previousSceneRef.current = activeSceneId;
+    const timer = window.setTimeout(() => setPreviousSceneId(null), 550);
     return () => {
-      cancelled = true;
-      images.forEach((img) => {
-        img.onload = null;
-        img.onerror = null;
-      });
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [activeSceneId]);
 
   return (
     <div
@@ -172,7 +152,7 @@ function DynamicBackgroundCanvas({
     >
       {BACKGROUND_SCENES.map((scene) => {
         const isActive = scene.id === activeSceneId;
-        const shouldPaint = isActive || Boolean(preloadedIds[scene.id]);
+        const shouldPaint = isActive || scene.id === previousSceneId;
         return (
           <div
             key={scene.id}
@@ -181,10 +161,13 @@ function DynamicBackgroundCanvas({
             data-bg-active={isActive ? "true" : "false"}
             style={
               shouldPaint
-                ? { backgroundImage: `url('${scene.src}')` }
+                ? ({
+                    "--scene-image": `url('${scene.src}')`,
+                    "--scene-image-mobile": `url('${scene.src.replace(".jpg", "-mobile.webp")}')`,
+                  } as React.CSSProperties)
                 : undefined
             }
-            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-500 ease-in-out motion-reduce:transition-none will-change-[opacity] ${
+            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-500 ease-in-out motion-reduce:transition-none [background-image:var(--scene-image-mobile)] md:[background-image:var(--scene-image)] ${
               isActive ? "opacity-100" : "opacity-0"
             }`}
           >
@@ -215,7 +198,7 @@ function DynamicBackgroundFallback() {
 /**
  * Full-viewport fixed dynamic scenic backdrop rendered behind every route.
  * Tracks both pathname and `?danh-muc=` / `?category=` inside a Suspense boundary,
- * preloads all scenic images, and cross-fades smoothly via `transition-opacity duration-500`.
+ * loading only the active image (and the previous image during the short cross-fade).
  */
 export function DynamicBackground() {
   return (

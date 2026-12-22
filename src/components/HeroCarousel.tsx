@@ -18,12 +18,14 @@ export function HeroCarousel() {
       <div className="glass-card relative overflow-hidden p-4 sm:p-5 lg:p-6">
         <div className="relative overflow-hidden rounded-[16px] border border-white/60 min-h-[340px] sm:min-h-[410px] lg:min-h-[460px]">
           <img
-            src="/images/hero/decorex-sunlit-editorial.jpg"
+            src="/images/hero/decorex-sunlit-editorial.webp"
+            srcSet="/images/hero/decorex-sunlit-editorial-mobile.webp 768w, /images/hero/decorex-sunlit-editorial.webp 1376w"
+            sizes="(max-width: 767px) 100vw, min(100vw, 1200px)"
             alt="Bình gốm cắm hoa len móc tay rực rỡ cùng chú ong len dưới ánh nắng chiều"
-            width={1600}
-            height={900}
+            width={1376}
+            height={768}
             fetchPriority="high"
-            decoding="sync"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-[74%_center] sm:object-[68%_center] lg:object-right"
           />
 

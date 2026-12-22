@@ -1,5 +1,7 @@
 "use client";
 
+import { VariantPhoto } from "@/components/VariantPhoto";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -13,128 +15,29 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { ProductVariant, formatVND } from "@/data/catalog";
-import { FALLBACK_STUDIO_IMAGE } from "@/lib/productImages";
+import { MAX_ORDER_LINE_QUANTITY, formatVND, productStockLabel } from "@/data/catalog";
+import { useVariantGallery } from "@/lib/useVariantGallery";
+import { useProductAvailability } from "@/lib/useProductAvailability";
 import { useStore } from "@/context/StoreContext";
 import { ModalDialog } from "./ModalDialog";
 
 export function QuickViewModal() {
   const { quickViewProduct, closeQuickView, addToCart } = useStore();
-  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const available = useProductAvailability(quickViewProduct);
   const [selectedPkgIndex, setSelectedPkgIndex] = useState(0);
   const [cardMessage, setCardMessage] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [photoIdx, setPhotoIdx] = useState(0);
-  const [variantPhotoOverride, setVariantPhotoOverride] = useState<string | null>(
-    null
-  );
-  const [failedPhotoSrc, setFailedPhotoSrc] = useState<string | null>(null);
-
-  const rawGallery =
-    quickViewProduct?.gallery && quickViewProduct.gallery.length > 0
-      ? quickViewProduct.gallery.filter(Boolean)
-      : quickViewProduct?.image
-        ? [quickViewProduct.image]
-        : [];
-  const hdOnly = rawGallery.filter((u) => u.includes("/images/decorex/hd/"));
-  const isHdProduct = hdOnly.length > 0;
-  const isApprovedVariantPhoto = (image: string) =>
-    image.includes("/images/decorex/hd/") ||
-    image.includes("/images/decorex/partner-originals/") ||
-    image.includes("/images/decorex/enhanced/detail/originals_hd_and_album/");
-  const resolveVariantImage = (v: ProductVariant | undefined): string | null => {
-    if (!v?.image) return null;
-    if (isHdProduct && !isApprovedVariantPhoto(v.image)) return null;
-    return v.image;
-  };
-
-  const gallery = [...(isHdProduct ? hdOnly : rawGallery)];
-  if (quickViewProduct) {
-    for (const v of quickViewProduct.variants) {
-      const vImg = resolveVariantImage(v);
-      if (vImg && !gallery.includes(vImg)) {
-        gallery.push(vImg);
-      }
-    }
-  }
+  const { album: gallery, src: activeImg, focus, activeVariant, selectedVariantIdx, handleSelectVariant,
+    photoCaption, photoFailed, setFailedPhotoSrc, showNote: showPhotoNote, note, prevPhoto, nextPhoto } =
+    useVariantGallery(quickViewProduct);
 
   useEffect(() => {
     if (!quickViewProduct) return;
-    setSelectedVariantIdx(0);
+    handleSelectVariant(0);
     setSelectedPkgIndex(0);
     setCardMessage("");
     setQuantity(1);
-    setVariantPhotoOverride(null);
-    setFailedPhotoSrc(null);
-    const firstVarImg = quickViewProduct.variants[0]?.image;
-    const rawGal =
-      quickViewProduct.gallery && quickViewProduct.gallery.length > 0
-        ? quickViewProduct.gallery.filter(Boolean)
-        : quickViewProduct.image
-          ? [quickViewProduct.image]
-          : [];
-    const hdGal = rawGal.filter((u) => u.includes("/images/decorex/hd/"));
-    const isHd = hdGal.length > 0;
-    const initGal = [...(isHd ? hdGal : rawGal)];
-    for (const v of quickViewProduct.variants) {
-      if (
-        v.image &&
-        (!isHd || isApprovedVariantPhoto(v.image)) &&
-        !initGal.includes(v.image)
-      ) {
-        initGal.push(v.image);
-      }
-    }
-    const validFirstVarImg =
-      firstVarImg && (!isHd || isApprovedVariantPhoto(firstVarImg))
-        ? firstVarImg
-        : null;
-    const matchIdx = validFirstVarImg ? initGal.indexOf(validFirstVarImg) : -1;
-    setPhotoIdx(matchIdx >= 0 ? matchIdx : 0);
-  }, [quickViewProduct]);
-
-  const primaryCover = gallery[0] || quickViewProduct?.image || "";
-  const uniqueVariantImages = new Set(
-    (quickViewProduct?.variants || [])
-      .map((v) => resolveVariantImage(v) || primaryCover)
-      .filter(Boolean)
-  );
-  const hasDistinctVariantImages = uniqueVariantImages.size > 1;
-  const isSingleSharedImageMultiVariant =
-    (quickViewProduct?.variants.length || 0) > 1 && !hasDistinctVariantImages;
-
-  const activeImg =
-    variantPhotoOverride ||
-    gallery[Math.min(photoIdx, Math.max(0, gallery.length - 1))] ||
-    quickViewProduct?.image ||
-    "";
-  const displayImg =
-    activeImg && failedPhotoSrc !== activeImg
-      ? activeImg
-      : FALLBACK_STUDIO_IMAGE;
-
-  const activeVariant =
-    quickViewProduct?.variants[selectedVariantIdx] ||
-    quickViewProduct?.variants[0];
-
-  const handleSelectVariant = (idx: number) => {
-    setSelectedVariantIdx(idx);
-    setFailedPhotoSrc(null);
-    const chosen = quickViewProduct?.variants[idx];
-    const vImg = resolveVariantImage(chosen);
-    if (vImg) {
-      const matchIdx = gallery.indexOf(vImg);
-      if (matchIdx >= 0) {
-        setPhotoIdx(matchIdx);
-        setVariantPhotoOverride(null);
-      } else {
-        setVariantPhotoOverride(vImg);
-      }
-    } else {
-      setVariantPhotoOverride(null);
-      setPhotoIdx(0);
-    }
-  };
+  }, [quickViewProduct, handleSelectVariant]);
   const pkg =
     quickViewProduct?.packagingOptions[selectedPkgIndex] ||
     quickViewProduct?.packagingOptions[0];
@@ -166,22 +69,24 @@ export function QuickViewModal() {
 
           <div className="space-y-2.5">
             <div className="relative aspect-square overflow-hidden rounded-[18px] border border-white/65 bg-white/35">
-              <img
-                key={displayImg}
-                src={displayImg}
-                alt={`${quickViewProduct.name}${activeVariant ? ` — ${activeVariant.name}` : ""}`}
+              {activeImg && !photoFailed ? <VariantPhoto focus={focus}
+                key={activeImg}
+                src={activeImg}
+                alt={`${quickViewProduct.name} — ${photoCaption}`}
                 width={quickViewProduct.imageWidth || 800}
                 height={quickViewProduct.imageHeight || 800}
                 onError={() => {
                   if (activeImg) setFailedPhotoSrc(activeImg);
                 }}
-                className="h-full w-full object-cover"
-              />
-              {activeImg && activeVariant && (
+                className="h-full w-full object-contain"
+              /> : <div className="grid h-full place-items-center p-4 text-center text-sm text-[#5C164E]">
+                Chưa tải được ảnh sản phẩm
+              </div>}
+              {activeImg && !photoFailed && (!focus || focus[1] < 74) && (
                 <div className="pointer-events-none absolute bottom-2.5 left-2.5 max-w-[85%]">
                   <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/75 bg-white/82 px-2.5 py-1 text-[10.5px] font-semibold text-[#5C164E] shadow-xs backdrop-blur-md">
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B65A42]" />
-                    <span className="truncate">{activeVariant.name}</span>
+                    <span className="truncate">{photoCaption}</span>
                   </span>
                 </div>
               )}
@@ -189,26 +94,18 @@ export function QuickViewModal() {
                 <>
                   <button
                     type="button"
-                    onClick={() => {
-                      setVariantPhotoOverride(null);
-                      setFailedPhotoSrc(null);
-                      setPhotoIdx(
-                        (i) => (i - 1 + gallery.length) % gallery.length
-                      );
-                    }}
+                    onClick={prevPhoto}
                     aria-label="Ảnh trước"
+                    style={focus && focus[1] >= 33 && focus[1] <= 67 ? { top: "24%" } : undefined}
                     className="absolute left-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-white/70 text-[#5C164E] backdrop-blur-md hover:bg-white"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setVariantPhotoOverride(null);
-                      setFailedPhotoSrc(null);
-                      setPhotoIdx((i) => (i + 1) % gallery.length);
-                    }}
+                    onClick={nextPhoto}
                     aria-label="Ảnh tiếp theo"
+                    style={focus && focus[1] >= 33 && focus[1] <= 67 ? { top: "24%" } : undefined}
                     className="absolute right-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-white/70 text-[#5C164E] backdrop-blur-md hover:bg-white"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -245,7 +142,7 @@ export function QuickViewModal() {
                 </span>
                 {activeVariant && (
                   <span className="text-xs font-medium text-[#3D5A35]">
-                    (Kho còn {activeVariant.stock || "sẵn"} mẫu)
+                    {productStockLabel(available, activeVariant.stock)}
                   </span>
                 )}
               </div>
@@ -257,25 +154,23 @@ export function QuickViewModal() {
                     {activeVariant?.name}
                   </span>
                 </p>
-                {isSingleSharedImageMultiVariant && (
+                {showPhotoNote && (
                   <p className="mt-1 inline-flex items-center gap-1 text-[11px] leading-snug text-[#5C164E]/75">
                     <Info className="h-3 w-3 shrink-0 text-[#B65A42]" />
                     <span>
-                      Ảnh minh họa kiểu dáng chung — chọn phân loại để xem giá
-                      &amp; quy cách
+                      {note}
                     </span>
                   </p>
                 )}
                 <div className="mt-2 flex max-h-36 flex-wrap gap-1.5 overflow-y-auto pr-1">
                   {quickViewProduct.variants.map((variant, idx) => {
                     const active = selectedVariantIdx === idx;
-                    const thumb = hasDistinctVariantImages
-                      ? resolveVariantImage(variant)
-                      : null;
+                    const thumb = variant.image;
                     return (
                       <button
                         key={`${variant.id}-${idx}`}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => handleSelectVariant(idx)}
                         className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11.5px] transition-colors ${
                           active
@@ -284,9 +179,10 @@ export function QuickViewModal() {
                         }`}
                       >
                         {thumb ? (
-                          <img
+                          <VariantPhoto thumbnail focus={variant.imageFocus}
                             src={thumb}
-                            alt={variant.name}
+                            alt=""
+                            loading="lazy"
                             width={20}
                             height={20}
                             className="h-5 w-5 shrink-0 rounded object-cover"
@@ -312,6 +208,7 @@ export function QuickViewModal() {
                     <button
                       key={opt.label}
                       type="button"
+                      aria-pressed={selectedPkgIndex === idx}
                       onClick={() => setSelectedPkgIndex(idx)}
                       className={`rounded-full border px-3 py-1 text-[11.5px] transition-colors ${
                         selectedPkgIndex === idx
@@ -362,7 +259,8 @@ export function QuickViewModal() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
+                  onClick={() => setQuantity((q) => Math.min(MAX_ORDER_LINE_QUANTITY, q + 1))}
+                  disabled={quantity >= MAX_ORDER_LINE_QUANTITY}
                   aria-label="Tăng số lượng"
                   className="flex h-10 w-10 items-center justify-center text-[#5C164E]"
                 >
@@ -373,8 +271,10 @@ export function QuickViewModal() {
               <button
                 type="button"
                 onClick={() => {
+                  if (!available) return;
                   addToCart({
-                    product: quickViewProduct,
+                    product: { ...quickViewProduct, inStock: available },
+                    variantId: activeVariant?.id,
                     variantName: activeVariant?.name,
                     variantPrice: activeVariant?.price,
                     packagingLabel: pkg?.label,
@@ -385,15 +285,16 @@ export function QuickViewModal() {
                   });
                   closeQuickView();
                 }}
-                className="btn-plum-solid flex flex-1 items-center justify-center gap-2 px-5 py-3 text-xs font-semibold"
+                disabled={!available}
+                className="btn-plum-solid flex flex-1 items-center justify-center gap-2 px-5 py-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ShoppingBag className="h-4 w-4" />
-                <span>Thêm vào giỏ hàng</span>
+                <span>{available ? "Thêm vào giỏ hàng" : "Tạm hết hàng"}</span>
               </button>
             </div>
 
             <Link
-              href={`/san-pham/${quickViewProduct.slug}`}
+              href={`/san-pham/${quickViewProduct.slug}?mau=${encodeURIComponent(activeVariant?.id || "")}`}
               onClick={closeQuickView}
               className="mt-3 text-center text-xs font-semibold text-[#5C164E] underline underline-offset-4 hover:opacity-80"
             >

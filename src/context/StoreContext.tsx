@@ -8,14 +8,19 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { Product, getColorById } from "@/data/catalog";
+import { MAX_ORDER_LINE_QUANTITY, Product, PRODUCTS, getColorById } from "@/data/catalog";
+
+import { orderPhoto } from "@/lib/productImages";
 
 export interface CartItem {
   key: string;
   productId: string;
+  variantId?: string;
   name: string;
   slug: string;
   image: string;
+  imageIsReference?: boolean;
+  imageFocus?: number[];
   basePrice: number;
   extraPrice: number;
   packagingLabel: string;
@@ -39,7 +44,8 @@ export interface SavedOrder {
   address: string;
   shippingMethod: string;
   paymentMethod: string;
-  paymentStatus: "awaiting_deposit" | "awaiting_transfer" | "cod_due" | "paid";
+  paymentStatus: "awaiting_deposit" | "awaiting_transfer" | "cod_due" | "partially_paid" | "paid";
+  amountPaid?: number;
   depositRequired: boolean;
   depositAmount: number;
   paymentDueNow: number;
@@ -55,6 +61,7 @@ export interface SavedOrder {
 
 interface AddToCartPayload {
   product: Product;
+  variantId?: string;
   variantName?: string;
   variantPrice?: number;
   colorId?: string;
@@ -127,7 +134,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem(CART_STORAGE_KEY);
-      if (savedCart) setCart(JSON.parse(savedCart));
+      if (savedCart) {
+        const items: unknown = JSON.parse(savedCart);
+        if (Array.isArray(items)) {
+          setCart(items.filter((item) =>
+            item && typeof item.key === "string" &&
+            Number.isInteger(item.quantity) && item.quantity > 0
+          ).map((item) => {
+            const product = PRODUCTS.find(p => p.id === item.productId);
+            const variant = product?.variants.find(v => v.id === item.variantId);
+            return {
+              ...item,
+              ...(product && variant ? { ...orderPhoto(product, variant), colorName: variant.name } : {}),
+              quantity: Math.min(item.quantity, MAX_ORDER_LINE_QUANTITY),
+            };
+          }));
+        }
+      }
       const savedWishlist = localStorage.getItem(WISHLIST_STORAGE_KEY);
       if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
       const savedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
@@ -178,6 +201,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addToCart = useCallback(
     ({
       product,
+      variantId,
       variantName,
       variantPrice,
       colorId,
@@ -187,11 +211,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       quantity = 1,
       openDrawer = true,
     }: AddToCartPayload) => {
-      const defaultVariant = product.variants[0];
+      if (!product.inStock || !Number.isInteger(quantity) || quantity < 1) return;
+      const safeQuantity = Math.min(quantity, MAX_ORDER_LINE_QUANTITY);
+      const selectedVariant =
+        product.variants.find((variant) => variant.id === variantId) ||
+        product.variants.find((variant) => variant.name === variantName) ||
+        product.variants[0];
+      const defaultVariant = selectedVariant;
+      const chosenVariantId = selectedVariant?.id || variantId;
       const chosenVariantName =
-        variantName || defaultVariant?.name || "Mẫu tiêu chuẩn";
+        defaultVariant?.name || variantName || "Mẫu tiêu chuẩn";
       const chosenBasePrice =
-        variantPrice ?? defaultVariant?.price ?? product.price;
+        defaultVariant?.price ?? variantPrice ?? product.price;
       const chosenColorId = colorId || product.colors[0] || "kem-sua";
       const colorObj = getColorById(chosenColorId);
       const defaultPkg = product.packagingOptions[0] || {
@@ -201,14 +232,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const chosenPkgLabel = packagingLabel ?? defaultPkg.label;
       const chosenExtra = extraPrice ?? defaultPkg.extraPrice;
       const cleanMessage = cardMessage.trim();
-      const key = `${product.id}__${chosenVariantName}__${chosenPkgLabel}__${cleanMessage}`;
+      const key = `${product.id}__${chosenVariantId || chosenVariantName}__${chosenPkgLabel}__${cleanMessage}`;
 
       setCart((prev) => {
         const existing = prev.find((item) => item.key === key);
         if (existing) {
           return prev.map((item) =>
             item.key === key
-              ? { ...item, quantity: item.quantity + quantity }
+              ? { ...item, ...orderPhoto(product, selectedVariant), colorName: chosenVariantName, quantity: Math.min(item.quantity + safeQuantity, MAX_ORDER_LINE_QUANTITY) }
               : item
           );
         }
@@ -217,9 +248,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           {
             key,
             productId: product.id,
+            variantId: chosenVariantId,
             name: product.name,
             slug: product.slug,
-            image: product.image,
+            ...orderPhoto(product, selectedVariant),
             basePrice: chosenBasePrice,
             extraPrice: chosenExtra,
             packagingLabel: chosenPkgLabel,
@@ -227,7 +259,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             colorName: chosenVariantName,
             colorHex: colorObj?.hex || "#F5EFE6",
             cardMessage: cleanMessage,
-            quantity,
+            quantity: safeQuantity,
           },
         ];
       });
@@ -255,7 +287,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }: AddCustomBouquetPayload) => {
       const cleanName = name.trim() || "Bó Hoa Len Tự Thiết Kế";
       const cleanMessage = cardMessage.trim();
-      const safeQty = Math.max(1, Math.min(99, Math.round(quantity)));
+      const safeQty = Math.max(1, Math.min(MAX_ORDER_LINE_QUANTITY, Math.round(quantity)));
       const key = `custom-bouquet__${Date.now()}__${Math.random().toString(36).slice(2, 6)}`;
 
       setCart((prev) => [
@@ -287,12 +319,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateQuantity = useCallback((key: string, quantity: number) => {
+    if (!Number.isInteger(quantity)) return;
     if (quantity <= 0) {
       setCart((prev) => prev.filter((item) => item.key !== key));
       return;
     }
     setCart((prev) =>
-      prev.map((item) => (item.key === key ? { ...item, quantity } : item))
+      prev.map((item) => item.key === key
+        ? { ...item, quantity: Math.min(quantity, MAX_ORDER_LINE_QUANTITY) }
+        : item)
     );
   }, []);
 

@@ -410,19 +410,23 @@ function HeaderContent() {
                 user
                   ? user.role === "admin"
                     ? "/admin"
-                    : "/tai-khoan"
+                    : user.role === "supplier"
+                      ? "/nha-cung-cap"
+                      : "/tai-khoan"
                   : "/dang-nhap"
               }
               aria-label={
                 user
                   ? user.role === "admin"
                     ? "Mở trang Quản trị Admin"
-                    : `Tài khoản ${user.name}`
+                    : user.role === "supplier"
+                      ? `Khu nhà cung cấp ${user.name}`
+                      : `Tài khoản ${user.name}`
                   : "Đăng nhập tài khoản DecoreX"
               }
               title={
                 user
-                  ? `${user.name} (${user.role === "admin" ? "Admin" : "Khách hàng"})`
+                  ? `${user.name} (${user.role === "admin" ? "Admin" : user.role === "supplier" ? "Nhà cung cấp" : "Khách hàng"})`
                   : "Đăng nhập / Tạo tài khoản"
               }
               className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[#5C164E] hover:bg-white/40 lg:h-10 lg:w-10"
@@ -432,7 +436,7 @@ function HeaderContent() {
                 <span
                   aria-hidden="true"
                   className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border border-white ${
-                    user.role === "admin" ? "bg-[#DFAA3B]" : "bg-[#5C164E]"
+                    user.role === "customer" ? "bg-[#5C164E]" : "bg-[#DFAA3B]"
                   }`}
                 />
               )}
@@ -496,12 +500,12 @@ function HeaderContent() {
                     </div>
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                        user.role === "admin"
+                        user.role !== "customer"
                           ? "bg-[#5C164E] text-[#F7D788]"
                           : "bg-white/60 text-[#5C164E]"
                       }`}
                     >
-                      {user.role === "admin" ? "Admin" : "Khách hàng"}
+                      {user.role === "admin" ? "Admin" : user.role === "supplier" ? "Nhà cung cấp" : "Khách hàng"}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -514,13 +518,23 @@ function HeaderContent() {
                         Quản trị Admin
                       </Link>
                     )}
-                    <Link
-                      href="/tai-khoan"
-                      onClick={() => setMobileOpen(false)}
-                      className="rounded-lg border border-white/65 bg-white/40 px-3 py-1.5 text-[11px] font-semibold text-[#5C164E]"
-                    >
-                      Đơn hàng của tôi
-                    </Link>
+                    {user.role === "supplier" ? (
+                      <Link
+                        href="/nha-cung-cap"
+                        onClick={() => setMobileOpen(false)}
+                        className="rounded-lg bg-[#5C164E] px-3 py-1.5 text-[11px] font-semibold text-[#F7D788]"
+                      >
+                        Khu nhà cung cấp
+                      </Link>
+                    ) : user.role === "customer" ? (
+                      <Link
+                        href="/tai-khoan"
+                        onClick={() => setMobileOpen(false)}
+                        className="rounded-lg border border-white/65 bg-white/40 px-3 py-1.5 text-[11px] font-semibold text-[#5C164E]"
+                      >
+                        Đơn hàng của tôi
+                      </Link>
+                    ) : null}
                     <button
                       type="button"
                       onClick={handleHeaderLogout}

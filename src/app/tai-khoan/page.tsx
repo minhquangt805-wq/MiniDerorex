@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { VariantPhoto } from "@/components/VariantPhoto";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -21,7 +23,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useStore } from "@/context/StoreContext";
 import { VISIBLE_PRODUCTS, formatVND } from "@/data/catalog";
-import type { OrderStatus, ServerOrder } from "@/lib/serverStore";
+import type { OrderStatus, ServerOrder, SupplierFulfillmentStatus } from "@/lib/serverStore";
 
 const STATUS_BADGE: Record<
   OrderStatus,
@@ -61,32 +63,73 @@ const STEPS = [
   { key: 4, label: "Hoàn thành", icon: CheckCircle2 },
 ];
 
+const FULFILLMENT_LABELS: Record<SupplierFulfillmentStatus, string> = {
+  pending: "Chờ shop xác nhận",
+  accepted: "Shop đã nhận đơn",
+  preparing: "Shop đang chuẩn bị",
+  shipping: "Đang giao đến bạn",
+  delivered: "Shop đã giao hàng",
+};
+
+function formatFulfillmentTime(value: string) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Chưa cập nhật";
+  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
 export default function CustomerAccountPage() {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const { showToast } = useStore();
   const [orders, setOrders] = useState<ServerOrder[]>([]);
   const [fetching, setFetching] = useState(false);
+  const [hasLoadedOrders, setHasLoadedOrders] = useState(false);
+  const [orderLoadFailed, setOrderLoadFailed] = useState(false);
+  const fetchingRef = useRef(false);
   const [cancellingCode, setCancellingCode] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
     if (!user) return;
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     setFetching(true);
     try {
       const res = await fetch("/api/orders", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        setOrders(Array.isArray(data.orders) ? data.orders : []);
-      }
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (!Array.isArray(data.orders)) throw new Error();
+      setOrders(data.orders);
+      setHasLoadedOrders(true);
+      setOrderLoadFailed(false);
+    } catch {
+      setOrderLoadFailed(true);
     } finally {
+      fetchingRef.current = false;
       setFetching(false);
     }
   }, [user]);
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!loading && user?.role === "supplier") {
+      router.replace("/nha-cung-cap");
+      return;
+    }
+    if (!loading && user && user.role !== "supplier") {
       loadOrders();
     }
+  }, [loading, user, loadOrders, router]);
+
+  useEffect(() => {
+    if (loading || !user || user.role === "supplier") return;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadOrders();
+    };
+    const timer = window.setInterval(refreshWhenVisible, 12_000);
+    window.addEventListener("focus", refreshWhenVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshWhenVisible);
+    };
   }, [loading, user, loadOrders]);
 
   const handleCancelOrder = async (orderCode: string) => {
@@ -102,8 +145,15 @@ export default function CustomerAccountPage() {
         showToast(data.error || "Không thể hủy đơn lúc này.");
       } else {
         showToast(`Đã hủy đơn hàng #${orderCode}`);
+        setOrders((current) =>
+          current.map((order) =>
+            order.orderCode === orderCode ? { ...order, status: "cancelled" } : order
+          )
+        );
         await loadOrders();
       }
+    } catch {
+      showToast("Không nhận được phản hồi. Hãy làm mới đơn hàng để kiểm tra trạng thái.");
     } finally {
       setCancellingCode(null);
     }
@@ -284,7 +334,14 @@ export default function CustomerAccountPage() {
             </button>
           </div>
 
-          {orders.length === 0 ? (
+          {orderLoadFailed && (
+            <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+              Không tải được đơn hàng. Bấm Làm mới để thử lại.
+            </p>
+          )}
+          {!hasLoadedOrders ? (
+            !orderLoadFailed && <p role="status" className="text-sm text-[#6E3963]">Đang tải đơn hàng…</p>
+          ) : orders.length === 0 ? (
             <div className="glass-card p-10 text-center">
               <ShoppingBag className="mx-auto h-10 w-10 text-[#6E3963]" />
               <p className="font-display mt-3 text-2xl font-bold text-[#5C164E]">
@@ -360,6 +417,22 @@ export default function CustomerAccountPage() {
                       </div>
                     )}
 
+                    {(order.supplierFulfillments || []).length > 0 && (
+                      <div className="mt-3 space-y-2">
+                        {(order.supplierFulfillments || []).map((fulfillment, index) => (
+                          <div key={`${fulfillment.supplierId}-${index}`} className="rounded-xl border border-white/65 bg-white/30 p-3 text-xs text-[#5C164E]">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <strong>{fulfillment.supplierId}</strong>
+                              <span className="rounded-full bg-white/55 px-2.5 py-1 text-[10px] font-bold">{FULFILLMENT_LABELS[fulfillment.status]}</span>
+                            </div>
+                            <p className="mt-2 text-[11px]">Dự kiến giao: <strong>{fulfillment.estimatedDeliveryAt ? formatFulfillmentTime(fulfillment.estimatedDeliveryAt) : "Shop chưa cập nhật"}</strong></p>
+                            {(fulfillment.carrier || fulfillment.trackingNumber) && <p className="mt-1 text-[11px]">{fulfillment.carrier ? `Đơn vị giao: ${fulfillment.carrier}` : ""}{fulfillment.carrier && fulfillment.trackingNumber ? " · " : ""}{fulfillment.trackingNumber ? `Mã vận đơn: ${fulfillment.trackingNumber}` : ""}</p>}
+                            {fulfillment.events.length > 0 && <ol className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/60 pt-2 text-[10px] text-[#5C164E]/75">{fulfillment.events.slice(-4).map((event, eventIndex) => <li key={`${event.at}-${eventIndex}`}>{event.label} · {formatFulfillmentTime(event.at)}</li>)}</ol>}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     {/* Items list */}
                     <ul className="mt-4 space-y-2.5">
                       {order.items.map((it) => (
@@ -368,10 +441,10 @@ export default function CustomerAccountPage() {
                           className="flex items-start gap-3 liquid-glass-subcard p-2.5"
                         >
                           {it.image && (
-                            <img
+                            <VariantPhoto focus={it.imageFocus}
                               src={it.image}
                               alt={it.name}
-                              className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                              className="h-14 w-14 shrink-0 rounded-lg object-contain"
                             />
                           )}
                           <div className="min-w-0 flex-1 text-xs">
@@ -379,6 +452,7 @@ export default function CustomerAccountPage() {
                               {it.name} × {it.quantity}
                             </p>
                             <p className="text-[11px] text-[#5C164E]">
+                              {it.imageIsReference && <strong className="block">Ảnh minh họa chung</strong>}
                               {it.colorName}
                               {it.packagingLabel
                                 ? ` • ${it.packagingLabel}`
@@ -410,9 +484,31 @@ export default function CustomerAccountPage() {
                       <div className="text-[#5C164E]">
                         <span>{order.paymentMethod}</span> •{" "}
                         <span>{order.address}</span>
+                        <p className="mt-1 font-semibold text-[#6E3963]">
+                          {order.status === "cancelled"
+                            ? order.amountPaid > 0 || order.paymentStatus === "paid" || order.paymentStatus === "partially_paid"
+                              ? "Đơn đã hủy. Vui lòng liên hệ shop để đối soát khoản đã thanh toán."
+                              : "Đơn đã hủy. Bạn không cần thanh toán đơn này."
+                            : order.paymentStatus === "paid"
+                            ? `Đã nhận đủ ${formatVND(order.amountPaid)}`
+                            : order.paymentStatus === "partially_paid"
+                              ? order.depositRequired && order.paymentDueOnDelivery > 0
+                                ? order.amountPaid >= order.paymentDueNow
+                                  ? `Đã nhận đủ cọc • còn ${formatVND(order.total - order.amountPaid)} khi giao`
+                                  : `Đã nhận ${formatVND(order.amountPaid)} • cần chuyển thêm ${formatVND(order.paymentDueNow - order.amountPaid)} để đủ cọc`
+                                : `Đã nhận ${formatVND(order.amountPaid)} • còn ${formatVND(order.total - order.amountPaid)}`
+                              : order.paymentStatus === "awaiting_deposit"
+                                ? `Chờ shop xác nhận cọc ${formatVND(order.depositAmount)}`
+                                : order.paymentStatus === "awaiting_transfer"
+                                  ? `Chờ shop đối soát ${formatVND(order.paymentDueNow)}`
+                                  : "Thanh toán tiền mặt khi nhận hàng"}
+                        </p>
                       </div>
                       <div className="flex items-center gap-3">
-                        {order.status === "pending" && (
+                        {order.status === "pending" &&
+                          order.amountPaid <= 0 &&
+                          order.paymentStatus !== "paid" &&
+                          order.paymentStatus !== "partially_paid" && (
                           <button
                             type="button"
                             disabled={cancellingCode === order.orderCode}

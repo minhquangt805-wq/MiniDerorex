@@ -1,9 +1,11 @@
 "use client";
 
+import { VariantPhoto } from "@/components/VariantPhoto";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag, Tag } from "lucide-react";
-import { COUPONS, formatVND } from "@/data/catalog";
+import { COUPONS, MAX_ORDER_LINE_QUANTITY, formatVND } from "@/data/catalog";
 import { useStore } from "@/context/StoreContext";
 import { GoldenBrushFlourish } from "@/components/GoldenBrushFlourish";
 
@@ -28,7 +30,7 @@ export default function CartPage() {
       setAppliedCode(code);
       showToast(`Đã áp dụng mã ${code}: ${COUPONS[code].label}`);
     } else {
-      showToast("Mã ưu đãi chưa đúng — thử DECOREX10 hoặc FREESHIP nhé!");
+      showToast("Mã ưu đãi chưa đúng — thử DECOREX10 nhé!");
     }
   };
 
@@ -86,11 +88,6 @@ export default function CartPage() {
               <div className="divide-y divide-white/55">
                 {cart.map((item) => {
                   const unitTotal = item.basePrice + item.extraPrice;
-                  const variantNote =
-                    item.colorName && item.colorName !== "Mẫu tiêu chuẩn"
-                      ? ` · ${item.colorName}`
-                      : "";
-
                   return (
                     <div
                       key={item.key}
@@ -101,15 +98,15 @@ export default function CartPage() {
                           href={
                             item.productId === "custom-bouquet"
                               ? "/tu-mix-hoa"
-                              : `/san-pham/${item.slug}`
+                              : `/san-pham/${item.slug}?mau=${encodeURIComponent(item.variantId || "")}`
                           }
-                          className="h-[88px] w-[116px] shrink-0 overflow-hidden rounded-[12px] border border-white/80 bg-white/55 shadow-xs lg:h-[100px] lg:w-[138px]"
+                          className="h-[88px] w-[88px] shrink-0 overflow-hidden rounded-[12px] border border-white/80 bg-white/55 shadow-xs lg:h-[100px] lg:w-[100px]"
                         >
                           {item.image ? (
-                            <img
+                            <VariantPhoto focus={item.imageFocus}
                               src={item.image}
                               alt={item.name}
-                              className="h-full w-full object-cover"
+                              className="h-full w-full object-contain"
                             />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center px-2 text-center text-[11px] font-medium text-[#5C164E]/70">
@@ -123,13 +120,16 @@ export default function CartPage() {
                             href={
                               item.productId === "custom-bouquet"
                                 ? "/tu-mix-hoa"
-                                : `/san-pham/${item.slug}`
+                                : `/san-pham/${item.slug}?mau=${encodeURIComponent(item.variantId || "")}`
                             }
                             className="font-display line-clamp-2 text-[18px] font-bold leading-snug text-[#5C164E] hover:underline lg:text-[20px]"
                           >
                             {item.name}
-                            {variantNote}
                           </Link>
+                          <p className="mt-1 text-xs text-[#5C164E]">
+                            {[item.colorName, item.packagingLabel].filter(Boolean).join(" · ")}
+                            {item.imageIsReference && <strong className="block">Ảnh minh họa chung</strong>}
+                          </p>
 
                           <p className="mt-1 text-[15.5px] font-bold text-[#5C164E]">
                             {formatVND(unitTotal)}
@@ -168,6 +168,7 @@ export default function CartPage() {
                             onClick={() =>
                               updateQuantity(item.key, item.quantity + 1)
                             }
+                            disabled={item.quantity >= MAX_ORDER_LINE_QUANTITY}
                             aria-label={`Tăng số lượng ${item.name}`}
                             className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5C164E] hover:bg-white/55"
                           >
@@ -229,7 +230,7 @@ export default function CartPage() {
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder="DECOREX10 / FREESHIP"
+                      placeholder="DECOREX10"
                       className="liquid-glass-input !py-2 !text-xs uppercase"
                     />
                     <button

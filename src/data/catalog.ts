@@ -18,7 +18,6 @@ export interface SiteConfig {
   email: string;
   address: string;
   workingHours: string;
-  freeShippingThreshold: number;
   customBouquetDepositPercent: number;
   standardShippingFee: number;
   expressShippingFee: number;
@@ -70,6 +69,24 @@ export interface ProductVariant {
   price: number;
   stock: number;
   image?: string;
+  imageIsReference?: boolean;
+  imageFocus?: number[];
+}
+
+export const MAX_ORDER_LINE_QUANTITY = 99;
+
+export function productStockLabel(inStock: boolean, stock: number): string {
+  if (!inStock) return "Hết hàng";
+  return stock > 0 ? `Còn ${stock.toLocaleString("vi-VN")} sản phẩm` : "Nhận làm theo đơn";
+}
+
+export function getComparableOriginalPrice(product: Product): number | null {
+  // The catalog stores one original price per product, with no per-variant history.
+  return product.price === product.maxPrice &&
+    product.originalPrice !== null &&
+    product.originalPrice > product.price
+    ? product.originalPrice
+    : null;
 }
 
 export interface Product {
@@ -138,12 +155,11 @@ export interface Testimonial {
 export const SITE_CONFIG: SiteConfig = {
   brandName: "DecoreX",
   tagline: "Hoa Len & Quà Tặng Thủ Công Tinh Tế",
-  hotline: "0938 682 419",
-  zalo: "https://zalo.me/0938682419",
-  email: "xinchao@decorex.vn",
-  address: "42/8 Nguyễn Văn Đậu, Quận Bình Thạnh, TP. Hồ Chí Minh",
+  hotline: "0349 723 296",
+  zalo: "https://zalo.me/0349723296",
+  email: "trinhngocanh2611@gmail.com",
+  address: "Số 9A, ngách 37, ngõ 460 Khương Đình, phường Khương Đình, Hà Nội",
   workingHours: "08:30 – 21:30 (Tất cả các ngày trong tuần)",
-  freeShippingThreshold: 299000,
   customBouquetDepositPercent: 30,
   standardShippingFee: 25000,
   expressShippingFee: 45000,
@@ -540,11 +556,10 @@ export const VN_PROVINCES: Record<string, string[]> = {
 
 export const COUPONS: Record<
   string,
-  { type: "percent" | "freeship"; value: number; label: string }
+  { type: "percent"; value: number; label: string }
 > = {
   DECOREX10: { type: "percent", value: 10, label: "Giảm 10% chào bạn mới DecoreX" },
   MOI10: { type: "percent", value: 10, label: "Giảm 10% đơn hàng chào bạn mới" },
-  FREESHIP: { type: "freeship", value: 0, label: "Miễn phí vận chuyển tiêu chuẩn" },
 };
 
 export function formatVND(amount: number): string {

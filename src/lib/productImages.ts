@@ -1,3 +1,5 @@
+import type { Product, ProductVariant } from "@/data/catalog";
+
 /**
  * Product image resolution & clean-cover helpers for DecoreX.
  *
@@ -98,6 +100,47 @@ export function getCleanProductCover(product: {
 }
 
 export const FALLBACK_STUDIO_IMAGE = "/images/hero/slide-1-tulip-bouquet.jpg";
+
+export function getProductAlbum(product?: Product | null): string[] {
+  if (!product) return [];
+  return Array.from(new Set([
+    product.image, ...(product.gallery || []), ...product.variants.map(v => v.image),
+  ].filter((src): src is string => !!src)));
+}
+
+export function isReferencePhoto(product: Product, variant?: ProductVariant) {
+  return !variant?.image || !!variant.imageIsReference ||
+    product.variants.some(other => other.id !== variant.id && other.image === variant.image);
+}
+
+export function orderPhoto(product: Product, variant?: ProductVariant) {
+  return {
+    image: variant?.image || product.image,
+    imageFocus: variant?.imageFocus,
+    imageIsReference: isReferencePhoto(product, variant),
+  };
+}
+
+export function getVariantPhotoCaption(
+  variant: { name: string; imageIsReference?: boolean } | undefined,
+  variantPhoto: string | null,
+  displayedPhoto: string,
+  failed: boolean,
+  reference = variant?.imageIsReference
+): string {
+  if (!displayedPhoto || failed) return "Chưa tải được ảnh sản phẩm";
+  const label = variant?.name;
+  if (!variantPhoto || displayedPhoto !== variantPhoto) {
+    return label ? "Ảnh chung · Mẫu đang chọn: " + label : "Ảnh chung của sản phẩm";
+  }
+  if (displayedPhoto.startsWith("/images/decorex/variant-references/")) {
+    return "Ảnh tham khảo kiểu dáng";
+  }
+  if (displayedPhoto.startsWith("/images/decorex/ai-mockups/")) {
+    return label ? label + " · Ảnh minh họa" : "Ảnh minh họa";
+  }
+  return reference ? (label ? label + " · Ảnh minh họa" : "Ảnh minh họa chung") : label || "Ảnh sản phẩm";
+}
 
 /**
  * Returns true when a product has a valid, non-placeholder image path (including

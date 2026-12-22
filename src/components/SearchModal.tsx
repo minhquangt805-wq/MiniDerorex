@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Search, X } from "lucide-react";
-import { VISIBLE_PRODUCTS, formatVND } from "@/data/catalog";
+import { Product, VISIBLE_PRODUCTS, formatVND } from "@/data/catalog";
 import {
   FALLBACK_STUDIO_IMAGE,
   getProductImagePriority,
 } from "@/lib/productImages";
+import { matchesProductSearch, normalizeProductSearch } from "@/lib/productSearch";
+import { mergeCatalog } from "@/lib/catalogUpdates";
 import { useStore } from "@/context/StoreContext";
 import { ModalDialog } from "./ModalDialog";
 
@@ -24,29 +26,36 @@ const HOT_KEYWORDS = [
 export function SearchModal() {
   const { isSearchOpen, closeSearch } = useStore();
   const [query, setQuery] = useState("");
+  const [products, setProducts] = useState<Product[]>(VISIBLE_PRODUCTS);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/catalog", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (cancelled || !data) return;
+        setProducts(mergeCatalog(VISIBLE_PRODUCTS, data));
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const sorted = [...VISIBLE_PRODUCTS].sort(
+    const q = normalizeProductSearch(query);
+    const sorted = [...products].sort(
       (a, b) =>
         getProductImagePriority(b) - getProductImagePriority(a) ||
         b.soldCount - a.soldCount
     );
     if (!q) return sorted.slice(0, 6);
-    return sorted.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.code.toLowerCase().includes(q) ||
-        p.shortDescription.toLowerCase().includes(q) ||
-        p.variants.some((v) => v.name.toLowerCase().includes(q))
-    );
-  }, [query]);
+    return sorted.filter((product) => matchesProductSearch(product, q));
+  }, [query, products]);
 
   return (
     <ModalDialog
       open={isSearchOpen}
       onClose={closeSearch}
-      ariaLabel={`Tìm kiếm trong ${VISIBLE_PRODUCTS.length} sản phẩm DecoreX`}
+      ariaLabel={`Tìm kiếm trong ${products.length} sản phẩm DecoreX`}
       variant="center"
       className="!w-[min(700px,94vw)]"
     >
@@ -58,7 +67,7 @@ export function SearchModal() {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Tìm trong ${VISIBLE_PRODUCTS.length} mẫu (tên hoa, mã DX-LND-001, phân loại...)`}
+            placeholder={`Tìm trong ${products.length} mẫu (tên hoa, mã sản phẩm, phân loại...)`}
             className="w-full bg-transparent text-base text-[#5C164E] placeholder:text-[#5C164E]/60 focus:outline-none"
           />
           <button

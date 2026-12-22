@@ -33,7 +33,10 @@ export async function POST(request: Request) {
 
     const safeUser = toSafeUser(user);
     const token = createSessionToken(safeUser);
-    const response = NextResponse.json({ user: safeUser }, { status: 200 });
+    const response = NextResponse.json(
+      { user: safeUser },
+      { status: 200, headers: { "Cache-Control": "private, no-store" } }
+    );
     response.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",

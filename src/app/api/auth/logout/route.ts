@@ -8,7 +8,8 @@ export async function POST() {
     sameSite: "lax",
     path: "/",
     maxAge: 0,
-    secure: false,
+    secure: process.env.NODE_ENV === "production",
   });
+  res.headers.set("Cache-Control", "private, no-store");
   return res;
 }

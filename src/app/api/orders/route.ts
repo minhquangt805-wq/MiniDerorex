@@ -1,3 +1,4 @@
+import { isReferencePhoto } from "@/lib/productImages";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import {
@@ -7,18 +8,23 @@ import {
 } from "@/data/bouquetBuilder";
 import {
   COUPONS,
+  MAX_ORDER_LINE_QUANTITY,
   SITE_CONFIG,
-  getProductById,
 } from "@/data/catalog";
 import {
+  CustomerFulfillmentSummary,
   ServerOrder,
   ServerOrderItem,
   createOrder,
+  ensureSupplierFulfillmentsForOrder,
   getAdminOrderStats,
   getCurrentSessionUser,
+  getShopProductsByIds,
   getVisitorStats,
+  listCustomerFulfillmentSummaries,
   listOrders,
   normalizePhone,
+  updateUserAddress,
 } from "@/lib/serverStore";
 
 function text(value: unknown, maxLength: number) {
@@ -89,17 +95,23 @@ function calculateCustomBouquet(item: Record<string, unknown>) {
   };
 }
 
-function validateItems(rawItems: unknown): ServerOrderItem[] {
+async function validateItems(rawItems: unknown): Promise<ServerOrderItem[]> {
   if (!Array.isArray(rawItems) || rawItems.length === 0 || rawItems.length > 50) {
     throw new Error("Giỏ hàng trống hoặc có quá nhiều dòng sản phẩm.");
   }
+  const productIds = rawItems.flatMap((raw) => {
+    if (!raw || typeof raw !== "object") return [];
+    const id = text((raw as Record<string, unknown>).productId, 100);
+    return id && id !== "custom-bouquet" ? [id] : [];
+  });
+  const productsById = await getShopProductsByIds(productIds);
 
-  return rawItems.map((raw, index) => {
+  return Promise.all(rawItems.map(async (raw, index) => {
     if (!raw || typeof raw !== "object") throw new Error("Sản phẩm trong giỏ không hợp lệ.");
     const item = raw as Record<string, unknown>;
     const productId = text(item.productId, 100);
     const quantity = Number(item.quantity);
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_ORDER_LINE_QUANTITY) {
       throw new Error("Số lượng sản phẩm không hợp lệ.");
     }
     const key = text(item.key, 180) || `${productId}_${index}`;
@@ -124,10 +136,21 @@ function validateItems(rawItems: unknown): ServerOrderItem[] {
       };
     }
 
-    const product = getProductById(productId);
+    const product = productsById.get(productId);
     if (!product) throw new Error("Có sản phẩm không còn trong danh mục. Hãy tải lại giỏ hàng.");
+    if (!product.inStock) {
+      throw new Error(`“${product.name}” hiện đã hết hàng. Vui lòng chọn sản phẩm khác.`);
+    }
     const chosenVariantName = text(item.colorName, 120);
+    const chosenVariantId = text(item.variantId, 120);
+    const variantById = chosenVariantId
+      ? product.variants.find((entry) => entry.id === chosenVariantId)
+      : undefined;
+    if (chosenVariantId && !variantById) {
+      throw new Error(`Phân loại của “${product.name}” đã thay đổi. Hãy chọn lại mẫu.`);
+    }
     const variant =
+      variantById ||
       product.variants.find((entry) => entry.name === chosenVariantName) ||
       (product.variants.length === 1 ? product.variants[0] : undefined);
     if (!variant) throw new Error(`Không tìm thấy phân loại của “${product.name}”. Hãy chọn lại mẫu.`);
@@ -138,9 +161,12 @@ function validateItems(rawItems: unknown): ServerOrderItem[] {
     return {
       key,
       productId,
+      variantId: variant.id,
       name: product.name,
       slug: product.slug,
       image: safeImage(variant.image || product.image),
+      imageIsReference: isReferencePhoto(product, variant),
+      imageFocus: variant.imageFocus,
       basePrice: variant.price,
       extraPrice: packaging.extraPrice,
       packagingLabel: packaging.label,
@@ -149,7 +175,7 @@ function validateItems(rawItems: unknown): ServerOrderItem[] {
       quantity,
       supplier: product.supplier,
     };
-  });
+  }));
 }
 
 export async function GET(request: Request) {
@@ -159,6 +185,12 @@ export async function GET(request: Request) {
       return NextResponse.json(
         { error: "Vui lòng đăng nhập để xem đơn hàng." },
         { status: 401 }
+      );
+    }
+    if (user.role === "supplier") {
+      return NextResponse.json(
+        { error: "Khu nhà cung cấp chỉ được xem báo cáo tổng hợp và sản phẩm của mình." },
+        { status: 403 }
       );
     }
 
@@ -192,15 +224,27 @@ export async function GET(request: Request) {
             uniqueVisitors: visitorStats.uniqueVisitors,
             pageViews: visitorStats.pageViews,
           },
-          hasMore: offset + sorted.length < stats.totalOrders,
+          hasMore: sorted.length === limit,
         },
-        { status: 200 }
+        { status: 200, headers: { "Cache-Control": "private, no-store" } }
       );
     }
 
+    let fulfillments = new Map<string, CustomerFulfillmentSummary[]>();
+    try {
+      fulfillments = await listCustomerFulfillmentSummaries(
+        sorted.map((order) => order.orderCode)
+      );
+    } catch {
+      // Keep order history available while the additive fulfillment migration is pending.
+    }
+    const customerOrders = sorted.map((order) => ({
+      ...order,
+      supplierFulfillments: fulfillments.get(order.orderCode) || [],
+    }));
     return NextResponse.json(
-      { role: "customer", orders: sorted, hasMore: false },
-      { status: 200 }
+      { role: "customer", orders: customerOrders, hasMore: false },
+      { status: 200, headers: { "Cache-Control": "private, no-store" } }
     );
   } catch {
     return NextResponse.json(
@@ -225,7 +269,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const items = validateItems(body.items);
+    const items = await validateItems(body.items);
     const subtotal = items.reduce(
       (sum, item) => sum + (item.basePrice + item.extraPrice) * item.quantity,
       0
@@ -239,10 +283,7 @@ export async function POST(request: Request) {
       coupon?.type === "percent"
         ? Math.min(subtotal, Math.round((subtotal * coupon.value) / 100))
         : 0;
-    const shippingFee =
-      subtotal >= SITE_CONFIG.freeShippingThreshold || coupon?.type === "freeship"
-        ? 0
-        : SITE_CONFIG.standardShippingFee;
+    const shippingFee = SITE_CONFIG.standardShippingFee;
     const total = Math.max(0, subtotal - discount + shippingFee);
     const merchandiseAfterDiscount = Math.max(0, subtotal - discount);
     const hasCustomBouquet = items.some((item) => item.productId === "custom-bouquet");
@@ -315,6 +356,7 @@ export async function POST(request: Request) {
       discount,
       shippingFee,
       total,
+      amountPaid: 0,
       depositRequired: hasCustomBouquet,
       depositAmount,
       paymentDueNow,
@@ -327,7 +369,22 @@ export async function POST(request: Request) {
     };
 
     const savedOrder = await createOrder(order);
-    return NextResponse.json({ order: savedOrder }, { status: 201 });
+    try {
+      await ensureSupplierFulfillmentsForOrder(savedOrder);
+    } catch {
+      // The order itself is already saved. The migration backfills missing fulfillment rows.
+    }
+    if (user) {
+      try {
+        await updateUserAddress(user.id, address);
+      } catch {
+        // The confirmed order is already stored; profile sync must not invalidate it.
+      }
+    }
+    return NextResponse.json(
+      { order: savedOrder },
+      { status: 201, headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     const storageUnavailable =

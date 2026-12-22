@@ -1,6 +1,8 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import { VariantPhoto } from "@/components/VariantPhoto";
+
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -16,6 +18,20 @@ import {
 import { COUPONS, SITE_CONFIG, formatVND } from "@/data/catalog";
 import { SavedOrder, useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
+import { PAYMENT_BANK } from "@/lib/paymentConfig";
+
+const SAVED_ADDRESS_KEY = "decorex_confirmed_shipping_address_v2";
+const LEGACY_SAVED_ADDRESS_KEY = "decorex_confirmed_shipping_address_v1";
+
+interface AddressArea {
+  code: string;
+  name: string;
+  label: string;
+}
+
+interface AddressProvince extends AddressArea {
+  wards: AddressArea[];
+}
 
 function CheckoutYarnSwirl() {
   return (
@@ -38,30 +54,108 @@ function CheckoutYarnSwirl() {
 function CheckoutContent() {
   const searchParams = useSearchParams();
   const { cart, cartSubtotal, clearCart, saveOrder, showToast } = useStore();
-  const { user } = useAuth();
+  const { user, loading: authLoading, updateAddress } = useAuth();
 
   const initialCoupon = (searchParams.get("ma") || "").toUpperCase();
   const appliedCoupon = COUPONS[initialCoupon] || null;
 
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
-  const [fullAddress, setFullAddress] = useState("");
+  const [addressAreas, setAddressAreas] = useState<AddressProvince[]>([]);
+  const [addressLoading, setAddressLoading] = useState(true);
+  const [addressLoadFailed, setAddressLoadFailed] = useState(false);
+  const [provinceCode, setProvinceCode] = useState("");
+  const [wardCode, setWardCode] = useState("");
+  const [addressDetails, setAddressDetails] = useState("");
+  const [manualAddress, setManualAddress] = useState("");
+  const [savedFullAddress, setSavedFullAddress] = useState("");
+  const [editingAddress, setEditingAddress] = useState(false);
+  const [addressLoadAttempt, setAddressLoadAttempt] = useState(0);
   const [orderNotes, setOrderNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "vietqr" | "deposit">("cod");
   const [idempotencyKey, setIdempotencyKey] = useState("");
 
   const [completedOrder, setCompletedOrder] = useState<SavedOrder | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const hasCustomBouquet = cart.some((item) => item.productId === "custom-bouquet");
 
-  // Auto-fill recipient details when signed in
+  const selectedProvince = addressAreas.find((area) => area.code === provinceCode);
+  const selectedWard = selectedProvince?.wards.find((area) => area.code === wardCode);
+
   useEffect(() => {
+    let cancelled = false;
+    setAddressLoading(true);
+    setAddressLoadFailed(false);
+    fetch("/data/vietnam-administrative-units.json", { cache: "force-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Không tải được danh sách địa chỉ.");
+        return response.json();
+      })
+      .then((data: AddressProvince[]) => {
+        if (cancelled) return;
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error("Danh sách địa chỉ không hợp lệ.");
+        }
+        setAddressAreas(data);
+        setAddressLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAddressLoadFailed(true);
+        setAddressLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [addressLoadAttempt]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    try {
+      const storageKey = user ? `${SAVED_ADDRESS_KEY}:${user.id}` : SAVED_ADDRESS_KEY;
+      const legacyKey = user
+        ? `${LEGACY_SAVED_ADDRESS_KEY}:${user.id}`
+        : LEGACY_SAVED_ADDRESS_KEY;
+      const savedAddress =
+        localStorage.getItem(storageKey) ||
+        localStorage.getItem(legacyKey) ||
+        user?.address ||
+        "";
+      let parsedAddress: {
+        version?: number;
+        provinceCode?: string;
+        wardCode?: string;
+        details?: string;
+        fullAddress?: string;
+      } | null = null;
+      try {
+        const parsed = JSON.parse(savedAddress);
+        if (parsed && typeof parsed === "object" && parsed.version === 1) {
+          parsedAddress = parsed;
+        }
+      } catch {
+        // Older saved addresses are plain text; keep them editable below.
+      }
+      setProvinceCode((current) => current || parsedAddress?.provinceCode || "");
+      setWardCode((current) => current || parsedAddress?.wardCode || "");
+      const fullAddress = parsedAddress
+        ? parsedAddress.fullAddress || user?.address ||
+          (!parsedAddress.provinceCode && !parsedAddress.wardCode ? parsedAddress.details : "") || ""
+        : savedAddress;
+      setSavedFullAddress(fullAddress);
+      setManualAddress((current) => current || fullAddress);
+      if (parsedAddress?.provinceCode && parsedAddress.wardCode) {
+        setAddressDetails((current) => current || parsedAddress.details || "");
+      }
+    } catch {
+      setSavedFullAddress(user?.address || "");
+    }
     if (!user) return;
     setCustomerName((prev) => prev || user.name || "");
     setPhone((prev) => prev || (user.phone || "").replace(/\s+/g, ""));
-    setFullAddress((prev) => prev || user.address || "");
-  }, [user]);
+  }, [authLoading, user]);
 
   useEffect(() => {
     try {
@@ -83,11 +177,7 @@ function CheckoutContent() {
     appliedCoupon?.type === "percent"
       ? Math.round((cartSubtotal * appliedCoupon.value) / 100)
       : 0;
-  const shippingFee =
-    cartSubtotal >= SITE_CONFIG.freeShippingThreshold ||
-    appliedCoupon?.type === "freeship"
-      ? 0
-      : SITE_CONFIG.standardShippingFee;
+  const shippingFee = SITE_CONFIG.standardShippingFee;
   const total = Math.max(0, cartSubtotal - discount + shippingFee);
   const customMerchandise = cart
     .filter((item) => item.productId === "custom-bouquet")
@@ -109,9 +199,30 @@ function CheckoutContent() {
         ? total
         : 0;
 
+  const usingSavedAddress = Boolean(savedFullAddress && !editingAddress);
+  const getDeliveryAddress = () => {
+    if (usingSavedAddress) return savedFullAddress;
+    if (addressLoadFailed) return manualAddress.trim();
+    if (!selectedProvince || !selectedWard || !addressDetails.trim()) return "";
+    return [addressDetails.trim(), selectedWard.label, selectedProvince.label]
+      .filter(Boolean)
+      .join(", ");
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     setSubmitError(null);
+
+    const confirmedAddress = getDeliveryAddress();
+    if (!confirmedAddress) {
+      setSubmitError(
+        addressLoadFailed
+          ? "Vui lòng nhập địa chỉ giao hàng đầy đủ."
+          : "Vui lòng chọn tỉnh/thành, phường/xã và nhập số nhà, đường hoặc thôn/xóm."
+      );
+      return;
+    }
 
     const form = e.currentTarget;
     if (!form.checkValidity()) {
@@ -121,6 +232,7 @@ function CheckoutContent() {
 
     const requestIdempotencyKey = idempotencyKey || crypto.randomUUID();
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const res = await fetch("/api/orders", {
@@ -130,7 +242,7 @@ function CheckoutContent() {
           customerName: customerName.trim(),
           phone: phone.trim(),
           email: user?.email || "",
-          address: fullAddress.trim(),
+          address: confirmedAddress,
           shippingMethod: "Giao tiêu chuẩn toàn quốc (2–4 ngày)",
           paymentMethod:
             paymentMethod === "deposit"
@@ -153,6 +265,22 @@ function CheckoutContent() {
         return;
       }
 
+      try {
+        const storageKey = user ? `${SAVED_ADDRESS_KEY}:${user.id}` : SAVED_ADDRESS_KEY;
+        if (!usingSavedAddress) {
+          localStorage.setItem(storageKey, JSON.stringify({
+            version: 1,
+            provinceCode: addressLoadFailed ? "" : provinceCode,
+            wardCode: addressLoadFailed ? "" : wardCode,
+            details: addressLoadFailed ? manualAddress.trim() : addressDetails.trim(),
+            fullAddress: confirmedAddress,
+          }));
+        }
+      } catch {
+        // The address is also saved to the signed-in account by the order API.
+      }
+      updateAddress(confirmedAddress);
+
       const newOrder: SavedOrder = {
         orderCode: data.order.orderCode,
         createdAt: new Date(data.order.createdAt).toLocaleString("vi-VN"),
@@ -162,6 +290,7 @@ function CheckoutContent() {
         shippingMethod: data.order.shippingMethod,
         paymentMethod: data.order.paymentMethod,
         paymentStatus: data.order.paymentStatus,
+        amountPaid: data.order.amountPaid || 0,
         depositRequired: data.order.depositRequired,
         depositAmount: data.order.depositAmount,
         paymentDueNow: data.order.paymentDueNow,
@@ -188,6 +317,7 @@ function CheckoutContent() {
     } catch {
       setSubmitError("Mất kết nối tới máy chủ. Vui lòng thử lại.");
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -251,17 +381,38 @@ function CheckoutContent() {
             {completedOrder.paymentDueNow > 0 ? (
               <div className="liquid-glass-subcard mt-4 grid gap-4 p-4 text-left sm:grid-cols-[180px_1fr] sm:items-center">
                 <img
-                  src="/images/payment/vietqr-receiver.png"
-                  alt="Mã VietQR nhận tiền của Hoàng Trần Đình Bách"
+                  src={`/api/payment-qr?amount=${completedOrder.paymentDueNow}&code=${encodeURIComponent(completedOrder.orderCode)}`}
+                  alt={`Mã VietQR TPBank cho đơn ${completedOrder.orderCode}`}
                   className="mx-auto w-full max-w-[180px] rounded-xl border border-white/80 bg-white p-2"
+                  onError={(event) => {
+                    if (!event.currentTarget.src.endsWith("/images/payment/vietqr-receiver.png")) {
+                      event.currentTarget.src = "/images/payment/vietqr-receiver.png";
+                    }
+                  }}
                 />
                 <div className="text-xs leading-relaxed text-[#5C164E]">
                   <p className="font-bold">Quét mã để chuyển khoản</p>
-                  <p className="mt-1">Người nhận: HOANG TRAN DINH BACH</p>
+                  <p className="mt-1">Ngân hàng: {PAYMENT_BANK.name} • Người nhận: {PAYMENT_BANK.accountHolder}</p>
+                  <p>Số tài khoản: <strong>{PAYMENT_BANK.accountNumber}</strong></p>
                   <p>Số tiền: <strong>{formatVND(completedOrder.paymentDueNow)}</strong></p>
                   <p>Nội dung: <strong>DECOREX {completedOrder.orderCode}</strong></p>
+                  <button
+                    type="button"
+                    className="mt-1 min-h-9 rounded-md px-2 font-bold underline underline-offset-4"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(`DECOREX ${completedOrder.orderCode}`);
+                        showToast("Đã sao chép nội dung chuyển khoản");
+                      } catch {
+                        showToast("Bạn có thể chọn và sao chép nội dung chuyển khoản ở trên.");
+                      }
+                    }}
+                  >
+                    Sao chép nội dung chuyển khoản
+                  </button>
                   <p className="mt-2 text-[#6E3963]">
-                    Shop sẽ kiểm tra giao dịch và xác nhận thủ công. Đơn đặt làm chỉ được chuyển cho xưởng sau khi shop xác nhận tiền cọc.
+                    Kiểm tra số tài khoản, số tiền và nội dung trong ứng dụng ngân hàng trước khi xác nhận chuyển. Nếu ứng dụng không tự điền, nhập đúng như trên. Nếu trạng thái chưa cập nhật,
+                    nhắn Zalo cho shop kèm mã đơn để được kiểm tra.
                   </p>
                 </div>
               </div>
@@ -280,6 +431,14 @@ function CheckoutContent() {
                   Theo dõi trạng thái đơn hàng
                 </Link>
               )}
+              <a
+                href={SITE_CONFIG.zalo}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-xl border border-[#5C164E]/45 bg-white/55 px-6 py-3 text-xs font-semibold text-[#5C164E] hover:bg-white/80"
+              >
+                Hỏi về đơn qua Zalo
+              </a>
               <Link
                 href="/san-pham"
                 className="rounded-xl border border-[#5C164E]/45 bg-white/55 px-6 py-3 text-xs font-semibold text-[#5C164E] hover:bg-white/80"
@@ -408,24 +567,143 @@ function CheckoutContent() {
                     />
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="checkout-address"
-                      className="mb-1.5 block text-[13.5px] font-semibold text-[#5C164E]"
-                    >
+                  <div className="space-y-3">
+                    <p className="block text-[13.5px] font-semibold text-[#5C164E]">
                       Địa chỉ giao hàng *
-                    </label>
-                    <textarea
-                      id="checkout-address"
-                      name="address"
-                      rows={2}
-                      autoComplete="street-address"
-                      required
-                      value={fullAddress}
-                      onChange={(e) => setFullAddress(e.target.value)}
-                      placeholder="Nhập địa chỉ nhận hàng (số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố)"
-                      className="liquid-glass-input resize-y"
-                    />
+                    </p>
+                    {savedFullAddress && (
+                      <div className="rounded-lg border border-white/60 bg-white/40 px-3 py-2 text-sm leading-relaxed text-[#5C164E]">
+                        <p className="font-semibold">Địa chỉ đã lưu</p>
+                        <p>{savedFullAddress}</p>
+                        <button type="button" onClick={() => setEditingAddress(!editingAddress)}
+                          className="min-h-9 font-semibold underline underline-offset-4">
+                          {editingAddress ? "Dùng lại địa chỉ đã lưu" : "Đổi địa chỉ"}
+                        </button>
+                      </div>
+                    )}
+                    {!usingSavedAddress && addressLoading && (
+                      <p className="text-xs text-[#6E3963]" role="status">
+                        Đang tải danh sách tỉnh/thành và phường/xã…
+                      </p>
+                    )}
+                    {!usingSavedAddress && (addressLoadFailed ? (
+                      <div className="space-y-2">
+                        <p className="text-xs leading-5 text-[#8A3F35]" role="alert">
+                          Chưa tải được danh sách địa chỉ. Bạn có thể thử lại hoặc nhập địa chỉ đầy đủ bên dưới.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setAddressLoadAttempt((attempt) => attempt + 1)}
+                          className="rounded-lg border border-[#D6C4B8] bg-white/50 px-3 py-2 text-xs font-semibold text-[#5C164E]"
+                        >
+                          Tải lại danh sách địa chỉ
+                        </button>
+                        <label
+                          htmlFor="checkout-address-manual"
+                          className="block text-xs font-semibold text-[#5C164E]"
+                        >
+                          Địa chỉ đầy đủ (số nhà, đường, thôn/xóm, phường/xã, tỉnh/thành) *
+                        </label>
+                        <textarea
+                          id="checkout-address-manual"
+                          name="address"
+                          rows={3}
+                          autoComplete="street-address"
+                          required
+                          minLength={8}
+                          value={manualAddress}
+                          onChange={(e) => setManualAddress(e.target.value)}
+                          placeholder="Ví dụ: Số nhà…, đường…, phường/xã…, tỉnh/thành…"
+                          className="liquid-glass-input resize-y"
+                        />
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="checkout-province"
+                              className="mb-1.5 block text-xs font-semibold text-[#5C164E]"
+                            >
+                              Tỉnh / Thành phố *
+                            </label>
+                            <select
+                              id="checkout-province"
+                              name="province"
+                              required
+                              value={provinceCode}
+                              disabled={addressLoading || addressAreas.length === 0}
+                              onChange={(e) => {
+                                setProvinceCode(e.target.value);
+                                setWardCode("");
+                              }}
+                              className="liquid-glass-input"
+                            >
+                              <option value="">Chọn tỉnh/thành</option>
+                              {addressAreas.map((area) => (
+                                <option key={area.code} value={area.code}>
+                                  {area.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="checkout-ward"
+                              className="mb-1.5 block text-xs font-semibold text-[#5C164E]"
+                            >
+                              Phường / Xã / Đặc khu *
+                            </label>
+                            <select
+                              id="checkout-ward"
+                              name="ward"
+                              required
+                              value={wardCode}
+                              disabled={!selectedProvince}
+                              onChange={(e) => setWardCode(e.target.value)}
+                              className="liquid-glass-input"
+                            >
+                              <option value="">
+                                {selectedProvince ? "Chọn phường/xã" : "Chọn tỉnh/thành trước"}
+                              </option>
+                              {(selectedProvince?.wards || []).map((area) => (
+                                <option key={area.code} value={area.code}>
+                                  {area.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="checkout-address-details"
+                            className="mb-1.5 block text-xs font-semibold text-[#5C164E]"
+                          >
+                            Số nhà, đường, ngõ, thôn/xóm hoặc tổ dân phố *
+                          </label>
+                          <textarea
+                            id="checkout-address-details"
+                            name="addressDetails"
+                            rows={2}
+                            autoComplete="street-address"
+                            required
+                            minLength={3}
+                            value={addressDetails}
+                            onChange={(e) => setAddressDetails(e.target.value)}
+                            placeholder="Ví dụ: Số 12, ngõ 5, thôn Đông"
+                            className="liquid-glass-input resize-y"
+                          />
+                        </div>
+                        <p className="text-[11px] leading-5 text-[#5C164E]/70">
+                          Chọn địa chỉ hành chính hiện hành; không cần nhập lại quận/huyện. Sau khi đặt hàng, địa chỉ được lưu để tự điền lần sau.
+                        </p>
+                        {selectedProvince && selectedWard && addressDetails.trim() && (
+                          <p className="rounded-lg border border-white/60 bg-white/35 px-3 py-2 text-[11px] leading-5 text-[#5C164E]">
+                            Địa chỉ giao: {addressDetails.trim()}, {selectedWard.label}, {selectedProvince.label}
+                          </p>
+                        )}
+                      </>
+                    ))}
                   </div>
 
                   <div>
@@ -499,7 +777,7 @@ function CheckoutContent() {
                       <span>
                         <strong className="block">Chuyển khoản toàn bộ qua VietQR</strong>
                         <span className="mt-1 block text-xs text-[#6E3963]">
-                          Shop xác nhận thủ công sau khi nhận tiền.
+                          Mã QR và nội dung chuyển khoản sẽ hiện sau khi tạo đơn.
                         </span>
                       </span>
                       <QrCode className="ml-auto mt-0.5 h-4 w-4 shrink-0 text-[#5C164E]" />
@@ -507,23 +785,9 @@ function CheckoutContent() {
                   </div>
 
                   {(paymentMethod === "deposit" || paymentMethod === "vietqr") && (
-                    <div className="liquid-glass-subcard mt-3 grid gap-3 p-3 sm:grid-cols-[140px_1fr] sm:items-center">
-                      <img
-                        src="/images/payment/vietqr-receiver.png"
-                        alt="Mã VietQR nhận tiền của Hoàng Trần Đình Bách"
-                        className="mx-auto w-full max-w-[140px] rounded-lg border border-white/80 bg-white p-1.5"
-                      />
-                      <div className="text-xs leading-relaxed text-[#5C164E]">
-                        <p className="font-bold">HOANG TRAN DINH BACH</p>
-                        <p>Quét mã VietQR để thanh toán.</p>
-                        <p className="mt-1">
-                          Số tiền dự kiến: <strong>{formatVND(paymentDueNow)}</strong>
-                        </p>
-                        <p>Nội dung sau khi đặt đơn: <strong>DECOREX + mã đơn</strong></p>
-                        <p className="mt-1 text-[#6E3963]">
-                          Đây là mã nhận tiền cố định; vui lòng nhập đúng số tiền và nội dung chuyển khoản ở trên.
-                        </p>
-                      </div>
+                    <div className="liquid-glass-subcard mt-3 p-3 text-xs leading-relaxed text-[#5C164E]">
+                      <p>Số tiền cần chuyển sau khi tạo đơn: <strong>{formatVND(paymentDueNow)}</strong></p>
+                      <p className="mt-1">Bấm tạo đơn để lấy mã đơn và hướng dẫn chuyển khoản.</p>
                     </div>
                   )}
                 </div>
@@ -551,13 +815,13 @@ function CheckoutContent() {
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
                           {item.image ? (
-                            <img
+                            <VariantPhoto focus={item.imageFocus}
                               src={item.image}
                               alt={item.name}
-                              className="h-[76px] w-[104px] shrink-0 rounded-[12px] border border-white/85 bg-white/65 object-cover shadow-xs"
+                              className="h-[76px] w-[76px] shrink-0 rounded-[12px] border border-white/85 bg-white/65 object-contain shadow-xs"
                             />
                           ) : (
-                            <div className="flex h-[76px] w-[104px] shrink-0 items-center justify-center rounded-[12px] border border-white/85 bg-white/65 px-2 text-center text-[10px] font-medium text-[#5C164E]/70">
+                            <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[12px] border border-white/85 bg-white/65 px-2 text-center text-[10px] font-medium text-[#5C164E]/70">
                               Chưa ảnh
                             </div>
                           )}
@@ -565,6 +829,10 @@ function CheckoutContent() {
                           <div className="min-w-0">
                             <p className="font-display line-clamp-2 text-[19px] font-bold leading-snug text-[#5C164E]">
                               {item.name}
+                            </p>
+                            <p className="mt-1 text-xs text-[#5C164E]">
+                              {[item.colorName, item.packagingLabel].filter(Boolean).join(" · ")}
+                              {item.imageIsReference && <strong className="block">Ảnh minh họa chung</strong>}
                             </p>
                             <p className="mt-1 text-[16px] font-bold text-[#5C164E]">
                               {formatVND(unitTotal)}
@@ -600,9 +868,7 @@ function CheckoutContent() {
                     </span>
                   </div>
                   <p className="rounded-lg bg-white/40 px-3 py-2 text-[11px] leading-relaxed text-[#6E3963]">
-                    {shippingFee === 0
-                      ? "Đơn hàng được miễn phí giao hàng tiêu chuẩn. Shop cảm ơn bạn đã ủng hộ."
-                      : `Phí giao hàng tiêu chuẩn ${formatVND(shippingFee)} do khách thanh toán và đã cộng vào tổng đơn. Shop cảm ơn bạn đã thông cảm cho chi phí vận chuyển; đơn từ ${formatVND(SITE_CONFIG.freeShippingThreshold)} được miễn phí giao hàng tiêu chuẩn.`}
+                    {`Phí giao hàng tiêu chuẩn ${formatVND(shippingFee)} do khách thanh toán và đã cộng vào tổng đơn. Shop cảm ơn bạn đã thông cảm cho chi phí vận chuyển.`}
                   </p>
 
                   <div className="flex items-baseline justify-between border-t border-white/65 pt-3.5">

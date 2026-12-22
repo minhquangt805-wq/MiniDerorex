@@ -37,16 +37,24 @@ function AuthPageContent() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const routeAfterAuth = (role: "admin" | "customer") => {
+  const routeAfterAuth = (role: "admin" | "customer" | "supplier") => {
     if (nextPath && nextPath.startsWith("/")) {
       if (nextPath.startsWith("/admin") && role !== "admin") {
-        router.push("/tai-khoan");
+        router.push(role === "supplier" ? "/nha-cung-cap" : "/tai-khoan");
+        return;
+      }
+      if (nextPath.startsWith("/nha-cung-cap") && role !== "supplier") {
+        router.push(role === "admin" ? "/admin" : "/tai-khoan");
+        return;
+      }
+      if (role === "supplier" && !nextPath.startsWith("/nha-cung-cap")) {
+        router.push("/nha-cung-cap");
         return;
       }
       router.push(nextPath);
       return;
     }
-    router.push(role === "admin" ? "/admin" : "/tai-khoan");
+    router.push(role === "admin" ? "/admin" : role === "supplier" ? "/nha-cung-cap" : "/tai-khoan");
   };
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -62,7 +70,9 @@ function AuthPageContent() {
     showToast(
       res.user.role === "admin"
         ? `Xin chào Admin ${res.user.name}!`
-        : `Chào mừng ${res.user.name} quay lại DecoreX!`
+        : res.user.role === "supplier"
+          ? `Xin chào nhà cung cấp ${res.user.name}!`
+          : `Chào mừng ${res.user.name} quay lại DecoreX!`
     );
     routeAfterAuth(res.user.role);
   };
@@ -339,10 +349,10 @@ function AuthPageContent() {
                 <span>Đang đăng nhập: {user.name}</span>
               </span>
               <Link
-                href={user.role === "admin" ? "/admin" : "/tai-khoan"}
+                href={user.role === "admin" ? "/admin" : user.role === "supplier" ? "/nha-cung-cap" : "/tai-khoan"}
                 className="inline-flex items-center gap-1 font-bold underline underline-offset-3"
               >
-                <span>{user.role === "admin" ? "Vào quản trị" : "Đơn của tôi"}</span>
+                <span>{user.role === "admin" ? "Vào quản trị" : user.role === "supplier" ? "Khu nhà cung cấp" : "Đơn của tôi"}</span>
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>

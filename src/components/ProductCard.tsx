@@ -17,9 +17,9 @@ import {
   formatPriceRange,
   formatVND,
   getCategoryById,
+  getComparableOriginalPrice,
 } from "@/data/catalog";
 import {
-  FALLBACK_STUDIO_IMAGE,
   getCleanProductCover,
 } from "@/lib/productImages";
 import { useStore } from "@/context/StoreContext";
@@ -34,35 +34,50 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
   const isLiked = wishlist.includes(product.id);
   const category = getCategoryById(product.categoryId);
   const cardImgSrc = getCleanProductCover(product);
-  const [imgFailed, setImgFailed] = useState(false);
-  const resolvedSrc = imgFailed ? FALLBACK_STUDIO_IMAGE : cardImgSrc;
+  const [retryOriginal, setRetryOriginal] = useState<string>();
+  const [failedSource, setFailedSource] = useState<string>();
   const hasPhoto = Boolean(cardImgSrc) && product.imageQuality !== "missing";
   if (!hasPhoto) return null;
+  const requiresVariant = product.variants.length > 1;
+  const useOriginal = !cardImgSrc.startsWith("/") || retryOriginal === cardImgSrc;
+  const handlePurchase = () => {
+    if (requiresVariant) openQuickView(product);
+    else addToCart({ product });
+  };
+  const renderPhoto = (sizes: string) => failedSource === cardImgSrc ? (
+    <span className="absolute inset-0 grid place-items-center px-3 text-center text-xs text-[#5C164E]">
+      Chưa tải được ảnh sản phẩm
+    </span>
+  ) : (
+    <Image
+      src={cardImgSrc}
+      alt={product.name}
+      fill
+      quality={85}
+      unoptimized={useOriginal}
+      sizes={sizes}
+      onError={() => {
+        if (useOriginal) setFailedSource(cardImgSrc);
+        else setRetryOriginal(cardImgSrc);
+      }}
+      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+    />
+  );
   const isTrueHD =
-    (product.nativeImageWidth ?? 0) >= 800 || product.imageQuality === "hd";
+    failedSource !== cardImgSrc &&
+    ((product.nativeImageWidth ?? 0) >= 800 || product.imageQuality === "hd");
   const albumCount = product.gallery?.length || 1;
 
-  const discountPct =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round(
-          ((product.originalPrice - product.price) / product.originalPrice) *
-            100
-        )
-      : null;
+  const originalPrice = getComparableOriginalPrice(product);
+  const discountPct = originalPrice
+    ? Math.round(((originalPrice - product.price) / originalPrice) * 100)
+    : null;
 
   if (layout === "list") {
     return (
       <article className="product-card glass-card glass-hover-lift group flex flex-col gap-5 p-4 sm:flex-row">
         <div className="relative aspect-[4/3.6] w-full shrink-0 overflow-hidden rounded-[16px] border border-white/65 bg-white/30 sm:aspect-square sm:w-52">
-          <Image
-            src={resolvedSrc}
-            alt={product.name}
-            fill
-            quality={90}
-            sizes="(max-width: 768px) 100vw, 220px"
-            onError={() => setImgFailed(true)}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          />
+          {renderPhoto("(max-width: 639px) calc(100vw - 64px), 208px")}
           <div className="pointer-events-none absolute right-2.5 top-2.5 flex flex-col items-end gap-1">
             {isTrueHD && (
               <span className="rounded-full border border-white/75 bg-white/65 px-2 py-0.5 text-[9.5px] font-bold tracking-wide text-[#5C164E] backdrop-blur-md">
@@ -124,9 +139,9 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
               <span className="text-lg font-bold text-[#5C164E]">
                 {formatPriceRange(product.price, product.maxPrice)}
               </span>
-              {product.originalPrice && (
+              {originalPrice && (
                 <span className="text-sm text-[#5C164E]/60 line-through">
-                  {formatVND(product.originalPrice)}
+                  {formatVND(originalPrice)}
                 </span>
               )}
             </div>
@@ -154,11 +169,12 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
               </button>
               <button
                 type="button"
-                onClick={() => addToCart({ product })}
-                className="btn-plum-solid inline-flex h-10 items-center gap-1.5 px-5 text-xs font-semibold"
+                onClick={handlePurchase}
+                disabled={!product.inStock}
+                className="btn-plum-solid inline-flex h-10 items-center gap-1.5 px-5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
-                <span>Thêm vào giỏ</span>
+                <span>{!product.inStock ? "Hết hàng" : requiresVariant ? "Chọn mẫu" : "Thêm vào giỏ"}</span>
               </button>
             </div>
           </footer>
@@ -172,15 +188,7 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
     <article className="product-card glass-card glass-hover-lift group flex flex-col p-2.5 sm:p-3">
       {/* Studio Photo Frame */}
       <div className="relative aspect-[4/3.6] w-full overflow-hidden rounded-[16px] border border-white/60 bg-white/30">
-        <Image
-          src={resolvedSrc}
-          alt={product.name}
-          fill
-          quality={90}
-          sizes="(max-width: 768px) 50vw, 25vw"
-          onError={() => setImgFailed(true)}
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
-        />
+        {renderPhoto("(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 330px")}
 
         {/* Badges */}
         {(discountPct && discountPct >= 5) || isTrueHD ? (
@@ -204,6 +212,11 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
             <span>{albumCount} ảnh</span>
           </span>
         )}
+        {!product.inStock && (
+          <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-[#5C164E]/90 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
+            Hết hàng
+          </span>
+        )}
 
         {/* Top-Left Wishlist Button */}
         <button
@@ -222,22 +235,24 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
         {/* Mobile Quick Add */}
         <button
           type="button"
-          onClick={() => addToCart({ product })}
-          aria-label={`Thêm nhanh ${product.name} vào giỏ`}
-          className="absolute bottom-2 right-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#5C164E] text-white shadow-md sm:hidden"
+          onClick={handlePurchase}
+          aria-label={requiresVariant ? `Chọn mẫu ${product.name}` : `Thêm nhanh ${product.name} vào giỏ`}
+          disabled={!product.inStock}
+          className="absolute bottom-2 right-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#5C164E] text-white shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:hidden"
         >
-          <Plus className="h-4 w-4" />
+          {requiresVariant ? <Layers className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
         </button>
 
         {/* Desktop Hover / Focus Frosted Action Bar */}
         <div className="hidden sm:flex absolute inset-x-2 bottom-2 z-10 translate-y-2 items-center gap-1.5 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100">
           <button
             type="button"
-            onClick={() => addToCart({ product })}
-            className="btn-plum-solid flex flex-1 items-center justify-center gap-1.5 !rounded-xl px-3 py-2 text-[11.5px] font-semibold"
+            onClick={handlePurchase}
+            disabled={!product.inStock}
+            className="btn-plum-solid flex flex-1 items-center justify-center gap-1.5 !rounded-xl px-3 py-2 text-[11.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
-            <span>Thêm nhanh</span>
+            <span>{!product.inStock ? "Hết hàng" : requiresVariant ? "Chọn mẫu" : "Thêm nhanh"}</span>
           </button>
           <button
             type="button"
@@ -268,9 +283,9 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
                 ? `Từ ${formatVND(product.price)}`
                 : formatVND(product.price)}
             </span>
-            {product.originalPrice && (
+            {originalPrice && (
               <span className="text-[12px] text-[#5C164E]/60 line-through">
-                {formatVND(product.originalPrice)}
+                {formatVND(originalPrice)}
               </span>
             )}
           </div>

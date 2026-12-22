@@ -54,6 +54,7 @@ export async function POST(request: Request) {
       phone,
       address,
       role: "customer",
+      supplierId: null,
       passwordSalt: salt,
       passwordHash: hash,
       createdAt: new Date().toISOString(),
@@ -62,7 +63,10 @@ export async function POST(request: Request) {
     const savedUser = await createUser(newUser);
     const safeUser = toSafeUser(savedUser);
     const token = createSessionToken(safeUser);
-    const response = NextResponse.json({ user: safeUser }, { status: 201 });
+    const response = NextResponse.json(
+      { user: safeUser },
+      { status: 201, headers: { "Cache-Control": "private, no-store" } }
+    );
     response.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",

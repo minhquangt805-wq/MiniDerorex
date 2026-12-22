@@ -40,19 +40,20 @@ export function Footer() {
               <strong>Xưởng Tự Mix Bó Hoa Thật</strong> độc quyền tại Việt Nam.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              {["Facebook", "Instagram", "TikTok", "Shopee", "Zalo"].map(
-                (social) => (
+              {[
+                { name: "Pinterest", href: "https://www.pinterest.com/decorexgiftsstudio/" },
+                { name: "Zalo", href: SITE_CONFIG.zalo },
+              ].map(({ name, href }) => (
                   <a
-                    key={social}
-                    href={SITE_CONFIG.zalo}
+                    key={name}
+                    href={href}
                     target="_blank"
                     rel="noreferrer"
                     className="rounded-full border border-white/60 bg-white/30 px-3 py-1 text-xs font-semibold text-[#5C164E] backdrop-blur-sm transition-colors hover:bg-[#5C164E] hover:text-white"
                   >
-                    {social}
+                    {name}
                   </a>
-                )
-              )}
+              ))}
             </div>
           </div>
 
@@ -136,11 +137,15 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#5C164E]" />
-                <span>{SITE_CONFIG.hotline}</span>
+                <a href={`tel:${SITE_CONFIG.hotline.replace(/\s/g, "")}`} className="hover:underline">
+                  {SITE_CONFIG.hotline}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-[#5C164E]" />
-                <span>{SITE_CONFIG.email}</span>
+                <a href={`mailto:${SITE_CONFIG.email}`} className="break-all hover:underline">
+                  {SITE_CONFIG.email}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Clock className="h-4 w-4 shrink-0 text-[#5C164E]" />
@@ -149,7 +154,7 @@ export function Footer() {
             </ul>
 
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {["COD Kiểm hàng", "VietQR 24/7", "Ví MoMo"].map((pm) => (
+              {["Tiền mặt khi nhận hàng", "Chuyển khoản VietQR"].map((pm) => (
                 <span
                   key={pm}
                   className="rounded-full border border-white/60 bg-white/30 px-2.5 py-1 text-[11px] font-semibold text-[#5C164E]"

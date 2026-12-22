@@ -6,13 +6,12 @@ import { AuthProvider } from "@/context/AuthContext";
 import { DynamicBackground } from "@/components/DynamicBackground";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { CartDrawer } from "@/components/CartDrawer";
-import { QuickViewModal } from "@/components/QuickViewModal";
-import { SearchModal } from "@/components/SearchModal";
+import { LazyGlobalOverlays } from "@/components/LazyGlobalOverlays";
 import { Toast } from "@/components/Toast";
 import { FormValidationBridge } from "@/components/FormValidationBridge";
 import { VisitorTracker } from "@/components/VisitorTracker";
 import { SITE_CONFIG, TOTAL_VARIANTS, VISIBLE_PRODUCTS } from "@/data/catalog";
+import { SITE_URL } from "@/lib/siteUrl";
 
 const playfair = Playfair_Display({
   subsets: ["latin", "vietnamese"],
@@ -31,6 +30,7 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
+  metadataBase: SITE_URL,
   title: `${SITE_CONFIG.brandName} — Hoa Len Thủ Công & Xưởng Tự Mix Bó Hoa`,
   description: `DecoreX: Đầy đủ ${VISIBLE_PRODUCTS.length} mẫu hoa len handmade & ${TOTAL_VARIANTS.toLocaleString("vi-VN")} phân loại, bó hoa tai thỏ Bunny, hoa hướng dương tốt nghiệp, móc khóa len, chậu hoa để bàn và Xưởng Tự Mix Bó Hoa Thật.`,
 };
@@ -54,9 +54,7 @@ export default function RootLayout({
             <Header />
             <main className="relative z-10 flex-1">{children}</main>
             <Footer />
-            <CartDrawer />
-            <QuickViewModal />
-            <SearchModal />
+            <LazyGlobalOverlays />
             <Toast />
           </StoreProvider>
         </AuthProvider>

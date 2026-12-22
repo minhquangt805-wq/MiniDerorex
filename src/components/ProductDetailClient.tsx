@@ -1,8 +1,11 @@
 "use client";
 
+import { VariantPhoto } from "@/components/VariantPhoto";
+
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useVariantGallery } from "@/lib/useVariantGallery";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
@@ -26,94 +29,51 @@ import {
 } from "lucide-react";
 import {
   Product,
-  ProductVariant,
+  MAX_ORDER_LINE_QUANTITY,
   SITE_CONFIG,
   VISIBLE_PRODUCTS,
   formatVND,
   getCategoryById,
+  getComparableOriginalPrice,
+  productStockLabel,
 } from "@/data/catalog";
 import {
-  FALLBACK_STUDIO_IMAGE,
   getProductImagePriority,
 } from "@/lib/productImages";
+import { useProductAvailability } from "@/lib/useProductAvailability";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "./ProductCard";
 import { ModalDialog } from "./ModalDialog";
 import { GoldenBrushFlourish } from "./GoldenBrushFlourish";
 
+function VariantFromLink({ product, select }: { product: Product; select: (index: number) => void }) {
+  const query = useSearchParams();
+  const id = query.get("mau");
+  React.useEffect(() => {
+    const index = product.variants.findIndex(v => v.id === id);
+    select(Math.max(0, index));
+  }, [id, product, select]);
+  return null;
+}
+
 export function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
   const { addToCart, toggleWishlist, wishlist } = useStore();
+  const available = useProductAvailability(product);
 
-  const rawAlbumImages =
-    product.gallery && product.gallery.length > 0
-      ? product.gallery.filter(Boolean)
-      : product.image
-        ? [product.image]
-        : [];
-  const hdOnlyImages = rawAlbumImages.filter((u) =>
-    u.includes("/images/decorex/hd/")
-  );
-  const isHdProduct = hdOnlyImages.length > 0;
-  const isApprovedVariantPhoto = (image: string) =>
-    image.includes("/images/decorex/hd/") ||
-    image.includes("/images/decorex/partner-originals/") ||
-    image.includes("/images/decorex/enhanced/detail/originals_hd_and_album/");
-  const resolveVariantImage = (v: ProductVariant | undefined): string | null => {
-    if (!v?.image) return null;
-    if (isHdProduct && !isApprovedVariantPhoto(v.image)) return null;
-    return v.image;
-  };
-
-  const baseAlbumImages = isHdProduct ? hdOnlyImages : rawAlbumImages;
-  const albumImages = [...baseAlbumImages];
-  for (const v of product.variants) {
-    const vImg = resolveVariantImage(v);
-    if (vImg && !albumImages.includes(vImg)) {
-      albumImages.push(vImg);
-    }
-  }
-
-  const primaryCover = albumImages[0] || product.image || "";
-  const uniqueVariantImages = new Set(
-    product.variants
-      .map((v) => resolveVariantImage(v) || primaryCover)
-      .filter(Boolean)
-  );
-  const hasDistinctVariantImages = uniqueVariantImages.size > 1;
-  const isSingleSharedImageMultiVariant =
-    product.variants.length > 1 && !hasDistinctVariantImages;
-
-  const initialVariantImg = resolveVariantImage(product.variants[0]);
-  const initialPhotoIdx =
-    initialVariantImg && albumImages.includes(initialVariantImg)
-      ? albumImages.indexOf(initialVariantImg)
-      : 0;
-
-  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const { album: albumImages, src: activePhotoSrc, index: safePhotoIdx, focus, activeVariant,
+    selectedVariantIdx, handleSelectVariant, photoCaption, photoFailed, setFailedPhotoSrc,
+    showNote: showingReferencePhoto, note, nextPhoto, prevPhoto } = useVariantGallery(product);
   const [selectedPkgIndex, setSelectedPkgIndex] = useState(0);
   const [cardMessage, setCardMessage] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
-  const [activePhotoIdx, setActivePhotoIdx] = useState(initialPhotoIdx);
-  const [variantPhotoOverride, setVariantPhotoOverride] = useState<string | null>(
-    null
-  );
-  const [failedPhotoSrc, setFailedPhotoSrc] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"desc" | "care" | "reviews">(
     "desc"
   );
 
   const hasPhoto = albumImages.length > 0 && product.imageQuality !== "missing";
-  const safePhotoIdx = Math.min(
-    activePhotoIdx,
-    Math.max(0, albumImages.length - 1)
-  );
-  const activePhotoSrc = variantPhotoOverride || albumImages[safePhotoIdx] || "";
-  const displayPhotoSrc =
-    activePhotoSrc && failedPhotoSrc !== activePhotoSrc
-      ? activePhotoSrc
-      : FALLBACK_STUDIO_IMAGE;
+  const photoUnavailable = !hasPhoto || photoFailed;
   const isNativeHighRes =
     hasPhoto &&
     product.hasRealImage &&
@@ -125,46 +85,14 @@ export function ProductDetailClient({ product }: { product: Product }) {
     product.imageQuality === "thumbnail" &&
     (product.imageWidth || 0) > 0 &&
     (product.imageWidth || 0) < 300;
-  const canZoom = hasPhoto && (isNativeHighRes || isEnhancedPhoto);
-
-  const prevPhoto = () => {
-    setVariantPhotoOverride(null);
-    setFailedPhotoSrc(null);
-    setActivePhotoIdx((i) => (i - 1 + albumImages.length) % albumImages.length);
-  };
-  const nextPhoto = () => {
-    setVariantPhotoOverride(null);
-    setFailedPhotoSrc(null);
-    setActivePhotoIdx((i) => (i + 1) % albumImages.length);
-  };
-
-  const handleSelectVariant = (idx: number) => {
-    setSelectedVariantIdx(idx);
-    setFailedPhotoSrc(null);
-    const chosen = product.variants[idx];
-    const vImg = resolveVariantImage(chosen);
-    if (vImg) {
-      const matchIdx = albumImages.indexOf(vImg);
-      if (matchIdx >= 0) {
-        setActivePhotoIdx(matchIdx);
-        setVariantPhotoOverride(null);
-      } else {
-        setVariantPhotoOverride(vImg);
-      }
-    } else {
-      setVariantPhotoOverride(null);
-      setActivePhotoIdx(0);
-    }
-  };
-
+  const canZoom = !photoUnavailable;
   const isLiked = wishlist.includes(product.id);
   const category = getCategoryById(product.categoryId);
-  const activeVariant =
-    product.variants[selectedVariantIdx] || product.variants[0];
   const pkg =
     product.packagingOptions[selectedPkgIndex] || product.packagingOptions[0];
   const unitPrice =
     (activeVariant?.price ?? product.price) + (pkg?.extraPrice || 0);
+  const originalPrice = pkg?.extraPrice ? null : getComparableOriginalPrice(product);
 
   const complementary = VISIBLE_PRODUCTS.filter((p) => p.id !== product.id)
     .sort((a, b) => {
@@ -178,8 +106,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
     .slice(0, 4);
 
   const handleAdd = (goCheckout: boolean) => {
+    if (!available) return;
     addToCart({
-      product,
+      product: { ...product, inStock: available },
+      variantId: activeVariant?.id,
       variantName: activeVariant?.name,
       variantPrice: activeVariant?.price,
       packagingLabel: pkg?.label,
@@ -195,7 +125,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
   return (
     <div className="mx-auto max-w-[1320px] px-4 pt-[88px] pb-10 sm:px-6 lg:px-8">
-      {/* Frosted Breadcrumb Pill */}
+      <React.Suspense fallback={null}>
+        <VariantFromLink product={product} select={handleSelectVariant} />
+      </React.Suspense>
       <nav
         aria-label="Breadcrumb"
         className="liquid-glass-nav-pill mb-6 inline-flex flex-wrap items-center gap-2 px-4 py-1.5 text-xs text-[#5C164E]/80"
@@ -229,7 +161,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="sticky top-[88px] space-y-3">
             <div className="glass-card overflow-hidden p-3">
               <div className="group relative aspect-square w-full overflow-hidden rounded-[16px] border border-white/60 bg-white/30">
-                {hasPhoto ? (
+                {!photoUnavailable ? (
                   <button
                     type="button"
                     onClick={() => canZoom && setZoomOpen(true)}
@@ -243,41 +175,37 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       canZoom ? "cursor-zoom-in" : "cursor-default"
                     }`}
                   >
-                    <img
-                      key={displayPhotoSrc}
-                      src={displayPhotoSrc}
-                      alt={`${product.name} — ${activeVariant?.name || `ảnh ${safePhotoIdx + 1}`}`}
+                    <VariantPhoto focus={focus}
+                      key={activePhotoSrc}
+                      src={activePhotoSrc}
+                      alt={`${product.name} — ${photoCaption}`}
                       width={product.imageWidth || 1000}
                       height={product.imageHeight || 1000}
                       fetchPriority="high"
                       onError={() => {
                         if (activePhotoSrc) setFailedPhotoSrc(activePhotoSrc);
                       }}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                      className="h-full w-full object-contain"
                     />
                   </button>
                 ) : (
-                  <img
-                    src={FALLBACK_STUDIO_IMAGE}
-                    alt={product.name}
-                    width={1000}
-                    height={1000}
-                    className="h-full w-full object-cover"
-                  />
+                  <div className="grid h-full place-items-center p-5 text-center text-sm text-[#5C164E]">
+                    {hasPhoto ? "Chưa tải được ảnh sản phẩm" : "Shop chưa có ảnh cho sản phẩm này"}
+                  </div>
                 )}
 
                 <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5">
-                  {isNativeHighRes && product.imageWidth && product.imageHeight && (
+                  {!photoUnavailable && activePhotoSrc === product.image && isNativeHighRes && product.imageWidth && product.imageHeight && (
                     <span className="rounded-full border border-white/75 bg-white/70 px-2.5 py-1 text-[10.5px] font-bold text-[#5C164E] backdrop-blur-md">
                       Ảnh gốc HD {product.imageWidth}×{product.imageHeight}
                     </span>
                   )}
-                  {isEnhancedPhoto && product.imageWidth && product.imageHeight && (
+                  {!photoUnavailable && activePhotoSrc === product.image && isEnhancedPhoto && product.imageWidth && product.imageHeight && (
                     <span className="rounded-full border border-white/75 bg-white/70 px-2.5 py-1 text-[10.5px] font-semibold text-[#5C164E] backdrop-blur-md">
                       Ảnh thật tăng nét • {product.imageWidth}×{product.imageHeight}
                     </span>
                   )}
-                  {isLowResThumb && product.imageWidth && product.imageHeight && (
+                  {!photoUnavailable && activePhotoSrc === product.image && isLowResThumb && product.imageWidth && product.imageHeight && (
                     <span className="rounded-full border border-white/75 bg-white/75 px-2.5 py-1 text-[10.5px] font-semibold text-[#5C164E]">
                       {product.imageWidth}×{product.imageHeight}px
                     </span>
@@ -295,6 +223,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       type="button"
                       onClick={prevPhoto}
                       aria-label="Ảnh trước"
+                      style={focus && focus[1] >= 33 && focus[1] <= 67 ? { top: "24%" } : undefined}
                       className="absolute left-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-white/70 text-[#5C164E] backdrop-blur-md hover:bg-white"
                     >
                       <ChevronLeft className="h-4 w-4" />
@@ -303,6 +232,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       type="button"
                       onClick={nextPhoto}
                       aria-label="Ảnh tiếp theo"
+                      style={focus && focus[1] >= 33 && focus[1] <= 67 ? { top: "24%" } : undefined}
                       className="absolute right-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-white/70 text-[#5C164E] backdrop-blur-md hover:bg-white"
                     >
                       <ChevronRight className="h-4 w-4" />
@@ -310,11 +240,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   </>
                 )}
 
-                {hasPhoto && activeVariant && (
+                {!photoUnavailable && (!focus || focus[1] < 74) && (
                   <div className="pointer-events-none absolute bottom-3 left-3 max-w-[60%]">
                     <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/75 bg-white/82 px-3 py-1.5 text-[11px] font-semibold text-[#5C164E] shadow-xs backdrop-blur-md">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B65A42]" />
-                      <span className="truncate">{activeVariant.name}</span>
+                      <span className="truncate">{photoCaption}</span>
                     </span>
                   </div>
                 )}
@@ -371,16 +301,14 @@ export function ProductDetailClient({ product }: { product: Product }) {
             <span className="text-3xl font-bold text-[#5C164E]">
               {formatVND(unitPrice)}
             </span>
-            {product.originalPrice && (
+            {originalPrice && (
               <span className="text-base text-[#5C164E]/60 line-through">
-                {formatVND(product.originalPrice)}
+                {formatVND(originalPrice)}
               </span>
             )}
             {activeVariant && (
               <span className="rounded-full border border-white/65 bg-white/40 px-3 py-0.5 text-xs font-semibold text-[#3D5A35]">
-                {activeVariant.stock > 0
-                  ? `Còn ${activeVariant.stock} sản phẩm`
-                  : "Nhận móc theo đơn"}
+                {productStockLabel(available, activeVariant.stock)}
               </span>
             )}
           </div>
@@ -400,25 +328,30 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </span>
               </span>
             </p>
-            {isSingleSharedImageMultiVariant && (
+            {activeVariant?.image && !photoUnavailable && (
+              <button type="button" className="mt-2 flex items-center gap-2 text-xs font-semibold text-[#5C164E] lg:hidden"
+                onClick={() => { handleSelectVariant(selectedVariantIdx); setZoomOpen(true); }}>
+                <VariantPhoto src={activeVariant.image} alt="" focus={activeVariant.imageFocus} className="h-14 w-14 rounded-lg object-contain" />
+                <ZoomIn className="h-4 w-4" /> Xem ảnh mẫu đã chọn
+              </button>
+            )}
+            {showingReferencePhoto && (
               <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11.5px] leading-snug text-[#5C164E]/75">
                 <Info className="h-3.5 w-3.5 shrink-0 text-[#B65A42]" />
                 <span>
-                  Ảnh minh họa kiểu dáng chung — chọn phân loại để xem giá &amp;
-                  quy cách
+                  {note}
                 </span>
               </p>
             )}
             <div className="liquid-glass-subcard mt-2.5 flex max-h-56 flex-wrap gap-2 overflow-y-auto p-3">
               {product.variants.map((variant, idx) => {
                 const active = selectedVariantIdx === idx;
-                const variantThumb = hasDistinctVariantImages
-                  ? resolveVariantImage(variant)
-                  : null;
+                const variantThumb = variant.image;
                 return (
                   <button
                     key={`${variant.id}-${idx}`}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => handleSelectVariant(idx)}
                     className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition-all ${
                       active
@@ -427,9 +360,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     }`}
                   >
                     {variantThumb ? (
-                      <img
+                      <VariantPhoto thumbnail focus={variant.imageFocus}
                         src={variantThumb}
-                        alt={variant.name}
+                        alt=""
+                        loading="lazy"
                         width={24}
                         height={24}
                         className={`h-6 w-6 shrink-0 rounded-md border object-cover ${
@@ -461,6 +395,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <button
                   key={opt.label}
                   type="button"
+                  aria-pressed={selectedPkgIndex === idx}
                   onClick={() => setSelectedPkgIndex(idx)}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                     selectedPkgIndex === idx
@@ -521,7 +456,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </span>
               <button
                 type="button"
-                onClick={() => setQuantity((q) => q + 1)}
+                onClick={() => setQuantity((q) => Math.min(MAX_ORDER_LINE_QUANTITY, q + 1))}
+                disabled={quantity >= MAX_ORDER_LINE_QUANTITY}
                 aria-label="Tăng số lượng"
                 className="flex h-12 w-11 items-center justify-center text-[#5C164E]"
               >
@@ -532,10 +468,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
             <button
               type="button"
               onClick={() => handleAdd(false)}
-              className="btn-plum-solid flex flex-1 items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold"
+              disabled={!available}
+              className="btn-plum-solid flex flex-1 items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShoppingBag className="h-4 w-4" />
-              <span>Thêm vào giỏ ({formatVND(unitPrice * quantity)})</span>
+              <span>{available ? `Thêm vào giỏ (${formatVND(unitPrice * quantity)})` : "Sản phẩm tạm hết hàng"}</span>
             </button>
 
             <button
@@ -556,9 +493,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
             <button
               type="button"
               onClick={() => handleAdd(true)}
-              className="rounded-xl border border-[#5C164E]/55 bg-white/40 py-3 text-sm font-bold text-[#5C164E] hover:bg-white/70"
+              disabled={!available}
+              className="rounded-xl border border-[#5C164E]/55 bg-white/40 py-3 text-sm font-bold text-[#5C164E] hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Mua ngay
+              {available ? "Mua ngay" : "Tạm hết hàng"}
             </button>
             <a
               href={SITE_CONFIG.zalo}
@@ -626,19 +564,30 @@ export function ProductDetailClient({ product }: { product: Product }) {
             <X className="h-5 w-5" />
           </button>
           <div className="relative overflow-hidden rounded-2xl bg-white/35">
-            <img
-              src={displayPhotoSrc}
-              alt={`${product.name} — ${activeVariant?.name || `ảnh ${safePhotoIdx + 1}`}`}
-              width={product.imageWidth || 1000}
-              height={product.imageHeight || 1000}
-              className="mx-auto max-h-[72dvh] w-full object-contain"
-            />
+            {zoomOpen && (!photoUnavailable ? (
+              <VariantPhoto zoom focus={focus}
+                src={activePhotoSrc}
+                alt={`${product.name} — ${photoCaption}`}
+                width={product.imageWidth || 1000}
+                height={product.imageHeight || 1000}
+                onError={() => setFailedPhotoSrc(activePhotoSrc)}
+                className="mx-auto max-h-[72dvh] w-full object-contain"
+              />
+            ) : (
+              <div className="grid min-h-64 place-items-center text-sm text-[#5C164E]">
+                Chưa tải được ảnh sản phẩm
+              </div>
+            ))}
+            {activePhotoSrc.startsWith("/images/decorex/variant-references/") && !photoUnavailable && (
+              <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#5C164E]">Ảnh tham khảo kiểu dáng</span>
+            )}
             {albumImages.length > 1 && (
               <>
                 <button
                   type="button"
                   onClick={prevPhoto}
                   aria-label="Xem ảnh trước"
+                  style={focus && focus[1] >= 33 && focus[1] <= 67 ? { top: "24%" } : undefined}
                   className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-white/80 text-[#5C164E]"
                 >
                   <ChevronLeft className="h-5 w-5" />
@@ -647,6 +596,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   type="button"
                   onClick={nextPhoto}
                   aria-label="Xem ảnh sau"
+                  style={focus && focus[1] >= 33 && focus[1] <= 67 ? { top: "24%" } : undefined}
                   className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-white/80 text-[#5C164E]"
                 >
                   <ChevronRight className="h-5 w-5" />
@@ -657,6 +607,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#5C164E]">
             <span className="font-bold">
               {product.name}
+              {" · "}{photoCaption}{focus && ` · ${activeVariant?.name}`}
               {albumImages.length > 1
                 ? ` (${safePhotoIdx + 1}/${albumImages.length})`
                 : ""}

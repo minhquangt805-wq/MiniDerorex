@@ -39,8 +39,8 @@ const TRUST_ITEMS = [
   },
   {
     icon: Truck,
-    title: "Giao Hỏa Tốc & Toàn Quốc",
-    desc: "Hỗ trợ ship gấp 2h nội thành và kiểm hàng trước khi thanh toán COD.",
+    title: "Giao Hàng Toàn Quốc",
+    desc: "Cần giao gấp? Nhắn shop trước khi đặt. Bạn có thể kiểm hàng trước khi thanh toán COD.",
   },
 ];
 
@@ -234,9 +234,10 @@ export default function HomePage() {
 
         <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
           {VISIBLE_CATEGORIES.map((cat) => {
-            const count = VISIBLE_PRODUCTS.filter(
+            const products = VISIBLE_PRODUCTS.filter(
               (p) => p.categoryId === cat.id
-            ).length;
+            );
+            const priceFrom = Math.min(...products.map((product) => product.price));
             return (
               <Link
                 key={cat.id}
@@ -254,7 +255,7 @@ export default function HomePage() {
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   <span className="absolute right-2 top-2 rounded-full border border-white/65 bg-[#5C164E]/80 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
-                    {count} mẫu
+                    {products.length} mẫu
                   </span>
                 </div>
                 <div className="px-1 pt-2.5 pb-1">
@@ -262,7 +263,7 @@ export default function HomePage() {
                     {cat.shortName}
                   </h3>
                   <p className="text-xs font-semibold text-[#5C164E]/75">
-                    Chỉ từ {formatVND(cat.priceFrom)}
+                    Từ {formatVND(priceFrom)}
                   </p>
                 </div>
               </Link>

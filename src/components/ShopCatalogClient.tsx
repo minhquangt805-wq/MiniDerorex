@@ -24,7 +24,10 @@ import {
   getCategoryById,
   getColorById,
 } from "@/data/catalog";
+import type { Product } from "@/data/catalog";
 import { getProductImagePriority } from "@/lib/productImages";
+import { matchesProductSearch, normalizeProductSearch } from "@/lib/productSearch";
+import { mergeCatalog } from "@/lib/catalogUpdates";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "./ProductCard";
 import { ModalDialog } from "./ModalDialog";
@@ -39,6 +42,8 @@ export function ShopCatalogClient() {
   const searchParams = useSearchParams();
   const { wishlist } = useStore();
 
+  const [products, setProducts] = useState<Product[]>(VISIBLE_PRODUCTS);
+
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedSupplier, setSelectedSupplier] = useState<string>("");
@@ -51,6 +56,18 @@ export function ShopCatalogClient() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/catalog", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (cancelled || !data) return;
+        setProducts(mergeCatalog(VISIBLE_PRODUCTS, data));
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const cat = searchParams.get("danh-muc") || searchParams.get("category");
@@ -115,9 +132,9 @@ export function ShopCatalogClient() {
   };
 
   const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = normalizeProductSearch(searchQuery);
 
-    const list = VISIBLE_PRODUCTS.filter((p) => {
+    const list = products.filter((p) => {
       if (wishlistOnly && !wishlist.includes(p.id)) return false;
       if (onlyHighRes && getProductImagePriority(p) < 4) {
         return false;
@@ -139,16 +156,7 @@ export function ShopCatalogClient() {
         return false;
       }
       if (p.price > maxPrice) return false;
-      if (
-        q &&
-        !p.name.toLowerCase().includes(q) &&
-        !p.code.toLowerCase().includes(q) &&
-        !p.shortDescription.toLowerCase().includes(q) &&
-        !p.variants.some((v) => v.name.toLowerCase().includes(q))
-      ) {
-        return false;
-      }
-      return true;
+      return matchesProductSearch(p, q);
     });
 
     const sorted = [...list];
@@ -184,6 +192,7 @@ export function ShopCatalogClient() {
     maxPrice,
     searchQuery,
     sortBy,
+    products,
   ]);
 
   const totalPages = Math.max(
@@ -201,17 +210,17 @@ export function ShopCatalogClient() {
 
   const highResCount = useMemo(
     () =>
-      VISIBLE_PRODUCTS.filter((p) => getProductImagePriority(p) >= 4).length,
-    []
+      products.filter((p) => getProductImagePriority(p) >= 4).length,
+    [products]
   );
 
   const bouquetCount = useMemo(
-    () => VISIBLE_PRODUCTS.filter((p) => p.categoryId === "bouquet").length,
-    []
+    () => products.filter((p) => p.categoryId === "bouquet").length,
+    [products]
   );
   const gradCount = useMemo(
-    () => VISIBLE_PRODUCTS.filter((p) => p.categoryId === "grad").length,
-    []
+    () => products.filter((p) => p.categoryId === "grad").length,
+    [products]
   );
 
   const hasActiveFilters =
@@ -237,7 +246,7 @@ export function ShopCatalogClient() {
           htmlFor="shop-search"
           className="text-xs font-bold uppercase tracking-[0.14em] text-[#5C164E]"
         >
-          Tìm trong {VISIBLE_PRODUCTS.length} mẫu DecoreX
+          Tìm trong {products.length} mẫu DecoreX
         </label>
         <input
           id="shop-search"
@@ -273,7 +282,7 @@ export function ShopCatalogClient() {
         </h3>
         <div className="mt-3 space-y-1">
           {VISIBLE_CATEGORIES.map((cat) => {
-            const count = VISIBLE_PRODUCTS.filter(
+            const count = products.filter(
               (p) => p.categoryId === cat.id
             ).length;
             const checked = selectedCategories.includes(cat.id);
@@ -463,7 +472,7 @@ export function ShopCatalogClient() {
             </span>
             <h1 className="font-display mt-1.5 text-3xl font-bold italic text-[#5C164E] sm:text-5xl">
               {activeCategoryTitle ||
-                `${VISIBLE_PRODUCTS.length} Mẫu Hoa Len & Quà Tặng`}
+                `${products.length} Mẫu Hoa Len & Quà Tặng`}
             </h1>
             <GoldenBrushFlourish variant="under-left" />
             <p className="mt-2 text-sm leading-relaxed text-[#5C164E]/88">
@@ -648,7 +657,7 @@ export function ShopCatalogClient() {
                   onClick={resetAllFilters}
                   className="btn-plum-solid px-6 py-2.5 text-xs font-semibold"
                 >
-                  Xem lại toàn bộ {VISIBLE_PRODUCTS.length} mẫu
+                  Xem lại toàn bộ {products.length} mẫu
                 </button>
                 <Link
                   href="/tu-mix-hoa"

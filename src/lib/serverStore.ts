@@ -3,9 +3,10 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { cookies } from "next/headers";
-import { PRODUCTS } from "@/data/catalog";
+import { Product, PRODUCTS } from "@/data/catalog";
+import { isShopSupplierId, type ShopSupplierId } from "@/lib/shopSuppliers";
 
-export type UserRole = "admin" | "customer";
+export type UserRole = "admin" | "customer" | "supplier";
 
 export type OrderStatus =
   | "pending"
@@ -18,7 +19,72 @@ export type PaymentStatus =
   | "awaiting_deposit"
   | "awaiting_transfer"
   | "cod_due"
+  | "partially_paid"
   | "paid";
+
+export type SupplierFulfillmentStatus =
+  | "pending"
+  | "accepted"
+  | "preparing"
+  | "shipping"
+  | "delivered";
+
+export interface SupplierFulfillmentEvent {
+  status: SupplierFulfillmentStatus;
+  at: string;
+  label: string;
+}
+
+export interface SupplierFulfillment {
+  orderCode: string;
+  supplierId: string;
+  status: SupplierFulfillmentStatus;
+  estimatedDeliveryAt: string;
+  carrier: string;
+  trackingNumber: string;
+  events: SupplierFulfillmentEvent[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerFulfillmentSummary {
+  supplierId: string;
+  status: SupplierFulfillmentStatus;
+  estimatedDeliveryAt: string;
+  carrier: string;
+  trackingNumber: string;
+  events: SupplierFulfillmentEvent[];
+}
+
+export interface SupplierOrderItemView {
+  variantId?: string;
+  key: string;
+  name: string;
+  image: string;
+  imageIsReference?: boolean;
+  imageFocus?: number[];
+  quantity: number;
+  colorName: string;
+  packagingLabel: string;
+  cardMessage: string;
+  lineTotal: number;
+}
+
+export interface SupplierOrderView {
+  orderCode: string;
+  createdAt: string;
+  orderStatus: OrderStatus;
+  customerName: string;
+  phone: string;
+  address: string;
+  customerNote: string;
+  paymentMethod: string;
+  prepaymentAmount: number;
+  prepaymentReceived: number;
+  prepaymentConfirmed: boolean;
+  items: SupplierOrderItemView[];
+  fulfillment: SupplierFulfillment;
+}
 
 export interface StoredUser {
   id: string;
@@ -28,6 +94,8 @@ export interface StoredUser {
   phone: string;
   address: string;
   role: UserRole;
+  supplierId?: string | null;
+  supplierIds?: string[];
   passwordSalt: string;
   passwordHash: string;
   createdAt: string;
@@ -41,6 +109,8 @@ export interface SafeUser {
   phone: string;
   address: string;
   role: UserRole;
+  supplierId?: string | null;
+  supplierIds?: string[];
 }
 
 export interface CustomBouquetSelection {
@@ -52,9 +122,12 @@ export interface CustomBouquetSelection {
 export interface ServerOrderItem {
   key: string;
   productId: string;
+  variantId?: string;
   name: string;
   slug: string;
   image: string;
+  imageIsReference?: boolean;
+  imageFocus?: number[];
   basePrice: number;
   extraPrice: number;
   packagingLabel: string;
@@ -86,6 +159,7 @@ export interface ServerOrder {
   discount: number;
   shippingFee: number;
   total: number;
+  amountPaid: number;
   depositRequired: boolean;
   depositAmount: number;
   paymentDueNow: number;
@@ -94,6 +168,7 @@ export interface ServerOrder {
   supplierPayout75: number;
   adminNote: string;
   items: ServerOrderItem[];
+  supplierFulfillments?: CustomerFulfillmentSummary[];
 }
 
 interface VisitorCounter {
@@ -108,6 +183,37 @@ interface DecoreXDatabase {
   users: StoredUser[];
   orders: ServerOrder[];
   visitors: VisitorCounter[];
+  supplierInventory: SupplierInventoryRecord[];
+  supplierFulfillments: SupplierFulfillment[];
+}
+
+interface SupplierInventoryRecord {
+  productId: string;
+  supplierId: string;
+  inStock: boolean;
+  isPublished: boolean;
+  productData: Product | null;
+  updatedAt: string;
+}
+
+export interface SupplierSalesSummary {
+  totalRevenue: number;
+  totalOrders: number;
+  totalUnits: number;
+  products: Array<{
+    productId: string;
+    name: string;
+    units: number;
+    revenue: number;
+  }>;
+}
+
+function isTestOrder(order: ServerOrder) {
+  const searchable = `${order.customerName} ${order.address} ${order.adminNote}`
+    .normalize("NFKC")
+    .toLocaleUpperCase("vi-VN");
+  return ["ĐƠN KIỂM TRA TEST", "TEST HỆ THỐNG", "ĐỊA CHỈ KIỂM THỬ", "KHÔNG GIAO HÀNG"]
+    .some((marker) => searchable.includes(marker));
 }
 
 export interface VisitorStats {
@@ -117,12 +223,15 @@ export interface VisitorStats {
 
 export const SESSION_COOKIE_NAME = "decorex_session";
 const IS_SERVERLESS_ENV = Boolean(
-  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+  process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-const REQUIRES_REMOTE_DB = IS_SERVERLESS_ENV || process.env.NODE_ENV === "production";
+// An opt-in isolated database is allowed only when running a local production-build smoke test.
+// Hosted/serverless production never falls back to local files.
+const LOCAL_BUILD_TEST = !IS_SERVERLESS_ENV && process.env.DECOREX_LOCAL_TEST_MODE === "1" && Boolean(process.env.DECOREX_LOCAL_DB_DIR);
+const REQUIRES_REMOTE_DB = IS_SERVERLESS_ENV || (process.env.NODE_ENV === "production" && !LOCAL_BUILD_TEST);
 const DB_DIR = IS_SERVERLESS_ENV
   ? path.join(os.tmpdir(), "decorex-data-store")
-  : path.join(process.cwd(), "data-store");
+  : path.resolve(process.env.DECOREX_LOCAL_DB_DIR || path.join(process.cwd(), "data-store"));
 const DB_FILE = path.join(DB_DIR, "decorex-db.json");
 const LOCAL_SESSION_SECRET = "decorex_local_session_secret_only_for_development";
 let mutationQueue: Promise<void> = Promise.resolve();
@@ -170,7 +279,7 @@ function supabaseConfig() {
   return { url, key };
 }
 
-function useSupabase() {
+function hasSupabaseConfig() {
   const config = supabaseConfig();
   if (config) return config;
   if (REQUIRES_REMOTE_DB) {
@@ -251,11 +360,28 @@ export function toSafeUser(user: StoredUser): SafeUser {
     phone: user.phone,
     address: user.address,
     role: user.role,
+    supplierId: user.supplierId || null,
+    supplierIds: getUserSupplierIds(user),
   };
 }
 
+export function getUserSupplierIds(user: Pick<StoredUser, "supplierId" | "supplierIds">): ShopSupplierId[] {
+  const candidates = user.supplierIds?.length
+    ? user.supplierIds
+    : user.supplierId
+      ? [user.supplierId]
+      : [];
+  return [...new Set(candidates.filter((supplierId): supplierId is ShopSupplierId => isShopSupplierId(supplierId)))];
+}
+
 function emptyDatabase(): DecoreXDatabase {
-  return { users: [], orders: [], visitors: [] };
+  return {
+    users: [],
+    orders: [],
+    visitors: [],
+    supplierInventory: [],
+    supplierFulfillments: [],
+  };
 }
 
 function readLocalDb(): DecoreXDatabase {
@@ -278,6 +404,12 @@ function readLocalDb(): DecoreXDatabase {
         ...legacy,
         idempotencyKey: legacy.idempotencyKey || `legacy_${legacy.orderCode}`,
         paymentStatus: legacy.paymentStatus || "cod_due",
+        amountPaid:
+          Number.isFinite(legacy.amountPaid)
+            ? legacy.amountPaid
+            : legacy.paymentStatus === "paid"
+              ? legacy.total || 0
+              : 0,
         depositRequired: legacy.depositRequired || false,
         depositAmount: legacy.depositAmount || 0,
         paymentDueNow: legacy.paymentDueNow || 0,
@@ -286,6 +418,12 @@ function readLocalDb(): DecoreXDatabase {
       };
     }),
     visitors: Array.isArray(parsed.visitors) ? parsed.visitors : [],
+    supplierInventory: Array.isArray(parsed.supplierInventory)
+      ? parsed.supplierInventory
+      : [],
+    supplierFulfillments: Array.isArray(parsed.supplierFulfillments)
+      ? parsed.supplierFulfillments
+      : [],
   };
 }
 
@@ -311,6 +449,7 @@ async function mutateLocal<T>(mutator: (db: DecoreXDatabase) => T): Promise<T> {
 }
 
 function userFromRow(row: Record<string, unknown>): StoredUser {
+  const role = row.role === "admin" || row.role === "supplier" ? row.role : "customer";
   return {
     id: String(row.id),
     email: String(row.email || ""),
@@ -318,7 +457,11 @@ function userFromRow(row: Record<string, unknown>): StoredUser {
     name: String(row.name || ""),
     phone: String(row.phone || ""),
     address: String(row.address || ""),
-    role: row.role === "admin" ? "admin" : "customer",
+    role,
+    supplierId: String(row.supplier_id || "") || null,
+    supplierIds: Array.isArray(row.supplier_ids)
+      ? row.supplier_ids.map(String).filter(isShopSupplierId)
+      : [],
     passwordSalt: String(row.password_salt || ""),
     passwordHash: String(row.password_hash || ""),
     createdAt: String(row.created_at || new Date().toISOString()),
@@ -331,12 +474,57 @@ function userToRow(user: StoredUser) {
     email: user.email.toLowerCase(),
     username: user.username,
     name: user.name,
-    phone: normalizePhone(user.phone),
+    phone: normalizePhone(user.phone) || null,
     address: user.address,
     role: user.role,
+    supplier_id: user.supplierIds && user.supplierIds.length > 1
+      ? user.supplierId || null
+      : user.supplierId || user.supplierIds?.[0] || null,
+    supplier_ids: getUserSupplierIds(user),
     password_salt: user.passwordSalt,
     password_hash: user.passwordHash,
     created_at: user.createdAt,
+  };
+}
+
+function supplierInventoryFromRow(row: Record<string, unknown>): SupplierInventoryRecord {
+  const rawProduct = row.product_data;
+  const productData =
+    rawProduct && typeof rawProduct === "object" &&
+    typeof (rawProduct as Record<string, unknown>).id === "string" &&
+    typeof (rawProduct as Record<string, unknown>).name === "string"
+      ? (rawProduct as Product)
+      : null;
+  return {
+    productId: String(row.product_id || ""),
+    supplierId: String(row.supplier_id || ""),
+    inStock: row.in_stock !== false,
+    isPublished: row.is_published !== false,
+    productData,
+    updatedAt: String(row.updated_at || ""),
+  };
+}
+
+function supplierInventoryToRow(record: SupplierInventoryRecord) {
+  return {
+    product_id: record.productId,
+    supplier_id: record.supplierId,
+    in_stock: record.inStock,
+    is_published: record.isPublished,
+    product_data: record.productData,
+    updated_at: record.updatedAt || new Date().toISOString(),
+  };
+}
+
+function applySupplierAvailability(
+  product: Product,
+  record: SupplierInventoryRecord | undefined
+): Product {
+  if (!record) return product;
+  return {
+    ...product,
+    inStock: record.inStock,
+    totalStock: record.inStock ? product.totalStock : 0,
   };
 }
 
@@ -362,6 +550,12 @@ function orderFromRow(row: Record<string, unknown>): ServerOrder {
     discount: Number(row.discount || 0),
     shippingFee: Number(row.shipping_fee || 0),
     total: Number(row.total || 0),
+    amountPaid:
+      Number.isFinite(Number(row.amount_paid))
+        ? Number(row.amount_paid)
+        : row.payment_status === "paid"
+          ? Number(row.total || 0)
+          : 0,
     depositRequired: Boolean(row.deposit_required),
     depositAmount: Number(row.deposit_amount || 0),
     paymentDueNow: Number(row.payment_due_now || 0),
@@ -395,6 +589,7 @@ function orderToRow(order: ServerOrder) {
     discount: order.discount,
     shipping_fee: order.shippingFee,
     total: order.total,
+    amount_paid: order.amountPaid,
     deposit_required: order.depositRequired,
     deposit_amount: order.depositAmount,
     payment_due_now: order.paymentDueNow,
@@ -403,6 +598,54 @@ function orderToRow(order: ServerOrder) {
     supplier_payout_75: order.supplierPayout75,
     admin_note: order.adminNote,
     items: order.items,
+  };
+}
+
+function fulfillmentFromRow(row: Record<string, unknown>): SupplierFulfillment {
+  const validStatuses: SupplierFulfillmentStatus[] = [
+    "pending",
+    "accepted",
+    "preparing",
+    "shipping",
+    "delivered",
+  ];
+  const rawStatus = String(row.status || "pending");
+  const rawEvents = Array.isArray(row.events) ? row.events : [];
+  return {
+    orderCode: String(row.order_code || ""),
+    supplierId: String(row.supplier_id || ""),
+    status: validStatuses.includes(rawStatus as SupplierFulfillmentStatus)
+      ? (rawStatus as SupplierFulfillmentStatus)
+      : "pending",
+    estimatedDeliveryAt: String(row.estimated_delivery_at || ""),
+    carrier: String(row.carrier || ""),
+    trackingNumber: String(row.tracking_number || ""),
+    events: rawEvents.flatMap((event) => {
+      if (!event || typeof event !== "object") return [];
+      const item = event as Record<string, unknown>;
+      if (!validStatuses.includes(String(item.status) as SupplierFulfillmentStatus)) return [];
+      return [{
+        status: String(item.status) as SupplierFulfillmentStatus,
+        at: String(item.at || ""),
+        label: String(item.label || "Cập nhật trạng thái"),
+      }];
+    }),
+    createdAt: String(row.created_at || ""),
+    updatedAt: String(row.updated_at || ""),
+  };
+}
+
+function fulfillmentToRow(record: SupplierFulfillment) {
+  return {
+    order_code: record.orderCode,
+    supplier_id: record.supplierId,
+    status: record.status,
+    estimated_delivery_at: record.estimatedDeliveryAt || null,
+    carrier: record.carrier,
+    tracking_number: record.trackingNumber,
+    events: record.events,
+    created_at: record.createdAt,
+    updated_at: record.updatedAt,
   };
 }
 
@@ -423,16 +666,7 @@ async function runAdminSetup() {
   const configuredName = process.env.DECOREX_ADMIN_NAME || "Quản trị DecoreX";
   const now = new Date().toISOString();
 
-  if (useSupabase()) {
-    await supabaseRequest<unknown>(
-      "decorex_orders?order_code=eq.DX-26001",
-      { method: "DELETE" }
-    );
-    await supabaseRequest<unknown>(
-      "decorex_users?id=in.(usr_admin_decorex,usr_customer_decorex)",
-      { method: "DELETE" }
-    );
-
+  if (hasSupabaseConfig()) {
     const phoneRows = await supabaseRequest<Record<string, unknown>[]>(
       `decorex_users?select=*&phone=eq.${encodeURIComponent(phone)}&limit=1`
     );
@@ -444,6 +678,15 @@ async function runAdminSetup() {
     const existingRow = phoneRows[0] || emailRows[0];
     if (existingRow) {
       const existing = userFromRow(existingRow);
+      if (
+        existing.role === "admin" &&
+        normalizePhone(existing.phone) === phone &&
+        existing.username === "admin" &&
+        existing.passwordSalt === salt &&
+        existing.passwordHash === passwordHash
+      ) {
+        return;
+      }
       await supabaseRequest<unknown>(
         `decorex_users?id=eq.${encodeURIComponent(existing.id)}`,
         {
@@ -482,12 +725,14 @@ async function runAdminSetup() {
   }
 
   await mutateLocal((db) => {
-    db.users = db.users.filter(
-      (user) => !["usr_admin_decorex", "usr_customer_decorex"].includes(user.id)
-    );
-    db.orders = db.orders.filter((order) => order.orderCode !== "DX-26001");
     const existing = db.users.find((user) => normalizePhone(user.phone) === phone);
     if (existing) {
+      if (
+        existing.role === "admin" &&
+        existing.username === "admin" &&
+        existing.passwordSalt === salt &&
+        existing.passwordHash === passwordHash
+      ) return;
       existing.phone = phone;
       existing.role = "admin";
       existing.username = "admin";
@@ -522,44 +767,52 @@ async function ensureAdminAccount() {
 }
 
 export async function findUserByIdentifier(identifier: string) {
-  await ensureAdminAccount();
   const value = identifier.trim();
   const email = value.toLowerCase();
   const phone = normalizePhone(value);
   const looksLikePhone = /^0[35789]\d{8}$/.test(phone);
 
-  if (useSupabase()) {
-    let rows: Record<string, unknown>[] = [];
-    if (email.includes("@")) {
-      rows = await supabaseRequest(
-        `decorex_users?select=*&email=eq.${encodeURIComponent(email)}&limit=1`
-      );
-    } else if (looksLikePhone) {
-      rows = await supabaseRequest(
-        `decorex_users?select=*&phone=eq.${encodeURIComponent(phone)}&limit=1`
-      );
+  const lookup = async () => {
+    if (hasSupabaseConfig()) {
+      let rows: Record<string, unknown>[] = [];
+      if (email.includes("@")) {
+        rows = await supabaseRequest(
+          `decorex_users?select=*&email=eq.${encodeURIComponent(email)}&limit=1`
+        );
+      } else if (looksLikePhone) {
+        rows = await supabaseRequest(
+          `decorex_users?select=*&phone=eq.${encodeURIComponent(phone)}&limit=1`
+        );
+      }
+      if (!rows.length && !email.includes("@")) {
+        rows = await supabaseRequest(
+          `decorex_users?select=*&username=eq.${encodeURIComponent(email)}&limit=1`
+        );
+      }
+      return rows[0] ? userFromRow(rows[0]) : null;
     }
-    if (!rows.length && !email.includes("@")) {
-      rows = await supabaseRequest(
-        `decorex_users?select=*&username=eq.${encodeURIComponent(email)}&limit=1`
-      );
-    }
-    const found = rows[0] ? userFromRow(rows[0]) : null;
-    if (found?.role === "admin" && normalizePhone(value) !== normalizePhone(found.phone)) {
-      return null;
-    }
-    return found;
-  }
 
-  const db = readLocalDb();
-  const found =
-    db.users.find((user) =>
+    const db = readLocalDb();
+    return db.users.find((user) =>
       email.includes("@")
         ? user.email.toLowerCase() === email
         : looksLikePhone
           ? normalizePhone(user.phone) === phone
           : user.username.toLowerCase() === email
     ) || null;
+  };
+
+  let found = await lookup();
+  const configuredAdminPhone = normalizePhone(process.env.DECOREX_ADMIN_PHONE || "");
+  if (
+    looksLikePhone &&
+    configuredAdminPhone &&
+    phone === configuredAdminPhone &&
+    found?.role !== "admin"
+  ) {
+    await ensureAdminAccount();
+    found = await lookup();
+  }
   if (found?.role === "admin" && normalizePhone(value) !== normalizePhone(found.phone)) {
     return null;
   }
@@ -567,8 +820,7 @@ export async function findUserByIdentifier(identifier: string) {
 }
 
 export async function getUserById(id: string) {
-  await ensureAdminAccount();
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     const rows = await supabaseRequest<Record<string, unknown>[]>(
       `decorex_users?select=*&id=eq.${encodeURIComponent(id)}&limit=1`
     );
@@ -578,10 +830,9 @@ export async function getUserById(id: string) {
 }
 
 export async function listUsers() {
-  await ensureAdminAccount();
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     const rows = await supabaseRequest<Record<string, unknown>[]>(
-      "decorex_users?select=id,role&limit=5000"
+      "decorex_users?select=id,role,supplier_id,supplier_ids,name,email,phone,address,username,created_at&limit=5000"
     );
     return rows.map(userFromRow);
   }
@@ -589,8 +840,7 @@ export async function listUsers() {
 }
 
 export async function createUser(user: StoredUser) {
-  await ensureAdminAccount();
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     const rows = await supabaseRequest<Record<string, unknown>[]>("decorex_users", {
       method: "POST",
       headers: { Prefer: "return=representation" },
@@ -605,12 +855,272 @@ export async function createUser(user: StoredUser) {
     if (db.users.some((entry) => entry.email.toLowerCase() === user.email.toLowerCase())) {
       throw new IdentityConflictError("Email đã tồn tại.");
     }
-    if (db.users.some((entry) => normalizePhone(entry.phone) === phone)) {
+    if (phone && db.users.some((entry) => normalizePhone(entry.phone) === phone)) {
       throw new IdentityConflictError("Số điện thoại đã tồn tại.");
     }
     db.users.push({ ...user, phone });
     return { ...user, phone };
   });
+}
+
+export async function updateUserAddress(userId: string, address: string) {
+  const normalizedAddress = address.trim().slice(0, 500);
+  if (hasSupabaseConfig()) {
+    await supabaseRequest<unknown>(
+      `decorex_users?id=eq.${encodeURIComponent(userId)}`,
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ address: normalizedAddress }),
+      }
+    );
+    return;
+  }
+  await mutateLocal((db) => {
+    const user = db.users.find((entry) => entry.id === userId);
+    if (user) user.address = normalizedAddress;
+  });
+}
+
+async function listSupplierInventory(options: {
+  supplierId?: string;
+  productId?: string;
+  productIds?: string[];
+  slug?: string;
+} = {}) {
+  if (hasSupabaseConfig()) {
+    const params = new URLSearchParams({ select: "*", limit: "10000" });
+    if (options.supplierId) params.set("supplier_id", `eq.${options.supplierId}`);
+    if (options.productId) {
+      params.set("product_id", `eq.${options.productId}`);
+    } else if (options.productIds?.length) {
+      params.set("product_id", `in.(${options.productIds.join(",")})`);
+    }
+    if (options.slug) params.set("product_data->>slug", `eq.${options.slug}`);
+    const rows = await supabaseRequest<Record<string, unknown>[]>(
+      `decorex_supplier_inventory?${params.toString()}`
+    );
+    return rows.map(supplierInventoryFromRow);
+  }
+  return readLocalDb().supplierInventory.filter((entry) =>
+    (!options.supplierId || entry.supplierId === options.supplierId) &&
+    (!options.productId || entry.productId === options.productId) &&
+    (!options.productIds?.length || options.productIds.includes(entry.productId)) &&
+    (!options.slug || entry.productData?.slug === options.slug)
+  );
+}
+
+export async function getPublicSupplierCatalog() {
+  const records = (await listSupplierInventory()).filter((entry) => entry.isPublished);
+  const recordById = new Map(records.map((entry) => [entry.productId, entry]));
+  return {
+    products: records
+      .filter((entry) => entry.productData)
+      .map((entry) => applySupplierAvailability(entry.productData!, entry)),
+    updates: records
+      .filter((entry) => !entry.productData)
+      .map((entry) => ({
+        id: entry.productId,
+        inStock: entry.inStock,
+        totalStock: entry.inStock
+          ? PRODUCTS.find((product) => product.id === entry.productId)?.totalStock ?? 0
+          : 0,
+      }))
+      .filter((entry) => recordById.has(entry.id)),
+  };
+}
+
+export async function getShopProductById(productId: string) {
+  const staticProduct = PRODUCTS.find((product) => product.id === productId);
+  const records = await listSupplierInventory({ productId });
+  const record = records.find((entry) => entry.isPublished);
+  if (staticProduct) return applySupplierAvailability(staticProduct, record);
+  if (!record?.productData) return null;
+  return applySupplierAvailability(record.productData, record);
+}
+
+export async function getPublicSupplierStock(productId: string) {
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(productId)) return null;
+  const product = await getShopProductById(productId);
+  if (!product) return null;
+  return {
+    id: product.id,
+    inStock: product.inStock,
+    totalStock: product.totalStock,
+  };
+}
+
+export async function getShopProductsByIds(productIds: string[]) {
+  const ids = [...new Set(productIds.filter((id) => /^[A-Za-z0-9_-]{1,100}$/.test(id)))];
+  if (ids.length === 0) return new Map<string, Product>();
+  const records = await listSupplierInventory({ productIds: ids });
+  const recordById = new Map(records.map((entry) => [entry.productId, entry]));
+  const products = new Map<string, Product>();
+  for (const id of ids) {
+    const record = recordById.get(id);
+    if (record && !record.isPublished) continue;
+    const staticProduct = PRODUCTS.find((product) => product.id === id);
+    const product = staticProduct || record?.productData;
+    if (product) products.set(id, applySupplierAvailability(product, record));
+  }
+  return products;
+}
+
+export async function getShopProductBySlug(slug: string) {
+  const staticProduct = PRODUCTS.find((product) => product.slug === slug);
+  if (staticProduct) return getShopProductById(staticProduct.id);
+  const records = (await listSupplierInventory({ slug })).filter((entry) => entry.isPublished);
+  const record = records[0];
+  return record?.productData
+    ? applySupplierAvailability(record.productData, record)
+    : null;
+}
+
+export async function listSupplierProducts(scope: string | string[]) {
+  const supplierIds = [...new Set((Array.isArray(scope) ? scope : [scope]).filter(isShopSupplierId))];
+  if (supplierIds.length === 0) return [];
+  const recordGroups = await Promise.all(supplierIds.map((supplierId) => listSupplierInventory({ supplierId })));
+  const records = recordGroups.flat();
+  const recordById = new Map(records.map((entry) => [entry.productId, entry]));
+  const staticProducts = PRODUCTS
+    .filter((product) => supplierIds.includes(product.supplier as ShopSupplierId))
+    .map((product) => applySupplierAvailability(product, recordById.get(product.id)));
+  const staticIds = new Set(staticProducts.map((product) => product.id));
+  const addedProducts = records
+    .filter((entry) => entry.isPublished && entry.productData && !staticIds.has(entry.productId))
+    .map((entry) => applySupplierAvailability(entry.productData!, entry));
+  return [...staticProducts, ...addedProducts];
+}
+
+export async function addSupplierProduct(supplierId: string, product: Product) {
+  const record: SupplierInventoryRecord = {
+    productId: product.id,
+    supplierId,
+    inStock: product.inStock,
+    isPublished: true,
+    productData: { ...product, supplier: supplierId },
+    updatedAt: new Date().toISOString(),
+  };
+  if (hasSupabaseConfig()) {
+    await supabaseRequest<unknown>("decorex_supplier_inventory", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify(supplierInventoryToRow(record)),
+    });
+    return;
+  }
+  await mutateLocal((db) => {
+    if (db.supplierInventory.some((entry) => entry.productId === product.id)) {
+      throw new IdentityConflictError("Mã sản phẩm đã tồn tại.");
+    }
+    db.supplierInventory.push(record);
+  });
+}
+
+export async function updateSupplierProductAvailability(
+  scope: string | string[],
+  productId: string,
+  inStock: boolean
+) {
+  const supplierIds = [...new Set((Array.isArray(scope) ? scope : [scope]).filter(isShopSupplierId))];
+  if (supplierIds.length === 0) return false;
+  const staticProduct = PRODUCTS.find((product) => product.id === productId);
+  if (staticProduct && !supplierIds.includes(staticProduct.supplier as ShopSupplierId)) return false;
+  const now = new Date().toISOString();
+  if (hasSupabaseConfig()) {
+    let recordSupplierId = staticProduct?.supplier || "";
+    if (!staticProduct) {
+      const found = await supabaseRequest<Record<string, unknown>[]>(
+        `decorex_supplier_inventory?product_id=eq.${encodeURIComponent(productId)}&select=supplier_id&limit=1`
+      );
+      recordSupplierId = String(found[0]?.supplier_id || "");
+      if (!supplierIds.includes(recordSupplierId as ShopSupplierId)) return false;
+    }
+    if (staticProduct) {
+      await supabaseRequest<unknown>(
+        "decorex_supplier_inventory?on_conflict=product_id",
+        {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            product_id: productId,
+            supplier_id: recordSupplierId,
+            in_stock: inStock,
+            is_published: true,
+            product_data: null,
+            updated_at: now,
+          }),
+        }
+      );
+      return true;
+    }
+    const rows = await supabaseRequest<Record<string, unknown>[]>(
+      `decorex_supplier_inventory?product_id=eq.${encodeURIComponent(productId)}&supplier_id=eq.${encodeURIComponent(recordSupplierId)}&select=product_id`,
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ in_stock: inStock, updated_at: now }),
+      }
+    );
+    return rows.length > 0;
+  }
+
+  return mutateLocal((db) => {
+    const record = db.supplierInventory.find((entry) => entry.productId === productId);
+    if (record) {
+      if (!supplierIds.includes(record.supplierId as ShopSupplierId)) return false;
+      record.inStock = inStock;
+      record.updatedAt = now;
+      return true;
+    }
+    if (!staticProduct) return false;
+    db.supplierInventory.push({
+      productId,
+      supplierId: staticProduct.supplier,
+      inStock,
+      isPublished: true,
+      productData: null,
+      updatedAt: now,
+    });
+    return true;
+  });
+}
+
+export async function getSupplierSalesSummary(scope: string | string[]): Promise<SupplierSalesSummary> {
+  const supplierIds = [...new Set((Array.isArray(scope) ? scope : [scope]).filter(isShopSupplierId))];
+  if (supplierIds.length === 0) return { totalRevenue: 0, totalOrders: 0, totalUnits: 0, products: [] };
+
+  const productTotals = new Map<string, SupplierSalesSummary["products"][number]>();
+  let totalRevenue = 0;
+  let totalUnits = 0;
+  let totalOrders = 0;
+  for (const order of await listOrders({ limit: 1000 })) {
+    if (order.status === "cancelled" || isTestOrder(order)) continue;
+    let hasSupplierItems = false;
+    for (const item of order.items) {
+      if (!supplierIds.includes(item.supplier as ShopSupplierId)) continue;
+      hasSupplierItems = true;
+      const revenue = (item.basePrice + item.extraPrice) * item.quantity;
+      const previous = productTotals.get(item.productId) || {
+        productId: item.productId,
+        name: item.name,
+        units: 0,
+        revenue: 0,
+      };
+      previous.units += item.quantity;
+      previous.revenue += revenue;
+      productTotals.set(item.productId, previous);
+      totalRevenue += revenue;
+      totalUnits += item.quantity;
+    }
+    if (hasSupplierItems) totalOrders += 1;
+  }
+  return {
+    totalRevenue,
+    totalOrders,
+    totalUnits,
+    products: [...productTotals.values()].sort((a, b) => b.revenue - a.revenue),
+  };
 }
 
 export async function listOrders(options: {
@@ -625,7 +1135,7 @@ export async function listOrders(options: {
     Math.min(1000, Number.isFinite(rawLimit) ? Math.floor(rawLimit) : 1000)
   );
   const offset = Math.max(0, Number.isFinite(rawOffset) ? Math.floor(rawOffset) : 0);
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     const params = new URLSearchParams({
       select: "*",
       order: "created_at.desc",
@@ -645,7 +1155,7 @@ export async function listOrders(options: {
 }
 
 export async function getOrderByCode(orderCode: string) {
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     const rows = await supabaseRequest<Record<string, unknown>[]>(
       `decorex_orders?select=*&order_code=eq.${encodeURIComponent(orderCode)}&limit=1`
     );
@@ -654,8 +1164,364 @@ export async function getOrderByCode(orderCode: string) {
   return readLocalDb().orders.find((order) => order.orderCode === orderCode) || null;
 }
 
+function initialFulfillmentStatus(status: OrderStatus): SupplierFulfillmentStatus {
+  if (status === "completed") return "delivered";
+  if (status === "shipping") return "shipping";
+  if (status === "crafting") return "preparing";
+  return "pending";
+}
+
+function makeInitialFulfillment(order: ServerOrder, supplierId: string): SupplierFulfillment {
+  const status = initialFulfillmentStatus(order.status);
+  const at = order.updatedAt || order.createdAt || new Date().toISOString();
+  return {
+    orderCode: order.orderCode,
+    supplierId,
+    status,
+    estimatedDeliveryAt: "",
+    carrier: "",
+    trackingNumber: "",
+    events: [{
+      status,
+      at,
+      label: order.status === "cancelled" ? "Đơn đã hủy" : status === "delivered" ? "Đơn đã hoàn tất" : "Đơn hàng chuyển đến shop",
+    }],
+    createdAt: order.createdAt || at,
+    updatedAt: at,
+  };
+}
+
+export async function ensureSupplierFulfillmentsForOrder(order: ServerOrder) {
+  if (order.status === "cancelled") return;
+  const supplierIds = [...new Set(order.items
+    .map((item) => item.supplier)
+    .filter((supplierId) => isShopSupplierId(supplierId)))];
+  if (supplierIds.length === 0) return;
+
+  const records = supplierIds.map((supplierId) => makeInitialFulfillment(order, supplierId));
+  if (hasSupabaseConfig()) {
+    await supabaseRequest<unknown>(
+      "decorex_supplier_fulfillments?on_conflict=order_code,supplier_id",
+      {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify(records.map(fulfillmentToRow)),
+      }
+    );
+    return;
+  }
+
+  await mutateLocal((db) => {
+    for (const record of records) {
+      if (!db.supplierFulfillments.some((entry) =>
+        entry.orderCode === record.orderCode && entry.supplierId === record.supplierId
+      )) db.supplierFulfillments.push(record);
+    }
+  });
+}
+
+function safeOrderCodesFilter(orderCodes: string[]) {
+  const codes = [...new Set(orderCodes.filter((code) => /^[A-Za-z0-9_-]{1,100}$/.test(code)))];
+  if (codes.length === 0) return "";
+  return `in.(${codes.map((code) => `"${code}"`).join(",")})`;
+}
+
+function toSupplierOrderView(
+  order: ServerOrder,
+  fulfillment: SupplierFulfillment,
+  supplierId: string
+): SupplierOrderView | null {
+  const items = order.items
+    .filter((item) => item.supplier === supplierId)
+    .map((item) => ({
+      key: item.key,
+      name: item.name,
+      image: item.image,
+      variantId: item.variantId,
+      imageIsReference: item.imageIsReference,
+      imageFocus: item.imageFocus,
+      quantity: item.quantity,
+      colorName: item.colorName,
+      packagingLabel: item.packagingLabel,
+      cardMessage: item.cardMessage,
+      lineTotal: (item.basePrice + item.extraPrice) * item.quantity,
+    }));
+  if (items.length === 0) return null;
+  return {
+    orderCode: order.orderCode,
+    createdAt: order.createdAt,
+    orderStatus: order.status,
+    customerName: order.customerName,
+    phone: order.phone,
+    address: order.address,
+    customerNote: order.deliveryDate,
+    paymentMethod: order.paymentMethod,
+    prepaymentAmount: order.paymentDueNow,
+    prepaymentReceived: Math.min(order.amountPaid, order.paymentDueNow),
+    prepaymentConfirmed:
+      order.paymentDueNow <= 0 || order.amountPaid >= order.paymentDueNow,
+    items,
+    fulfillment,
+  };
+}
+
+export async function listSupplierFulfillmentOrders(scope: string | string[]) {
+  const supplierIds = [...new Set((Array.isArray(scope) ? scope : [scope]).filter(isShopSupplierId))];
+  if (supplierIds.length === 0) return [];
+
+  if (hasSupabaseConfig()) {
+    const fulfillmentGroups = await Promise.all(supplierIds.map((supplierId) => {
+      const params = new URLSearchParams({
+        select: "*",
+        supplier_id: `eq.${supplierId}`,
+        order: "created_at.desc",
+        limit: "1000",
+      });
+      return supabaseRequest<Record<string, unknown>[]>(
+        `decorex_supplier_fulfillments?${params.toString()}`
+      );
+    }));
+    const fulfillmentRows = fulfillmentGroups.flat();
+    const fulfillments = fulfillmentRows.map(fulfillmentFromRow);
+    const orderCodes = safeOrderCodesFilter(fulfillments.map((entry) => entry.orderCode));
+    const orderRows = orderCodes ? await supabaseRequest<Record<string, unknown>[]>(
+      `decorex_orders?select=order_code,status,created_at,updated_at,customer_name,phone,address,delivery_date,payment_method,payment_status,total,payment_due_now,amount_paid,items&order_code=${encodeURIComponent(orderCodes)}&limit=1000`
+    ) : [];
+    const orders = orderRows.map(orderFromRow);
+    const orderByCode = new Map(orders.map((order) => [order.orderCode, order]));
+    const active = fulfillments.flatMap((fulfillment) => {
+      const order = orderByCode.get(fulfillment.orderCode);
+      if (!order || order.status === "cancelled" || isTestOrder(order)) return [];
+      const view = toSupplierOrderView(order, fulfillment, fulfillment.supplierId);
+      return view ? [view] : [];
+    });
+    const cancelledRows = await supabaseRequest<Record<string, unknown>[]>(
+      "decorex_orders?select=order_code,status,created_at,updated_at,customer_name,phone,address,delivery_date,payment_method,payment_status,total,payment_due_now,amount_paid,items&status=eq.cancelled&order=created_at.desc&limit=1000"
+    );
+    const cancelled = cancelledRows.map(orderFromRow).filter((order) => !isTestOrder(order)).flatMap((order) => supplierIds.flatMap((supplierId) => {
+      const view = toSupplierOrderView(order, makeInitialFulfillment(order, supplierId), supplierId);
+      return view ? [view] : [];
+    }));
+    return [...active, ...cancelled].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  await mutateLocal((db) => {
+    for (const order of db.orders) {
+      if (order.status === "cancelled") continue;
+      const supplierIds = [...new Set(order.items
+        .map((item) => item.supplier)
+        .filter((itemSupplier) => isShopSupplierId(itemSupplier)))];
+      for (const supplierId of supplierIds) {
+        if (!order.items.some((item) => item.supplier === supplierId)) continue;
+        if (db.supplierFulfillments.some((entry) =>
+          entry.orderCode === order.orderCode && entry.supplierId === supplierId
+        )) continue;
+        db.supplierFulfillments.push(makeInitialFulfillment(order, supplierId));
+      }
+    }
+  });
+  const db = readLocalDb();
+  const ordersByCode = new Map(db.orders.map((order) => [order.orderCode, order]));
+  const cancelled = db.orders.filter((order) => order.status === "cancelled" && !isTestOrder(order)).flatMap((order) => supplierIds.flatMap((supplierId) => {
+    const view = toSupplierOrderView(order, makeInitialFulfillment(order, supplierId), supplierId);
+    return view ? [view] : [];
+  }));
+  const active = db.supplierFulfillments
+    .filter((entry) => supplierIds.includes(entry.supplierId as ShopSupplierId))
+    .flatMap((fulfillment) => {
+      const order = ordersByCode.get(fulfillment.orderCode);
+      if (!order || order.status === "cancelled" || isTestOrder(order)) return [];
+      const view = toSupplierOrderView(order, fulfillment, fulfillment.supplierId);
+      return view ? [view] : [];
+    })
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return [...active, ...cancelled].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+export async function getSupplierFulfillmentOrder(supplierId: string, orderCode: string) {
+  const order = (await listSupplierFulfillmentOrders(supplierId))
+    .find((entry) => entry.orderCode === orderCode);
+  return order || null;
+}
+
+export async function listCustomerFulfillmentSummaries(orderCodes: string[]) {
+  const summaries = new Map<string, CustomerFulfillmentSummary[]>();
+  const filter = safeOrderCodesFilter(orderCodes);
+  if (!filter) return summaries;
+
+  const records = hasSupabaseConfig()
+    ? (await supabaseRequest<Record<string, unknown>[]>(
+        `decorex_supplier_fulfillments?select=*&order_code=${encodeURIComponent(filter)}&limit=1000`
+      )).map(fulfillmentFromRow)
+    : readLocalDb().supplierFulfillments.filter((entry) => orderCodes.includes(entry.orderCode));
+  for (const record of records) {
+    const entry: CustomerFulfillmentSummary = {
+      supplierId: record.supplierId,
+      status: record.status,
+      estimatedDeliveryAt: record.estimatedDeliveryAt,
+      carrier: record.carrier,
+      trackingNumber: record.trackingNumber,
+      events: record.events,
+    };
+    summaries.set(record.orderCode, [...(summaries.get(record.orderCode) || []), entry]);
+  }
+  return summaries;
+}
+
+export class SupplierFulfillmentConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SupplierFulfillmentConflictError";
+  }
+}
+
+function fulfillmentStatusLabel(status: SupplierFulfillmentStatus) {
+  const labels: Record<SupplierFulfillmentStatus, string> = {
+    pending: "Đơn hàng chuyển đến shop",
+    accepted: "Shop đã xác nhận nhận đơn",
+    preparing: "Shop bắt đầu chuẩn bị đơn",
+    shipping: "Shop đã bàn giao giao hàng",
+    delivered: "Đơn đã giao cho khách",
+  };
+  return labels[status];
+}
+
+export async function updateSupplierFulfillment(
+  orderCode: string,
+  supplierId: string,
+  patch: {
+    status?: SupplierFulfillmentStatus;
+    estimatedDeliveryAt?: string;
+    carrier?: string;
+    trackingNumber?: string;
+  },
+  expectedStatus?: SupplierFulfillmentStatus
+) {
+  let current: SupplierFulfillment | null;
+  if (hasSupabaseConfig()) {
+    const params = new URLSearchParams({
+      select: "*",
+      order_code: `eq.${orderCode}`,
+      supplier_id: `eq.${supplierId}`,
+      limit: "1",
+    });
+    const rows = await supabaseRequest<Record<string, unknown>[]>(
+      `decorex_supplier_fulfillments?${params.toString()}`
+    );
+    current = rows[0] ? fulfillmentFromRow(rows[0]) : null;
+  } else {
+    current = readLocalDb().supplierFulfillments.find((entry) =>
+      entry.orderCode === orderCode && entry.supplierId === supplierId
+    ) || null;
+  }
+  if (!current) return null;
+  if (expectedStatus && current.status !== expectedStatus) {
+    throw new SupplierFulfillmentConflictError("Đơn vừa được cập nhật ở nơi khác. Hãy tải lại danh sách.");
+  }
+
+  const now = new Date().toISOString();
+  const next: SupplierFulfillment = {
+    ...current,
+    ...patch,
+    events: [...current.events],
+    updatedAt: now,
+  };
+  if (patch.status && patch.status !== current.status) {
+    next.events.push({ status: patch.status, at: now, label: fulfillmentStatusLabel(patch.status) });
+  }
+  if (patch.estimatedDeliveryAt !== undefined && patch.estimatedDeliveryAt !== current.estimatedDeliveryAt) {
+    next.events.push({ status: next.status, at: now, label: "Cập nhật thời gian dự kiến giao" });
+  }
+  next.carrier = next.carrier.slice(0, 120);
+  next.trackingNumber = next.trackingNumber.slice(0, 120);
+  next.events = next.events.slice(-40);
+
+  if (hasSupabaseConfig()) {
+    const params = new URLSearchParams({
+      order_code: `eq.${orderCode}`,
+      supplier_id: `eq.${supplierId}`,
+    });
+    if (expectedStatus) params.set("status", `eq.${expectedStatus}`);
+    const payload = {
+      status: next.status,
+      estimated_delivery_at: next.estimatedDeliveryAt || null,
+      carrier: next.carrier,
+      tracking_number: next.trackingNumber,
+      events: next.events,
+      updated_at: now,
+    };
+    const rows = await supabaseRequest<Record<string, unknown>[]>(
+      `decorex_supplier_fulfillments?${params.toString()}`,
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!rows[0]) {
+      throw new SupplierFulfillmentConflictError("Đơn vừa được cập nhật ở nơi khác. Hãy tải lại danh sách.");
+    }
+    return fulfillmentFromRow(rows[0]);
+  }
+
+  return mutateLocal((db) => {
+    const record = db.supplierFulfillments.find((entry) =>
+      entry.orderCode === orderCode && entry.supplierId === supplierId
+    );
+    if (!record) return null;
+    if (expectedStatus && record.status !== expectedStatus) {
+      throw new SupplierFulfillmentConflictError("Đơn vừa được cập nhật ở nơi khác. Hãy tải lại danh sách.");
+    }
+    Object.assign(record, next);
+    return record;
+  });
+}
+
+function aggregateOrderStatus(statuses: SupplierFulfillmentStatus[]): OrderStatus {
+  if (statuses.length > 0 && statuses.every((status) => status === "delivered")) return "completed";
+  if (statuses.some((status) => status === "shipping" || status === "delivered")) return "shipping";
+  if (statuses.some((status) => status === "accepted" || status === "preparing")) return "crafting";
+  return "pending";
+}
+
+export async function syncOrderStatusFromSupplierFulfillments(orderCode: string) {
+  if (hasSupabaseConfig()) {
+    const params = new URLSearchParams({
+      select: "status",
+      order_code: `eq.${orderCode}`,
+      limit: "100",
+    });
+    const rows = await supabaseRequest<Record<string, unknown>[]>(
+      `decorex_supplier_fulfillments?${params.toString()}`
+    );
+    if (rows.length === 0) return;
+    const order = await getOrderByCode(orderCode);
+    if (!order || order.status === "cancelled") return;
+    await updateOrder(orderCode, {
+      status: aggregateOrderStatus(rows.map((row) => String(row.status) as SupplierFulfillmentStatus)),
+      updatedAt: new Date().toISOString(),
+    });
+    return;
+  }
+
+  await mutateLocal((db) => {
+    const order = db.orders.find((entry) => entry.orderCode === orderCode);
+    if (!order || order.status === "cancelled") return;
+    const statuses = db.supplierFulfillments
+      .filter((entry) => entry.orderCode === orderCode)
+      .map((entry) => entry.status);
+    if (statuses.length === 0) return;
+    order.status = aggregateOrderStatus(statuses);
+    order.updatedAt = new Date().toISOString();
+  });
+}
+
 export async function getAdminOrderStats() {
-  if (useSupabase()) {
+  const orders = await listOrders({ limit: 1000 });
+  const businessOrders = orders.filter(
+    (order) => order.status !== "cancelled" && !isTestOrder(order)
+  );
+  if (hasSupabaseConfig()) {
     const row = await supabaseRequest<{
       totalOrders?: number;
       pendingCount?: number;
@@ -667,16 +1533,17 @@ export async function getAdminOrderStats() {
     }>("rpc/decorex_admin_stats", { method: "POST", body: "{}" });
     return {
       totalOrders: Number(row.totalOrders || 0),
-      pendingCount: Number(row.pendingCount || 0),
+      pendingCount: businessOrders.filter((order) => order.status === "pending").length,
       customerCount: Number(row.customerCount || 0),
-      totalRevenue: Number(row.totalRevenue || 0),
-      totalSubtotal: Number(row.totalSubtotal || 0),
-      totalCommission25: Number(row.totalCommission25 || 0),
-      totalSupplierPayout75: Number(row.totalSupplierPayout75 || 0),
+      totalRevenue: businessOrders.reduce((sum, order) => sum + order.total, 0),
+      totalPaid: businessOrders.reduce((sum, order) => sum + order.amountPaid, 0),
+      totalSubtotal: businessOrders.reduce((sum, order) => sum + order.subtotal, 0),
+      totalCommission25: businessOrders.reduce((sum, order) => sum + order.platformCommission25, 0),
+      totalSupplierPayout75: businessOrders.reduce((sum, order) => sum + order.supplierPayout75, 0),
     };
   }
   const db = readLocalDb();
-  const activeOrders = db.orders.filter((order) => order.status !== "cancelled");
+  const activeOrders = businessOrders;
   const totalSubtotal = activeOrders.reduce((sum, order) => sum + order.subtotal, 0);
   const totalCommission25 = activeOrders.reduce(
     (sum, order) => sum + order.platformCommission25,
@@ -684,9 +1551,10 @@ export async function getAdminOrderStats() {
   );
   return {
     totalOrders: db.orders.length,
-    pendingCount: db.orders.filter((order) => order.status === "pending").length,
+    pendingCount: activeOrders.filter((order) => order.status === "pending").length,
     customerCount: db.users.filter((user) => user.role === "customer").length,
     totalRevenue: activeOrders.reduce((sum, order) => sum + order.total, 0),
+    totalPaid: activeOrders.reduce((sum, order) => sum + order.amountPaid, 0),
     totalSubtotal,
     totalCommission25,
     totalSupplierPayout75: activeOrders.reduce(
@@ -697,7 +1565,7 @@ export async function getAdminOrderStats() {
 }
 
 async function findOrderByIdempotencyKey(idempotencyKey: string) {
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     const rows = await supabaseRequest<Record<string, unknown>[]>(
       `decorex_orders?select=*&idempotency_key=eq.${encodeURIComponent(idempotencyKey)}&limit=1`
     );
@@ -707,7 +1575,7 @@ async function findOrderByIdempotencyKey(idempotencyKey: string) {
 }
 
 export async function createOrder(order: ServerOrder) {
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     try {
       const rows = await supabaseRequest<Record<string, unknown>[]>(
         "decorex_orders?on_conflict=idempotency_key",
@@ -742,16 +1610,21 @@ export async function createOrder(order: ServerOrder) {
 
 export async function updateOrder(
   orderCode: string,
-  patch: Partial<Pick<ServerOrder, "status" | "adminNote" | "paymentStatus" | "updatedAt">>
+  patch: Partial<Pick<ServerOrder, "status" | "adminNote" | "paymentStatus" | "amountPaid" | "updatedAt">>,
+  cancelFromStatus?: OrderStatus
 ) {
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     const payload: Record<string, unknown> = {};
     if (patch.status !== undefined) payload.status = patch.status;
     if (patch.adminNote !== undefined) payload.admin_note = patch.adminNote;
     if (patch.paymentStatus !== undefined) payload.payment_status = patch.paymentStatus;
+    if (patch.amountPaid !== undefined) payload.amount_paid = patch.amountPaid;
     payload.updated_at = patch.updatedAt || new Date().toISOString();
+    const cancellationFilter = cancelFromStatus
+      ? `&status=eq.${cancelFromStatus}&amount_paid=eq.0&payment_status=not.in.(paid,partially_paid)`
+      : patch.amountPaid !== undefined ? "&status=neq.cancelled" : "";
     const rows = await supabaseRequest<Record<string, unknown>[]>(
-      `decorex_orders?order_code=eq.${encodeURIComponent(orderCode)}`,
+      `decorex_orders?order_code=eq.${encodeURIComponent(orderCode)}${cancellationFilter}`,
       {
         method: "PATCH",
         headers: { Prefer: "return=representation" },
@@ -764,14 +1637,52 @@ export async function updateOrder(
   return mutateLocal((db) => {
     const order = db.orders.find((entry) => entry.orderCode === orderCode);
     if (!order) return null;
+    if (patch.amountPaid !== undefined && order.status === "cancelled") return null;
+    if (
+      cancelFromStatus &&
+      (order.status !== cancelFromStatus ||
+        order.amountPaid > 0 ||
+        order.paymentStatus === "paid" ||
+        order.paymentStatus === "partially_paid")
+    ) return null;
     Object.assign(order, patch, { updatedAt: patch.updatedAt || new Date().toISOString() });
     return order;
   });
 }
 
+export interface SePayTransferInput {
+  transactionId: string;
+  orderCode: string | null;
+  accountNumber: string;
+  transferAmount: number;
+  transferContent: string;
+  payload: Record<string, unknown>;
+}
+
+export async function processSePayTransfer(input: SePayTransferInput) {
+  const result = await supabaseRequest<{
+    accepted?: boolean;
+    duplicate?: boolean;
+    matched?: boolean;
+    amountPaid?: number;
+    paymentStatus?: PaymentStatus;
+  }>("rpc/process_decorex_sepay_transfer", {
+    method: "POST",
+    body: JSON.stringify({
+      p_transaction_id: input.transactionId,
+      p_order_code: input.orderCode,
+      p_account_number: input.accountNumber,
+      p_transfer_amount: input.transferAmount,
+      p_transfer_content: input.transferContent,
+      p_payload: input.payload,
+    }),
+  });
+  return result;
+}
+
 export async function recordPageView(visitorHash: string, pathname: string) {
   const safePath = pathname.slice(0, 240) || "/";
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     await supabaseRequest<unknown>("rpc/track_decorex_visit", {
       method: "POST",
       body: JSON.stringify({ p_visitor_hash: visitorHash, p_path: safePath }),
@@ -798,7 +1709,7 @@ export async function recordPageView(visitorHash: string, pathname: string) {
 }
 
 export async function getVisitorStats(): Promise<VisitorStats> {
-  if (useSupabase()) {
+  if (hasSupabaseConfig()) {
     const result = await supabaseRequest<
       | { unique_visitors: number; page_views: number }
       | Array<{ unique_visitors: number; page_views: number }>
@@ -873,7 +1784,6 @@ export function verifySessionToken(token: string): SessionPayload | null {
 }
 
 export async function getCurrentSessionUser(): Promise<SafeUser | null> {
-  await ensureAdminAccount();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;

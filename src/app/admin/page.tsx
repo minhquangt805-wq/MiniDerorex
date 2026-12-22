@@ -1,5 +1,7 @@
 "use client";
 
+import { VariantPhoto } from "@/components/VariantPhoto";
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,14 +23,18 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useStore } from "@/context/StoreContext";
-import { PRODUCTS, SUPPLIERS, TOTAL_VARIANTS, formatVND } from "@/data/catalog";
-import type { OrderStatus, PaymentStatus, ServerOrder } from "@/lib/serverStore";
+import { PRODUCTS, SUPPLIERS, formatVND, productStockLabel } from "@/data/catalog";
+import { mergeCatalog } from "@/lib/catalogUpdates";
+import { hasValidProductImage } from "@/lib/productImages";
+import { normalizeProductSearch } from "@/lib/productSearch";
+import type { OrderStatus, ServerOrder } from "@/lib/serverStore";
 
 interface AdminStats {
   totalOrders: number;
   pendingCount: number;
   customerCount: number;
   totalRevenue: number;
+  totalPaid: number;
   totalSubtotal: number;
   totalCommission25: number;
   totalSupplierPayout75: number;
@@ -64,6 +70,24 @@ const STATUS_OPTIONS: { value: OrderStatus; label: string; pill: string }[] = [
   },
 ];
 
+const PAYMENT_STATUS_LABELS = {
+  awaiting_deposit: "Chờ nhận cọc",
+  awaiting_transfer: "Chờ nhận chuyển khoản",
+  cod_due: "Thu tiền khi giao",
+  partially_paid: "Đã nhận một phần",
+  paid: "Đã thanh toán đủ",
+} as const;
+
+const CATALOG_PAGE_SIZE = 50;
+
+function isTestOrder(order: ServerOrder) {
+  const searchable = `${order.customerName} ${order.address} ${order.adminNote}`
+    .normalize("NFKC")
+    .toLocaleUpperCase("vi-VN");
+  return ["ĐƠN KIỂM TRA TEST", "TEST HỆ THỐNG", "ĐỊA CHỈ KIỂM THỬ", "KHÔNG GIAO HÀNG"]
+    .some((marker) => searchable.includes(marker));
+}
+
 export default function AdminDashboardPage() {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
@@ -72,20 +96,30 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<"orders" | "catalog">("orders");
   const [orders, setOrders] = useState<ServerOrder[]>([]);
   const ordersRef = useRef<ServerOrder[]>([]);
+  const ordersOffset = useRef(0);
   const [hasMoreOrders, setHasMoreOrders] = useState(false);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [fetching, setFetching] = useState(false);
+  const [ordersError, setOrdersError] = useState("");
+  const fetchingRef = useRef(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [savingCode, setSavingCode] = useState<string | null>(null);
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+  const [amountPaidDrafts, setAmountPaidDrafts] = useState<Record<string, string>>({});
   const [catalogSearch, setCatalogSearch] = useState("");
   const [supplierFilter, setSupplierFilter] = useState<string>("all");
+  const [catalog, setCatalog] = useState(PRODUCTS);
+  const [catalogPage, setCatalogPage] = useState(1);
+  const [catalogFetching, setCatalogFetching] = useState(false);
+  const [catalogError, setCatalogError] = useState("");
 
   const loadAdminOrders = useCallback(async (append = false) => {
     if (!user || user.role !== "admin") return;
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     setFetching(true);
     try {
-      const offset = append ? ordersRef.current.length : 0;
+      const offset = append ? ordersOffset.current : 0;
       const res = await fetch(`/api/orders?limit=100&offset=${offset}`, {
         cache: "no-store",
       });
@@ -94,9 +128,13 @@ export default function AdminDashboardPage() {
         const list: ServerOrder[] = Array.isArray(data.orders)
           ? data.orders
           : [];
-        const nextOrders = append ? [...ordersRef.current, ...list] : list;
+        const nextOrders = append
+          ? [...new Map([...ordersRef.current, ...list].map((order) => [order.orderCode, order])).values()]
+          : list;
         ordersRef.current = nextOrders;
+        ordersOffset.current = offset + list.length;
         setOrders(nextOrders);
+        setOrdersError("");
         setHasMoreOrders(Boolean(data.hasMore));
         setStats(data.stats || null);
         setNoteDrafts((prev) => {
@@ -108,8 +146,13 @@ export default function AdminDashboardPage() {
           }
           return next;
         });
+      } else {
+        setOrdersError("Chưa tải được danh sách đơn mới nhất. Hãy thử lại.");
       }
+    } catch {
+      setOrdersError("Mất kết nối khi tải đơn hàng. Hãy thử lại.");
     } finally {
+      fetchingRef.current = false;
       setFetching(false);
     }
   }, [user]);
@@ -120,14 +163,52 @@ export default function AdminDashboardPage() {
     }
   }, [loading, user, loadAdminOrders]);
 
+  useEffect(() => {
+    if (loading || user?.role !== "admin" || activeTab !== "orders") return;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible" && ordersOffset.current <= 100) void loadAdminOrders();
+    };
+    const timer = window.setInterval(refreshWhenVisible, 12_000);
+    window.addEventListener("focus", refreshWhenVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshWhenVisible);
+    };
+  }, [activeTab, loading, user, loadAdminOrders]);
+
+  const loadCatalog = useCallback(async (signal?: AbortSignal) => {
+    setCatalogFetching(true);
+    try {
+      const response = await fetch("/api/catalog", { cache: "no-store", signal });
+      if (!response.ok) throw new Error("catalog unavailable");
+      const data = await response.json();
+      if (signal?.aborted) return;
+      setCatalog(mergeCatalog(PRODUCTS, data));
+      setCatalogError("");
+    } catch {
+      if (!signal?.aborted) setCatalogError("Chưa tải được tồn kho mới nhất. Đang hiển thị danh mục đã lưu.");
+    } finally {
+      if (!signal?.aborted) setCatalogFetching(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== "catalog" || user?.role !== "admin") return;
+    const controller = new AbortController();
+    void loadCatalog(controller.signal);
+    return () => controller.abort();
+  }, [activeTab, loadCatalog, user?.role]);
+
+  useEffect(() => setCatalogPage(1), [catalogSearch, supplierFilter]);
+
   const handleUpdateOrder = async (
     orderCode: string,
     payload: {
-      status?: OrderStatus;
       adminNote?: string;
-      paymentStatus?: PaymentStatus;
+      amountPaid?: number;
     }
   ) => {
+    if (savingCode) return;
     setSavingCode(orderCode);
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(orderCode)}`, {
@@ -140,8 +221,13 @@ export default function AdminDashboardPage() {
         showToast(data.error || "Không thể cập nhật đơn hàng.");
       } else {
         showToast(`Đã cập nhật đơn #${orderCode}`);
-        await loadAdminOrders();
+        const updated: ServerOrder = data.order;
+        ordersRef.current = ordersRef.current.map((order) => order.orderCode === orderCode ? updated : order);
+        setOrders(ordersRef.current);
+        if (ordersOffset.current <= 100) await loadAdminOrders();
       }
+    } catch {
+      showToast("Chưa xác nhận được thay đổi. Hãy tải lại đơn rồi thử lại.");
     } finally {
       setSavingCode(null);
     }
@@ -153,19 +239,22 @@ export default function AdminDashboardPage() {
   }, [orders, statusFilter]);
 
   const filteredProducts = useMemo(() => {
-    const q = catalogSearch.trim().toLowerCase();
-    return PRODUCTS.filter((p) => {
+    const q = normalizeProductSearch(catalogSearch.trim());
+    return catalog.filter((p) => {
       if (supplierFilter !== "all" && p.supplier !== supplierFilter) {
         return false;
       }
       if (!q) return true;
       return (
-        p.name.toLowerCase().includes(q) ||
-        p.code.toLowerCase().includes(q) ||
-        p.supplier.toLowerCase().includes(q)
+        normalizeProductSearch(`${p.name} ${p.code} ${p.supplier}`).includes(q)
       );
-    }).slice(0, 50);
-  }, [catalogSearch, supplierFilter]);
+    });
+  }, [catalog, catalogSearch, supplierFilter]);
+  const catalogPages = Math.max(1, Math.ceil(filteredProducts.length / CATALOG_PAGE_SIZE));
+  const currentCatalogPage = Math.min(catalogPage, catalogPages);
+  const catalogStart = (currentCatalogPage - 1) * CATALOG_PAGE_SIZE;
+  const catalogEnd = Math.min(catalogStart + CATALOG_PAGE_SIZE, filteredProducts.length);
+  const catalogVisibleCount = catalog.filter(hasValidProductImage).length;
 
   const handleLogout = async () => {
     await logout();
@@ -223,16 +312,15 @@ export default function AdminDashboardPage() {
             Trang này chỉ dành cho Admin
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#5C164E]">
-            Bạn đang đăng nhập bằng tài khoản <strong>Khách hàng</strong> (
-            <code>{user.email}</code>). Tài khoản Khách hàng chỉ được phép đặt
-            hàng và xem đơn của chính mình tại <strong>/tai-khoan</strong>.
+            Bạn đang đăng nhập bằng tài khoản <strong>{user.role === "supplier" ? "Nhà cung cấp" : "Khách hàng"}</strong> (
+            <code>{user.email}</code>). Khách hàng xem đơn của mình tại <strong>/tai-khoan</strong>; nhà cung cấp vào khu riêng tại <strong>/nha-cung-cap</strong>.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
-              href="/tai-khoan"
+              href={user.role === "supplier" ? "/nha-cung-cap" : "/tai-khoan"}
               className="rounded-[5px] bg-[#5C164E] px-6 py-2.5 text-xs font-semibold text-[#FBF6F0] hover:bg-[#440F3A]"
             >
-              Về trang đơn hàng của tôi
+              {user.role === "supplier" ? "Về khu nhà cung cấp" : "Về trang đơn hàng của tôi"}
             </Link>
             <button
               type="button"
@@ -260,13 +348,18 @@ export default function AdminDashboardPage() {
             Quản Lý Đơn Hàng &amp; Kho 3 Xưởng
           </h1>
           <p className="mt-1 text-xs text-[#5C164E]/80">
-            Đăng nhập bởi <strong>{user.name}</strong> ({user.email}) • Đồng bộ{" "}
-            {PRODUCTS.length} sản phẩm &amp;{" "}
-            {TOTAL_VARIANTS.toLocaleString("vi-VN")} phân loại
+            Đăng nhập bởi <strong>{user.name}</strong> ({user.email})
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/nha-cung-cap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/70 bg-white/40 px-4 py-2 text-xs font-semibold text-[#5C164E] hover:bg-white/65"
+          >
+            <Store className="h-3.5 w-3.5" />
+            <span>Tài khoản nhà cung cấp</span>
+          </Link>
           <button
             type="button"
             onClick={() => loadAdminOrders()}
@@ -290,7 +383,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* KPI Metrics Row */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
         <div className="glass-card p-5">
           <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
             <span>Tổng đơn hàng</span>
@@ -319,14 +412,27 @@ export default function AdminDashboardPage() {
 
         <div className="glass-card p-5">
           <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
-            <span>Doanh thu đơn hợp lệ</span>
+            <span>Giá trị đơn chưa hủy</span>
             <TrendingUp className="h-4 w-4 text-[#6F8267]" />
           </div>
           <p className="mt-2 text-2xl font-bold text-[#5C164E]">
             {formatVND(stats?.totalRevenue ?? 0)}
           </p>
           <p className="mt-0.5 text-[11px] text-[#5C164E]">
-            Không tính đơn đã hủy
+            Không gồm đơn TEST hoặc đã hủy
+          </p>
+        </div>
+
+        <div className="glass-card p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6E3963]">
+            <span>Tiền đã ghi nhận</span>
+            <CheckCircle2 className="h-4 w-4 text-[#6F8267]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-[#5C164E]">
+            {formatVND(stats?.totalPaid ?? 0)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-[#5C164E]">
+            Đã chuyển khoản hoặc đã thu COD
           </p>
         </div>
 
@@ -399,13 +505,14 @@ export default function AdminDashboardPage() {
             }`}
           >
             <Store className="h-4 w-4" />
-            <span>Kho {PRODUCTS.length} sản phẩm &amp; 3 xưởng</span>
+            <span>Kho sản phẩm</span>
           </button>
         </div>
       </div>
 
       {activeTab === "orders" ? (
         <section className="mt-6 space-y-4">
+          {ordersError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{ordersError}</p>}
           {/* Status Filter Chips */}
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -451,7 +558,7 @@ export default function AdminDashboardPage() {
                   "--col-2": '"Khách hàng & Giao nhận"',
                   "--col-3": '"Sản phẩm đặt"',
                   "--col-4": '"Tổng & Hoa hồng 25%"',
-                  "--col-5": '"Trạng thái đơn"',
+                  "--col-5": '"Trạng thái tự động"',
                   "--col-6": '"Ghi chú gửi khách"',
                 } as React.CSSProperties
               }
@@ -466,7 +573,7 @@ export default function AdminDashboardPage() {
                   <th scope="col">Khách hàng &amp; Giao nhận</th>
                   <th scope="col">Sản phẩm đặt</th>
                   <th scope="col">Tổng &amp; Hoa hồng 25%</th>
-                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Trạng thái tự động</th>
                   <th scope="col">Ghi chú gửi khách</th>
                 </tr>
               </thead>
@@ -482,9 +589,19 @@ export default function AdminDashboardPage() {
                   </tr>
                 ) : (
                   filteredOrders.map((order) => {
+                    const cancelled = order.status === "cancelled";
+                    const recordedPayment = order.amountPaid > 0 ||
+                      order.paymentStatus === "paid" || order.paymentStatus === "partially_paid";
                     const statusObj =
                       STATUS_OPTIONS.find((s) => s.value === order.status) ||
                       STATUS_OPTIONS[0];
+                    const paymentPill = order.paymentStatus === "paid"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : order.paymentStatus === "partially_paid"
+                        ? "border-amber-200 bg-amber-50 text-amber-900"
+                        : order.paymentStatus === "cod_due"
+                          ? "border-slate-200 bg-slate-50 text-slate-700"
+                          : "border-[#E9C8D9] bg-white/55 text-[#7A315E]";
                     return (
                       <tr key={order.orderCode}>
                         <th scope="row">
@@ -494,6 +611,11 @@ export default function AdminDashboardPage() {
                           <span className="mt-1 block text-[11px] font-normal text-[#6E3963]">
                             {new Date(order.createdAt).toLocaleString("vi-VN")}
                           </span>
+                          {isTestOrder(order) && (
+                            <span className="mt-1 inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                              TEST • KHÔNG GIAO
+                            </span>
+                          )}
                         </th>
                         <td>
                           <p className="font-semibold text-[#5C164E]">
@@ -511,11 +633,13 @@ export default function AdminDashboardPage() {
                           <ul className="space-y-1.5">
                             {order.items.map((it) => (
                               <li key={it.key} className="text-xs">
+                                {it.image && <VariantPhoto focus={it.imageFocus} src={it.image} alt="" loading="lazy" className="block h-14 w-14 rounded-lg object-contain" />}
                                 <span className="font-semibold text-[#5C164E]">
                                   {it.quantity}× {it.name}
                                 </span>
                                 <span className="block text-[11px] text-[#6E3963]">
-                                  {it.colorName} • {it.supplier}
+                                  {[it.colorName, it.variantId, it.packagingLabel, it.supplier].filter(Boolean).join(" · ")}
+                                  {it.imageIsReference && <strong className="block">Ảnh minh họa chung</strong>}
                                 </span>
                                 {it.cardMessage && (
                                   <span className="block italic text-[#5C164E]">
@@ -533,24 +657,32 @@ export default function AdminDashboardPage() {
                           <p className="text-[11px] text-[#5C164E]">
                             {order.paymentMethod}
                           </p>
-                          {order.paymentDueNow > 0 && (
+                          {!cancelled && order.paymentDueNow > 0 && (
                             <p className="mt-1 text-[11px]">
-                              Cần chuyển: {formatVND(order.paymentDueNow)}
+                              Yêu cầu chuyển trước: {formatVND(order.paymentDueNow)}
                             </p>
                           )}
-                          {order.paymentDueOnDelivery > 0 && (
+                          {!cancelled && order.paymentDueOnDelivery > 0 && (
                             <p className="text-[11px]">
-                              Còn khi giao: {formatVND(order.paymentDueOnDelivery)}
+                              Dự kiến thu khi giao: {formatVND(order.paymentDueOnDelivery)}
                             </p>
                           )}
                           <p className="mt-1 text-[10px] font-semibold text-[#92400E]">
-                            {order.paymentStatus === "paid"
-                              ? "Đã xác nhận thanh toán"
-                              : order.paymentStatus === "awaiting_deposit"
-                                ? "Đang chờ xác nhận tiền cọc"
-                                : order.paymentStatus === "awaiting_transfer"
-                                  ? "Đang chờ xác nhận chuyển khoản"
-                                  : "Thu tiền mặt khi giao"}
+                            {cancelled
+                              ? recordedPayment
+                                ? `Đã ghi nhận ${formatVND(order.amountPaid)} trước khi đối soát`
+                                : "Không còn khoản cần thu"
+                              : order.paymentStatus === "paid"
+                              ? "Đã nhận đủ tiền"
+                              : order.paymentStatus === "partially_paid"
+                                ? order.depositRequired && order.amountPaid >= order.depositAmount
+                                  ? `Đã nhận đủ cọc • còn ${formatVND(order.total - order.amountPaid)}`
+                                  : `Đã nhận ${formatVND(order.amountPaid)} • còn ${formatVND(order.total - order.amountPaid)}`
+                                : order.paymentStatus === "awaiting_deposit"
+                                  ? "Đang chờ xác nhận tiền cọc"
+                                  : order.paymentStatus === "awaiting_transfer"
+                                    ? "Đang chờ xác nhận chuyển khoản"
+                                    : "Thu tiền mặt khi giao"}
                           </p>
                           <p className="mt-1 text-[11px] font-medium text-[#6F8267]">
                             HH 25%: {formatVND(order.platformCommission25)}
@@ -562,45 +694,48 @@ export default function AdminDashboardPage() {
                           >
                             {statusObj.label}
                           </span>
-                          <label className="visually-hidden" htmlFor={`st-${order.orderCode}`}>
-                            Đổi trạng thái đơn {order.orderCode}
-                          </label>
-                          <select
-                            id={`st-${order.orderCode}`}
-                            value={order.status}
-                            disabled={savingCode === order.orderCode}
-                            onChange={(e) =>
-                              handleUpdateOrder(order.orderCode, {
-                                status: e.target.value as OrderStatus,
-                              })
-                            }
-                            className="block w-full min-w-[148px] rounded-lg border border-[#D6C4B8] bg-white/35 px-2.5 py-1.5 text-xs font-semibold text-[#5C164E] focus:border-[#5C164E] focus:outline-none"
-                          >
-                            {STATUS_OPTIONS.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                          <label className="mt-2 block">
-                            <span className="visually-hidden">Xác nhận thanh toán đơn {order.orderCode}</span>
-                            <select
-                              aria-label={`Trạng thái thanh toán đơn ${order.orderCode}`}
-                              value={order.paymentStatus}
-                              disabled={savingCode === order.orderCode}
-                              onChange={(e) =>
-                                handleUpdateOrder(order.orderCode, {
-                                  paymentStatus: e.target.value as PaymentStatus,
-                                })
-                              }
-                              className="block w-full min-w-[148px] rounded-lg border border-[#D6C4B8] bg-white/35 px-2.5 py-1.5 text-xs font-semibold text-[#5C164E] focus:border-[#5C164E] focus:outline-none"
-                            >
-                              <option value="awaiting_deposit">Chờ xác nhận tiền cọc</option>
-                              <option value="awaiting_transfer">Chờ xác nhận chuyển khoản</option>
-                              <option value="cod_due">Thu tiền khi giao</option>
-                              <option value="paid">Đã xác nhận thanh toán</option>
-                            </select>
-                          </label>
+                          {!cancelled && (
+                            <span className={`mb-1 inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${paymentPill}`}>
+                              {PAYMENT_STATUS_LABELS[order.paymentStatus]}
+                            </span>
+                          )}
+                          {cancelled ? (
+                            recordedPayment && <p className="mt-2 max-w-[190px] text-xs font-semibold text-amber-900">
+                              Cần đối soát khoản đã nhận và xác minh hoàn tiền.
+                            </p>
+                          ) : /tiền mặt|\bCOD\b/i.test(order.paymentMethod) ? (
+                            <div className="mt-2 min-w-[170px] space-y-1.5">
+                              <label className="block text-[10px] font-semibold text-[#5C164E]" htmlFor={`paid-${order.orderCode}`}>
+                                Tiền COD đã thu
+                              </label>
+                              <input
+                                id={`paid-${order.orderCode}`}
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                max={order.total}
+                                step={1}
+                                value={amountPaidDrafts[order.orderCode] ?? String(order.amountPaid || 0)}
+                                disabled={Boolean(savingCode)}
+                                onChange={(e) => setAmountPaidDrafts((prev) => ({ ...prev, [order.orderCode]: e.target.value }))}
+                                className="block w-full rounded-lg border border-[#D6C4B8] bg-white/50 px-2.5 py-1.5 text-xs text-[#5C164E] focus:border-[#5C164E] focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                disabled={Boolean(savingCode) || amountPaidDrafts[order.orderCode]?.trim() === ""}
+                                onClick={() => handleUpdateOrder(order.orderCode, {
+                                  amountPaid: Number(amountPaidDrafts[order.orderCode] ?? order.amountPaid ?? 0),
+                                })}
+                                className="w-full rounded-lg border border-[#B87D5B]/50 bg-white/55 px-2 py-1.5 text-[10px] font-bold text-[#5C164E] hover:bg-white disabled:opacity-50"
+                              >
+                                {savingCode === order.orderCode ? "Đang lưu…" : "Lưu tiền COD đã thu"}
+                              </button>
+                            </div>
+                          ) : (
+                            <p className="mt-2 max-w-[190px] rounded-lg bg-white/35 p-2 text-[9px] leading-4 text-[#6E3963]">
+                              Chuyển khoản tự đồng bộ khi webhook ngân hàng nhận đúng nội dung DECOREX + mã đơn.
+                            </p>
+                          )}
                         </td>
                         <td>
                           <div className="flex min-w-[190px] flex-col gap-1.5">
@@ -639,8 +774,8 @@ export default function AdminDashboardPage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#6E3963]">
             <p>
-              Đang hiển thị {orders.length.toLocaleString("vi-VN")} /{" "}
-              {(stats?.totalOrders ?? orders.length).toLocaleString("vi-VN")} đơn.
+              Đang hiển thị {filteredOrders.length.toLocaleString("vi-VN")} đơn khớp bộ lọc
+              {" "}trong {orders.length.toLocaleString("vi-VN")} đơn đã tải.
             </p>
             {hasMoreOrders && (
               <button
@@ -656,15 +791,23 @@ export default function AdminDashboardPage() {
         </section>
       ) : (
         <section className="mt-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#5C164E]">
+            <p>{catalog.length} sản phẩm trong kho · {catalogVisibleCount} đang hiện · {catalog.length - catalogVisibleCount} thiếu ảnh bìa</p>
+            <button type="button" onClick={() => void loadCatalog()} disabled={catalogFetching}
+              className="rounded-xl border border-white/70 bg-white/40 px-4 py-2 font-semibold disabled:opacity-50">
+              {catalogFetching ? "Đang tải kho…" : "Tải lại kho"}
+            </button>
+          </div>
+          {catalogError && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{catalogError}</p>}
           {/* 3 Supplier Summary Cards */}
           <div className="grid gap-4 sm:grid-cols-3">
             {SUPPLIERS.map((sup) => {
-              const supProds = PRODUCTS.filter((p) => p.supplier === sup);
+              const supProds = catalog.filter((p) => p.supplier === sup);
               const supVariants = supProds.reduce(
                 (s, p) => s + p.variants.length,
                 0
               );
-              const withImg = supProds.filter((p) => p.hasRealImage).length;
+              const withImg = supProds.filter(hasValidProductImage).length;
               return (
                 <button
                   key={sup}
@@ -746,7 +889,7 @@ export default function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredProducts.map((p) => (
+                {filteredProducts.slice(catalogStart, catalogEnd).map((p) => (
                   <tr key={p.id}>
                     <th scope="row" className="font-mono text-xs">
                       {p.code}
@@ -758,6 +901,7 @@ export default function AdminDashboardPage() {
                       >
                         {p.name}
                       </Link>
+                      {!hasValidProductImage(p) && <p className="text-xs text-[#92400E]">Đang ẩn khỏi danh mục vì thiếu ảnh bìa</p>}
                     </td>
                     <td>{p.supplier}</td>
                     <td className="font-semibold text-[#5C164E]">
@@ -767,18 +911,23 @@ export default function AdminDashboardPage() {
                         : ""}
                     </td>
                     <td>
-                      {p.variants.length} mẫu • Tồn {p.totalStock}
+                      {p.variants.length} mẫu • {productStockLabel(p.inStock, p.totalStock)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-[#6E3963]">
-            Đang hiển thị tối đa 50 mẫu đầu khớp bộ lọc (Tổng danh mục:{" "}
-            {PRODUCTS.length} sản phẩm / {TOTAL_VARIANTS.toLocaleString("vi-VN")}{" "}
-            phân loại).
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#6E3963]">
+            <p>{filteredProducts.length ? `${catalogStart + 1}–${catalogEnd} / ${filteredProducts.length} sản phẩm` : "Không có sản phẩm khớp."}</p>
+            {catalogPages > 1 && <div className="flex items-center gap-3">
+              <button type="button" disabled={currentCatalogPage <= 1} onClick={() => setCatalogPage(currentCatalogPage - 1)}
+                className="rounded-lg border border-white/70 bg-white/50 px-3 py-2 disabled:opacity-50">Trước</button>
+              <span>Trang {currentCatalogPage}/{catalogPages}</span>
+              <button type="button" disabled={currentCatalogPage >= catalogPages} onClick={() => setCatalogPage(currentCatalogPage + 1)}
+                className="rounded-lg border border-white/70 bg-white/50 px-3 py-2 disabled:opacity-50">Sau</button>
+            </div>}
+          </div>
         </section>
       )}
     </div>

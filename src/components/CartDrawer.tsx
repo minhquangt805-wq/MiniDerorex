@@ -1,5 +1,7 @@
 "use client";
 
+import { VariantPhoto } from "@/components/VariantPhoto";
+
 import React from "react";
 import Link from "next/link";
 import {
@@ -12,7 +14,7 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import { SITE_CONFIG, formatVND } from "@/data/catalog";
+import { MAX_ORDER_LINE_QUANTITY, SITE_CONFIG, formatVND } from "@/data/catalog";
 import { useStore } from "@/context/StoreContext";
 import { ModalDialog } from "./ModalDialog";
 
@@ -26,15 +28,6 @@ export function CartDrawer() {
     updateQuantity,
     removeFromCart,
   } = useStore();
-
-  const remainingForFreeShip = Math.max(
-    0,
-    SITE_CONFIG.freeShippingThreshold - cartSubtotal
-  );
-  const progressPct = Math.min(
-    100,
-    Math.round((cartSubtotal / SITE_CONFIG.freeShippingThreshold) * 100)
-  );
 
   return (
     <ModalDialog
@@ -63,30 +56,13 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {/* Freeship Progress */}
+        {/* Shipping cost disclosure */}
         <div className="border-b border-white/55 bg-white/20 px-5 py-3.5">
           <div className="flex items-center gap-2 text-xs text-[#5C164E]/90">
             <Truck className="h-4 w-4 shrink-0 text-[#5C164E]" />
-            {remainingForFreeShip > 0 ? (
-              <span>
-                Mua thêm{" "}
-                <strong className="text-[#5C164E]">
-                  {formatVND(remainingForFreeShip)}
-                </strong>{" "}
-                để được{" "}
-                <strong className="text-[#3D5A35]">Miễn phí vận chuyển</strong>
-              </span>
-            ) : (
-              <span className="font-semibold text-[#3D5A35]">
-                Tuyệt vời! Đơn hàng của bạn đã đủ điều kiện Freeship toàn quốc.
-              </span>
-            )}
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/55">
-            <div
-              className="h-full rounded-full bg-[#5C164E] transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
+            <span>
+              Phí giao tiêu chuẩn <strong className="text-[#5C164E]">{formatVND(SITE_CONFIG.standardShippingFee)}</strong> do khách thanh toán, sẽ được cộng vào tổng đơn ở bước đặt hàng.
+            </span>
           </div>
         </div>
 
@@ -126,16 +102,16 @@ export function CartDrawer() {
                       href={
                         item.productId === "custom-bouquet"
                           ? "/tu-mix-hoa"
-                          : `/san-pham/${item.slug}`
+                          : `/san-pham/${item.slug}?mau=${encodeURIComponent(item.variantId || "")}`
                       }
                       onClick={closeCart}
                       className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/70 bg-white/45"
                     >
                       {item.image ? (
-                        <img
+                        <VariantPhoto focus={item.imageFocus}
                           src={item.image}
                           alt={item.name}
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center px-1 text-center text-[10px] font-medium text-[#5C164E]/70">
@@ -150,7 +126,7 @@ export function CartDrawer() {
                           href={
                             item.productId === "custom-bouquet"
                               ? "/tu-mix-hoa"
-                              : `/san-pham/${item.slug}`
+                              : `/san-pham/${item.slug}?mau=${encodeURIComponent(item.variantId || "")}`
                           }
                           onClick={closeCart}
                           className="font-display line-clamp-2 text-[15px] font-bold leading-snug text-[#5C164E] hover:underline"
@@ -168,13 +144,10 @@ export function CartDrawer() {
                       </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#5C164E]/75">
-                        <span
-                          className="inline-block h-2.5 w-2.5 rounded-full border border-white"
-                          style={{ backgroundColor: item.colorHex }}
-                        />
+                        {item.imageIsReference && <strong>Ảnh minh họa chung · </strong>}
                         <span>{item.colorName}</span>
                         <span>•</span>
-                        <span className="truncate">{item.packagingLabel}</span>
+                        <span>{item.packagingLabel}</span>
                       </div>
 
                       {item.cardMessage && (
@@ -206,6 +179,7 @@ export function CartDrawer() {
                             onClick={() =>
                               updateQuantity(item.key, item.quantity + 1)
                             }
+                            disabled={item.quantity >= MAX_ORDER_LINE_QUANTITY}
                             aria-label="Tăng số lượng"
                             className="flex h-7 w-7 items-center justify-center text-[#5C164E]"
                           >

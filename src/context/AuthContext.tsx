@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 
-export type UserRole = "admin" | "customer";
+export type UserRole = "admin" | "customer" | "supplier";
 
 export interface AuthUser {
   id: string;
@@ -19,6 +19,8 @@ export interface AuthUser {
   phone: string;
   address: string;
   role: UserRole;
+  supplierId?: string | null;
+  supplierIds?: string[];
 }
 
 interface LoginResult {
@@ -41,6 +43,7 @@ interface AuthContextValue {
   register: (payload: RegisterPayload) => Promise<LoginResult>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  updateAddress: (address: string) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -119,9 +122,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const updateAddress = useCallback((address: string) => {
+    setUser((current) => current ? { ...current, address } : current);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, login, register, logout, refreshUser }),
-    [user, loading, login, register, logout, refreshUser]
+    () => ({ user, loading, login, register, logout, refreshUser, updateAddress }),
+    [user, loading, login, register, logout, refreshUser, updateAddress]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
