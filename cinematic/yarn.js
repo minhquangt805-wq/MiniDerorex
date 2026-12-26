@@ -1,0 +1,24 @@
+(()=>{
+'use strict';
+const run=document.querySelector('#yarnRun'),stage=document.querySelector('#yarnStage'),shop=document.querySelector('#yarnShop');
+if(!run||!stage||!shop)return;
+const scenes=[...stage.querySelectorAll('.yarn-scene')],beats=[...stage.querySelectorAll('.yarn-beat')],trail=document.querySelector('#trailDraw'),ball=document.querySelector('#yarnBall'),meter=document.querySelector('#yarnMeterFill'),meterBall=document.querySelector('#yarnMeterBall'),step=document.querySelector('#yarnStep'),shopSvg=document.querySelector('#shopThread'),shopPath=document.querySelector('#shopThreadPath'),photos=[...shop.querySelectorAll('.yarn-feature-photo')];
+const featureImages=["catalog-assets/021ebae2fdc61cab5bd604af.webp", "catalog-assets/ccc1b1a65b575eedb10f2a13.webp"];
+photos.forEach((photo,i)=>{if(featureImages[i]) photo.style.backgroundImage='url('+featureImages[i]+')'});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=n=>Math.min(1,Math.max(0,n)),smooth=n=>{n=clamp(n);return n*n*(3-2*n)}, ease=n=>1-Math.pow(1-clamp(n),3);
+let current=0,goal=0,last=performance.now(),raf=0,shopLength=0,trailLength=trail.getTotalLength();
+trail.style.strokeDasharray=String(trailLength);
+function layout(){const r=shop.getBoundingClientRect(),w=shop.clientWidth,h=shop.scrollHeight;if(!w||!h)return;shopSvg.setAttribute('viewBox','0 0 '+w+' '+h);const mobile=w<760;let x=w-(mobile?11: w*.1),y=0,d='M '+x+' 0';for(const photo of photos){let a=photo.getBoundingClientRect(),nx=a.left-r.left+a.width*.5,ny=a.top-r.top+a.height*.5,m=(ny-y)*.54;d+=' C '+x+' '+(y+m)+' '+nx+' '+(ny-m)+' '+nx+' '+ny;if(mobile){let edge=w-11,ey=ny+a.height*.5+12;d+=' C '+nx+' '+(ny+30)+' '+edge+' '+(ey-35)+' '+edge+' '+ey;x=edge;y=ey}else{x=nx;y=ny}}let endX=w*.92,endY=h+5,delta=(endY-y)*.55;d+=' C '+x+' '+(y+delta)+' '+endX+' '+(endY-delta)+' '+endX+' '+endY;shopPath.setAttribute('d',d);shopLength=shopPath.getTotalLength();shopPath.style.strokeDasharray=String(shopLength);if(reduce)shopPath.style.strokeDashoffset='0';schedule()}
+function draw(p){let s=p*3,idx=Math.min(2,Math.floor(s)),frac=s-idx,mix=smooth((frac-.28)/.44);if(p>=.999){idx=2;mix=1}
+for(let i=0;i<scenes.length;i++){let v=i===idx?1-mix:i===idx+1?mix:0;if(reduce){v=i===Math.round(s)?1:0}scenes[i].style.opacity=String(v);scenes[i].style.transform=reduce?'scale(1.01)':'scale('+(1.035+(1-v)*.065+v*.018*Math.sin(p*Math.PI))+')';}
+let active=Math.min(3,Math.round(s));for(let i=0;i<beats.length;i++){let delta=s-i,visible=i===active,o=reduce?(visible?1:0):1-smooth((Math.abs(delta)-.25)/.24);if(i===0&&s<.25)o=1;if(i===3&&s>2.75)o=1;let el=beats[i];el.style.visibility=visible?'visible':'hidden';el.style.opacity=visible?String(o):'0';el.setAttribute('aria-hidden',visible?'false':'true');el.querySelectorAll('h3 b').forEach((line,n)=>{let move=reduce?0:delta<0?(1-ease((delta+.5)/.3-n*.12))*102:-smooth((delta-.18)/.33)*102;line.style.transform='translateY('+move+'%)'});let link=el.querySelector('a');if(link)link.tabIndex=visible?0:-1;}
+let drawP=reduce?1:clamp(.055+p*.945);trail.style.strokeDashoffset=String(trailLength*(1-drawP));let point=trail.getPointAtLength(trailLength*drawP);ball.setAttribute('transform','translate('+point.x+' '+point.y+') rotate('+(p*1040)+')');if(reduce)ball.style.display='none';meter.style.height=(p*100)+'%';meterBall.style.top=(p*100)+'%';meterBall.style.transform='translate(-50%,-50%) rotate('+(p*860)+'deg)';step.textContent='0'+(active+1)+' / 04';stage.dataset.chapter=String(active+1);stage.dataset.progress=p.toFixed(3)}
+function target(){let r=run.getBoundingClientRect(),sticky=parseFloat(getComputedStyle(stage).top)||0,dist=run.offsetHeight-stage.offsetHeight;return clamp((sticky-r.top)/Math.max(1,dist))}
+function updateShop(){if(!shopLength)return;let rect=shop.getBoundingClientRect(),p=clamp((innerHeight*.75-rect.top)/Math.max(1,rect.height));shopPath.style.strokeDashoffset=reduce?'0':String(shopLength*(1-p))}
+function frame(now){raf=0;goal=target();let dt=Math.min(.12,Math.max(.001,(now-last)/1000));last=now;if(reduce||Math.abs(current-goal)<.0005)current=goal;else current+=(goal-current)*(1-Math.exp(-dt/.08));draw(current);updateShop();if(Math.abs(current-goal)>.0005)raf=requestAnimationFrame(frame)}
+function schedule(){if(!raf){last=performance.now()-16;raf=requestAnimationFrame(frame)}}
+window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',layout);window.addEventListener('load',layout);if(document.fonts)document.fonts.ready.then(layout);
+document.querySelectorAll('[data-yarn-filter]').forEach(a=>a.addEventListener('click',e=>{const filter=a.dataset.yarnFilter,reset=document.querySelector('#reset');if(reset){e.preventDefault();reset.click();const chip=document.querySelector('.chip[data-cat="'+filter+'"]');if(chip)chip.click()}}));
+layout();current=target();draw(current);updateShop();
+})();
